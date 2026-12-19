@@ -117,6 +117,7 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | Claude real | **Sin verificar:** falta la llave. |
 | Cifras y video de la portada | **No son tuyos.** Son números fijos y un video con la marca anterior. |
 | Correos a empresas y WhatsApp | **Apagados a propósito.** Solo se puede enviar un correo de prueba a tu propio buzón de Zoho. |
+| Constructoras que venden | **Funciona.** Al buscar constructoras, la casilla **Solo constructoras que venden inmuebles** viene marcada: deja en tu perfil las que tienen actividad inmobiliaria en el RUES, lo dicen en su nombre o lo publican en su sitio. Las que no tienen prueba se guardan como «encontradas», fuera del perfil. Puede quedar por fuera alguna constructora que venda pero no lo muestre en ninguno de los tres. |
 | Brave Search | **Funciona, con límites.** Descubre empresas nuevas (solo suma las que el RUES confirma, y son pocas: menos de 14 en la prueba de todo el país) y completa sitio, teléfono y redes, empezando por las de mejor puntaje. Tope: 900 búsquedas al mes. Muchas empresas pequeñas no tienen sitio y quedan sin contacto. |
 | Apify | **Opcional, sin probar con saldo real.** Con la llave puesta aparece una casilla en la búsqueda nueva. Va de último, solo en empresas con sitio y sin contacto, y gasta máximo US$1 por búsqueda (`APIFY_MAX_USD_PER_HUNT`). |
 | Dapta, Meta Ads, Google Places | **Simulados o sin datos.** No los muestres como funcionando. |
