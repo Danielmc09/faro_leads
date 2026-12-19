@@ -435,7 +435,7 @@ export function NewProfile() {
       </div>
 
       {(phase === "ready" || phase === "launching") && criteria && (
-        <div className="faro-sheet-in fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.14] bg-black/90 backdrop-blur-sm" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="faro-sheet-in fixed right-0 bottom-0 left-[var(--sidebar-w,0px)] z-30 border-t border-white/[0.14] bg-black/90 backdrop-blur-sm" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
           <div className="mx-auto flex max-w-[880px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
             <div className="min-w-0 flex-1 basis-56">
               <p className="line-clamp-2 text-[14.5px] font-medium" data-testid="launch-summary">
@@ -453,6 +453,11 @@ export function NewProfile() {
               <input type="checkbox" checked={includeIndependents} onChange={(e) => setIncludeIndependents(e.target.checked)} className="size-4 accent-[#ff3b3b]" />
               Incluir independientes (personas naturales con negocio)
             </label>
+            {applicable.length === 0 && (
+              <p role="alert" data-testid="no-sources" className="basis-full text-[13px] text-[var(--faro-danger)]">
+                No reconocimos el sector, por eso no hay fuentes donde buscar. Toca el chip Sector y escribe uno conocido: constructora, restaurante, dental, hotel, inmobiliaria, ferretería, abogados, contabilidad o veterinaria.
+              </p>
+            )}
             {error && (
               <p role="alert" className="basis-full text-[13px] text-[var(--faro-danger)]">
                 {error}

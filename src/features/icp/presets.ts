@@ -32,6 +32,49 @@ export const SECTOR_MAPPINGS: SectorMapping[] = [
     osmTags: ["office=construction_company", "craft=builder"],
     placesTypes: ["general_contractor"],
   },
+  // Codes below checked against RUES on datos.gov.co (19 Dec 2026).
+  {
+    sector: "hotel",
+    keywords: ["hotel", "hostal"],
+    ciiu: ["5511"],
+    osmTags: ["tourism=hotel", "tourism=hostel"],
+    placesTypes: ["lodging"],
+  },
+  {
+    sector: "inmobiliaria",
+    keywords: ["inmobiliari"],
+    ciiu: ["6810"],
+    osmTags: ["office=estate_agent"],
+    placesTypes: ["real_estate_agency"],
+  },
+  {
+    sector: "ferreteria",
+    keywords: ["ferreter"],
+    ciiu: ["4752"],
+    osmTags: ["shop=hardware", "shop=doityourself"],
+    placesTypes: ["hardware_store"],
+  },
+  {
+    sector: "abogados",
+    keywords: ["abogad"],
+    ciiu: ["6910"],
+    osmTags: ["office=lawyer"],
+    placesTypes: ["lawyer"],
+  },
+  {
+    sector: "contabilidad",
+    keywords: ["contabilidad", "contador"],
+    ciiu: ["6920"],
+    osmTags: ["office=accountant"],
+    placesTypes: ["accounting"],
+  },
+  {
+    sector: "veterinaria",
+    keywords: ["veterinari"],
+    ciiu: ["7500"],
+    osmTags: ["amenity=veterinary"],
+    placesTypes: ["veterinary_care"],
+  },
 ];
 
 export interface CityInfo {

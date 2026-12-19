@@ -18,7 +18,7 @@ describe("ICP presets", () => {
     const c = mockIcpCriteria("Quiero odontologos en Bogota con agenda online");
     expect(c.sector).toBe("dental");
     expect(c.signals).toContain("agenda en linea");
-    expect(mockIcpCriteria("ferreterias").sector).toBe("general");
+    expect(mockIcpCriteria("floristerias").sector).toBe("general");
   });
 
   it("maps builders in Bogota to searchable sources without an AI key", () => {
@@ -27,6 +27,20 @@ describe("ICP presets", () => {
     const plan = planSources(c);
     expect([plan.osm, plan.rues, plan.secop].every((p) => p.applicable)).toBe(true);
     expect(mockIcpCriteria("empresas de construcción en Cali").sector).toBe("constructora");
+  });
+
+  it.each([
+    ["hoteles en Cartagena", "hotel", "5511"],
+    ["inmobiliarias en Bogotá", "inmobiliaria", "6810"],
+    ["ferreterías en Cali", "ferreteria", "4752"],
+    ["abogados en Bogotá", "abogados", "6910"],
+    ["firmas de contabilidad en Medellín", "contabilidad", "6920"],
+    ["clínicas veterinarias en Bogotá", "veterinaria", "7500"],
+  ])("maps '%s' to searchable sources without an AI key", (text, sector, ciiu) => {
+    const c = mockIcpCriteria(text);
+    expect(c).toMatchObject({ sector, ciiu: [ciiu] });
+    const plan = planSources(c);
+    expect([plan.osm, plan.rues, plan.secop].every((p) => p.applicable)).toBe(true);
   });
 
   it("enrichCriteria fills empty fields and uses verified CIIU for known sectors", () => {

@@ -89,7 +89,8 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | Búsqueda real en fuentes públicas | **Funciona.** |
 | Puntaje con evidencia y recibo por lead | **Funciona** con reglas fijas. Sin llave de Claude, las señales del sitio web no se evalúan de verdad. |
 | CPL por fuente | **Funciona**, y da $0,00. Cuenta solo costos directos: no incluye tu tiempo ni el equipo. |
-| Perfil desde texto libre | **Parcial.** Sin llave solo entiende clínicas dentales, restaurantes y constructoras. Otro sector da 0 fuentes o resultados pobres. |
+| Perfil desde texto libre | **Parcial.** Sin llave de Claude reconoce 9 sectores: constructora, restaurante, dental, hotel, inmobiliaria, ferretería, abogados, contabilidad y veterinaria. Con otro sector el botón **Buscar clientes** queda apagado y la pantalla dice por qué. |
+| Límites de búsqueda | **No hay tope de búsquedas** por día. Cada una cubre hasta 5 ciudades y lee máximo 3.000 registros por fuente y ciudad. Ciudades que reconoce en el texto: Bogotá, Medellín, Cali, Barranquilla, Cartagena y Miami. **Ojo:** si escribes otra, pone Bogotá sin avisar; revisa el chip **Ciudad** antes de buscar. |
 | RUES | **Parcial.** Lee máximo 3.000 de 17.491 registros por ciudad y no trae contacto, así que casi nunca llega al puntaje mínimo. |
 | Precisión del sector en SECOP II | **Parcial.** Busca "CONST" en el nombre o la categoría: se cuelan empresas de alquiler de equipos, ascensores o gremios. |
 | Mapa | **Parcial.** Posiciones aproximadas para casi todas las empresas. |

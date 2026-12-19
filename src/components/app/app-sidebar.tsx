@@ -368,7 +368,7 @@ export function AppShell({ data, children }: { data: AppShellData; children: Rea
         </div>
       </aside>
 
-      <div className={cn("min-w-0 transition-[padding] duration-200 motion-reduce:transition-none", collapsed ? "lg:pl-[72px]" : "lg:pl-[264px]")}>{children}</div>
+      <div className={cn("min-w-0 transition-[padding] duration-200 motion-reduce:transition-none", collapsed ? "lg:pl-[72px] lg:[--sidebar-w:72px]" : "lg:pl-[264px] lg:[--sidebar-w:264px]")}>{children}</div>
     </>
   );
 }
