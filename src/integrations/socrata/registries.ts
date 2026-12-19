@@ -1,5 +1,5 @@
 import type { SourceCompany } from "../types";
-import { accentInsensitive, sanitizeText, soql } from "./datasets";
+import { accentInsensitive, assertDane, sanitizeText, soql } from "./datasets";
 import { genericEmailOnly } from "./search";
 import { SOCRATA_LICENSE, type SocrataRow } from "./types";
 
@@ -24,7 +24,7 @@ export const RNT_FIELDS =
   "codigo_rnt,razon_social_establecimiento,nit,categoria,sub_categoria,correo_establecimiento,correo_prestador,n_m_tel_fono,direcci_n_comercial_establecimiento,municipio";
 // One row per entity and month: grouped by NIT so every entity comes once (aliases differ from the columns the WHERE uses).
 export const SOLIDARIA_FIELDS =
-  "nit,max(nombreentidad) as entidad,max(nombreactividad) as actividad,max(nombretipo) as tipo_entidad,max(correo) as correo_entidad,max(direccion) as direccion_entidad";
+  "nit,max(nombreentidad) as entidad,max(nombreactividad) as actividad,max(nombretipo) as tipo_entidad,max(correo) as correo_entidad,max(direccion) as direccion_entidad,max(municipio) as ciudad";
 
 /** Colombian company NITs are 9 digits starting with 8 or 9 (natural persons use their ID number). */
 export function companyNit(raw?: string, hasCheckDigit = false): string | undefined {
@@ -43,12 +43,15 @@ const nameOr = (columns: string[], keywords: readonly string[]) => {
   return `(${kws.flatMap((k) => columns.flatMap((c) => [`upper(${c}) like ${soql(`${k}%`)}`, `upper(${c}) like ${soql(`% ${k}%`)}`])).join(" OR ")})`;
 };
 
-export function registryWhere(source: RegistrySource, opts: { city: string; dane?: string; keywords: readonly string[]; includeNatural?: boolean }): string {
+export function registryWhere(source: RegistrySource, opts: { city: string; dane?: string; /** The rest of the country: every municipio but these. */ except?: ReadonlyArray<{ city: string; dane: string }>; keywords: readonly string[]; includeNatural?: boolean }): string {
   if (opts.dane !== undefined && !/^\d{5}$/.test(opts.dane)) throw new Error("Invalid DANE municipio code");
   const like = `upper(municipio) like ${soql(`${cityPrefix(opts.city)}%`)}`;
+  const rest = opts.except?.length ? opts.except : null;
+  if (rest) assertDane(rest.map((x) => x.dane));
   if (source === "secop") {
     return [
-      opts.dane ? `ubicacion like ${soql(`%-${opts.dane}`)}` : like,
+      // Half of SECOP has no city ("No definido"): those rows belong to the rest of the country.
+      rest ? `(${rest.map((x) => `ubicacion not like ${soql(`%-${x.dane}`)}`).join(" AND ")})` : opts.dane ? `ubicacion like ${soql(`%-${opts.dane}`)}` : like,
       `esta_activa='Si'`,
       ...(opts.includeNatural ? [] : [`tipo_empresa not like 'PERSONA NATURAL%'`]),
       nameOr(["nombre", "descripcion_categoria_principal"], opts.keywords),
@@ -56,13 +59,14 @@ export function registryWhere(source: RegistrySource, opts: { city: string; dane
   }
   if (source === "rnt") {
     return [
-      opts.dane ? `cod_mun=${soql(opts.dane)}` : like,
+      rest ? `cod_mun not in (${rest.map((x) => soql(x.dane)).join(",")})` : opts.dane ? `cod_mun=${soql(opts.dane)}` : like,
       `estado_rnt='ACTIVO'`,
       `tipo_prestador='Comerciante'`,
       nameOr(["razon_social_establecimiento", "categoria", "sub_categoria"], opts.keywords),
     ].join(" AND ");
   }
-  return [like, nameOr(["nombreentidad", "nombreactividad"], opts.keywords)].join(" AND ");
+  const place = rest ? `(${rest.map((x) => `upper(municipio) not like ${soql(`${cityPrefix(x.city)}%`)}`).join(" AND ")})` : like;
+  return [place, nameOr(["nombreentidad", "nombreactividad"], opts.keywords)].join(" AND ");
 }
 
 const clean = (s?: string) => {
@@ -89,6 +93,11 @@ const titleCase = (s: string) =>
     .replace(/(^|\s)\S/g, (c) => c.toUpperCase())
     .trim();
 
+const titleOrNone = (s?: string) => {
+  const v = clean(s);
+  return v ? titleCase(v) : undefined;
+};
+
 const keywordIn = (texts: Array<string | undefined>, keywords: readonly string[]) => {
   const hay = texts.filter(Boolean).join(" ").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
   // Word start, spaces kept: "IMPRESION 3D" matches "... IMPRESION 3D SAS"; TRIBU never matches DISTRIBUIDORES.
@@ -113,7 +122,7 @@ export interface RegistryConversion {
  * Rows -> companies. Only company NITs pass; emails only when they are a generic company mailbox. The city is the
  * hunt city (every row was filtered by it); `sector_match` keeps the word that matched, as scoring evidence.
  */
-export function registryToSource(source: RegistrySource, rows: SocrataRow[], ctx: { city: string; keywords: readonly string[]; includeNatural?: boolean }, isMock: boolean): RegistryConversion {
+export function registryToSource(source: RegistrySource, rows: SocrataRow[], ctx: { /** null: each row says its own city. */ city: string | null; keywords: readonly string[]; includeNatural?: boolean }, isMock: boolean): RegistryConversion {
   const out: SourceCompany[] = [];
   let excluded = 0;
   const seen = new Set<string>();
@@ -145,7 +154,7 @@ export function registryToSource(source: RegistrySource, rows: SocrataRow[], ctx
       name: titleCase(name).slice(0, 200),
       nit,
       address: clean(source === "rnt" ? r.direcci_n_comercial_establecimiento : source === "solidaria" ? r.direccion_entidad : r.direccion),
-      city: ctx.city,
+      city: ctx.city ?? titleOrNone(source === "solidaria" ? r.ciudad : r.municipio),
       website: source === "secop" ? normalizeWebsite(r.sitio_web) : undefined,
       phone: phone && /\d{7,}/.test(phone.replace(/\D/g, "")) ? phone : undefined,
       email,

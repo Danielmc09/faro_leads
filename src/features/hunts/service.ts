@@ -12,7 +12,7 @@ import { allDone, initialSourcesProgress, isHuntSource } from "./batch";
 import { computeCounters, toPointStatus } from "./counters";
 import { OSM_LICENSE } from "@/integrations/overpass/types";
 import { SOCRATA_LICENSE } from "@/integrations/socrata/types";
-import { fetchBatch, type SourceDeps } from "./sources";
+import { fetchBatch, type FetchedBatch, type SourceDeps } from "./sources";
 import type { CityProgress, Counters, HuntSource, HuntSourcesProgress, SourceProgress, StatusUpdate, StreamPoint, StreamResponse } from "./types";
 
 export class HuntError extends Error {
@@ -56,6 +56,8 @@ export async function createHunt(db: AppDb, input: CreateHuntInput): Promise<{ h
 }
 
 const LOG_MAX = 12;
+/** Same number of tries the browser makes before it gives up on a source. */
+const OSM_MAX_FAILS = 3;
 const nowIso = () => new Date().toISOString();
 
 /* ---------- scoring helpers ---------- */
@@ -220,14 +222,20 @@ async function runBatchInner(db: AppDb, huntId: string, source: HuntSource, curs
     writeSource(tx, huntId, source, (p) => ({ ...p, state: "running", error: undefined }), { status: "running", startedAt: row.hunt.startedAt ?? new Date() }),
   );
 
-  let batch;
+  let batch: FetchedBatch;
   try {
     batch = await fetchBatch(huntId, source, multi ? criteriaForCity(criteria, cities[cityIdx]) : criteria, cursor, deps, undefined, cityIdx);
   } catch (e) {
     const message = e instanceof Error ? e.message.slice(0, 200) : "Error desconocido";
     const where = multi ? `${cityName}: ` : "";
-    await locked(db, huntId, (tx) => writeSource(tx, huntId, source, (p) => ({ ...p, state: "error", error: message, log: addLog(p, `${where}Error: ${message}`) })));
-    throw new HuntError(`Falló la fuente ${source}: ${message}`, 502);
+    const fails = (sp.fails ?? 0) + 1;
+    const skip = source === "osm" && fails >= OSM_MAX_FAILS;
+    await locked(db, huntId, (tx) =>
+      writeSource(tx, huntId, source, (p) => ({ ...p, state: "error", error: message, fails, log: addLog(p, `${where}${skip ? "El mapa no respondió: se sigue sin él" : "Error"}: ${message}`) })),
+    );
+    if (!skip) throw new HuntError(`Falló la fuente ${source}: ${message}`, 502);
+    // The public map server is often busy: after a few tries the hunt goes on without this city's map results.
+    batch = { companies: [], nextCursor: cursor, done: true, total: cursor, isMock: false, excluded: 0 };
   }
 
   const fetchedNow = batch.companies.length;
@@ -294,7 +302,7 @@ async function runBatchInner(db: AppDb, huntId: string, source: HuntSource, curs
         (dedupe.merged ? ` · ${dedupe.merged} duplicados fusionados` : "") +
         (batch.excluded ? ` · ${batch.excluded} posibles personas naturales excluidas` : "");
       const tail = sourceDone ? " · fuente completa" : advance ? ` · ${cityName} completa` : "";
-      const common = { ...p, state: sourceDone ? ("done" as const) : ("running" as const), cursor: nextCursor, isMock: batch.isMock, error: undefined, log: addLog(p, text + tail) };
+      const common = { ...p, state: sourceDone ? ("done" as const) : ("running" as const), cursor: nextCursor, isMock: batch.isMock, error: undefined, fails: 0, log: addLog(p, text + tail) };
       if (!multi) {
         return {
           ...common,

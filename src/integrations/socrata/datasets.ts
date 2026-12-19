@@ -58,14 +58,15 @@ const requireText = (label: string, v: string): string => {
  * RUES where clause. The dataset has no municipio column: `camara_comercio` (e.g. BOGOTA) is the
  * geographic proxy. Only ACTIVA registrations and no PERSONA NATURAL.
  */
-export function ruesWhere(opts: { ciiu: string | readonly string[]; camara: string; includeNatural?: boolean }): string {
+export function ruesWhere(opts: { ciiu: string | readonly string[]; camara: string; exceptCamaras?: readonly string[]; includeNatural?: boolean }): string {
   const codes = (Array.isArray(opts.ciiu) ? opts.ciiu : [opts.ciiu]).map(assertCiiu);
   if (!codes.length) throw new Error("At least one CIIU code is required");
   const ciiuClause =
     codes.length === 1 ? `cod_ciiu_act_econ_pri=${soql(codes[0])}` : `cod_ciiu_act_econ_pri in (${codes.map(soql).join(",")})`;
   return [
     ciiuClause,
-    `camara_comercio=${soql(requireText("camara", opts.camara))}`,
+    // `exceptCamaras`: the rest of the country, every chamber but those.
+    opts.exceptCamaras?.length ? `camara_comercio not in (${opts.exceptCamaras.map(soql).join(",")})` : `camara_comercio=${soql(requireText("camara", opts.camara))}`,
     `estado_matricula='ACTIVA'`,
     // Still "ACTIVA" in the registry, but closing down: never a lead.
     `upper(razon_social) not like '%EN LIQUIDACI%'`,
@@ -142,11 +143,18 @@ export const HEALTH_SERVICE_KEYWORDS = { dental: DENTAL_NAME_KEYWORDS } as const
  * Independiente`) and non-NIT ids are excluded. Dental is detected by name keywords because REPS
  * lists providers/sites, not services, in this dataset.
  */
-export function repsWhere(opts: { municipio: string; municipioCode?: string; nameKeywords?: readonly string[]; includeIndependents?: boolean }): string {
+export function assertDane(codes: readonly string[]): readonly string[] {
+  if (!codes.every((c) => /^\d{5}$/.test(c))) throw new Error("Invalid DANE municipio code");
+  return codes;
+}
+
+export function repsWhere(opts: { municipio: string; municipioCode?: string; exceptCodes?: readonly string[]; nameKeywords?: readonly string[]; includeIndependents?: boolean }): string {
   // A DANE code (5 digits) is exact; the name LIKE is the fallback for cities without a preset code.
   if (opts.municipioCode !== undefined && !/^\d{5}$/.test(opts.municipioCode)) throw new Error("Invalid DANE municipio code");
   const parts = [
-    opts.municipioCode
+    opts.exceptCodes?.length
+      ? `municipiosede not in (${assertDane(opts.exceptCodes).map(soql).join(",")})`
+      : opts.municipioCode
       ? `municipiosede=${soql(opts.municipioCode)}`
       : `upper(municipiosededesc) like ${soql(`%${accentInsensitive(requireText("municipio", opts.municipio))}%`)}`,
     ...(opts.includeIndependents

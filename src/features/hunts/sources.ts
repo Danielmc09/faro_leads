@@ -25,7 +25,7 @@ import {
 import type { SourceCompany } from "@/integrations/types";
 import type { SourceCompany as OsmCompany } from "@/integrations/overpass/types";
 import { screenOsmCompanies } from "@/features/compliance/person-name";
-import { findCity, findSector } from "@/features/icp/presets";
+import { CITIES, findCity, findSector, isRestOfColombia } from "@/features/icp/presets";
 import { BATCH_SIZE, planSources, sliceBatch } from "./batch";
 import { sectorNameKeywords } from "./keywords";
 import type { HuntSource } from "./types";
@@ -80,24 +80,29 @@ async function osmList(key: string, c: IcpCriteria, overpass: OverpassAdapter) {
   return entry;
 }
 
+/** Rows per registry call: bigger than a map batch, since the registries have no cap and are read to the end. */
+const REGISTRY_BATCH_SIZE = 500;
+const PRESETS_CO = CITIES.filter((c): c is typeof c & { dane: string; camara: string } => !!c.dane && !!c.camara);
+
 /**
  * One batch of a source. OSM: the whole (cached) list is sliced by offset. RUES/REPS: native Socrata
  * paging (`$limit/$offset`, ordered by `:id`) so no request ever downloads the full dataset.
  */
-/** Max registry rows (RUES/REPS) read per city: keeps every hunt to a few minutes. */
-export const REGISTRY_MAX_PER_CITY = 3000;
-
 export async function fetchBatch(
   huntId: string,
   source: HuntSource,
   c: IcpCriteria,
   cursor: number,
   deps: SourceDeps,
-  size = BATCH_SIZE,
+  sizeOverride?: number,
   /** Index of the city inside a multi-city hunt (`c` is already restricted to that city). */
   cityIndex = 0,
 ): Promise<FetchedBatch> {
+  const size = sizeOverride ?? (source === "osm" ? BATCH_SIZE : REGISTRY_BATCH_SIZE);
+  const rest = isRestOfColombia(c.city);
   if (source === "osm") {
+    // The rest of the country has no area to look at on the map.
+    if (rest) return { companies: [], nextCursor: 0, done: true, total: 0, isMock: false, excluded: 0 };
     const { list, isMock, excluded } = await osmList(cityIndex ? `${huntId}:osm:${cityIndex}` : `${huntId}:osm`, c, deps.overpass);
     const s = sliceBatch(list, cursor, size);
     // The excluded count is reported once, with the first batch.
@@ -105,16 +110,14 @@ export async function fetchBatch(
   }
   if (source === "secop" || source === "rnt" || source === "solidaria") return fetchRegistryBatch(source, c, cursor, deps, size);
   const isRues = source === "rues";
-  // Some sectors have tens of thousands of RUES rows (lawyers in Bogotá): cap each city so a hunt always finishes.
-  if (cursor >= REGISTRY_MAX_PER_CITY) return { companies: [], nextCursor: cursor, done: true, total: null, isMock: false, excluded: 0 };
   const dataset = isRues ? RUES_DATASET : REPS_DATASET;
   // Preset cities carry the verified RUES chamber and the DANE code for REPS; others fall back to the name.
   // (Bogotá: the code returns exactly the rows the old name filter did, so older hunts resume at the same cursor.)
   const preset = findCity(c.city);
   const includeNatural = c.includeIndependents === true;
   const where = isRues
-    ? ruesWhere({ ciiu: c.ciiu, camara: preset?.camara ?? accentless(c.city), includeNatural })
-    : repsWhere({ municipio: accentless(c.city), municipioCode: preset?.dane, nameKeywords: HEALTH_SERVICE_KEYWORDS.dental, includeIndependents: includeNatural });
+    ? ruesWhere({ ciiu: c.ciiu, camara: preset?.camara ?? accentless(c.city), exceptCamaras: rest ? PRESETS_CO.map((x) => x.camara) : undefined, includeNatural })
+    : repsWhere({ municipio: accentless(c.city), municipioCode: preset?.dane, exceptCodes: rest ? PRESETS_CO.map((x) => x.dane) : undefined, nameKeywords: HEALTH_SERVICE_KEYWORDS.dental, includeIndependents: includeNatural });
   const page = await deps.socrata.query(dataset, { select: isRues ? RUES_FIELDS : REPS_FIELDS, where, ...(isRues ? { rank: ruesRank(sectorNameKeywords(c)), order: "fecha_renovacion DESC,:id" } : { order: ":id" }), limit: size, offset: cursor, keepPersonal: includeNatural });
   const converted = isRues ? ruesToSource(page.rows, page.isMock, { includeNatural }) : repsToSource(page.rows, page.isMock, { includeNatural });
   const total = cursor === 0 ? (await deps.socrata.count(dataset, where)).count : null;
@@ -134,7 +137,7 @@ export async function fetchBatch(
   return {
     companies: [...converted.companies, ...joined],
     nextCursor,
-    done: page.rows.length < size || nextCursor >= REGISTRY_MAX_PER_CITY,
+    done: page.rows.length < size,
     total,
     isMock: page.isMock,
     excluded: converted.excluded.naturalPerson + converted.excluded.lookalike,
@@ -143,14 +146,14 @@ export async function fetchBatch(
 
 const REGISTRY_FIELDS: Record<RegistrySource, string> = { secop: SECOP_FIELDS, rnt: RNT_FIELDS, solidaria: SOLIDARIA_FIELDS };
 
-/** SECOP II / RNT / Supersolidaria: city + sector words, native Socrata paging, capped per city like RUES. */
+/** SECOP II / RNT / Supersolidaria: city + sector words, native Socrata paging, read to the end. */
 async function fetchRegistryBatch(source: RegistrySource, c: IcpCriteria, cursor: number, deps: SourceDeps, size: number): Promise<FetchedBatch> {
-  if (cursor >= REGISTRY_MAX_PER_CITY) return { companies: [], nextCursor: cursor, done: true, total: null, isMock: false, excluded: 0 };
+  const rest = isRestOfColombia(c.city);
   const keywords = sectorNameKeywords(c);
   const dataset = REGISTRY_DATASET[source];
   const preset = findCity(c.city);
   const includeNatural = c.includeIndependents === true;
-  const where = registryWhere(source, { city: c.city, dane: preset?.dane, keywords, includeNatural });
+  const where = registryWhere(source, { city: c.city, dane: preset?.dane, except: rest ? PRESETS_CO : undefined, keywords, includeNatural });
   // Supersolidaria has one row per entity and month: grouped by NIT so each entity is read once.
   const grouped = source === "solidaria";
   const page = await deps.socrata.query(dataset, {
@@ -161,7 +164,7 @@ async function fetchRegistryBatch(source: RegistrySource, c: IcpCriteria, cursor
     offset: cursor,
     keepPersonal: includeNatural,
   });
-  const converted = registryToSource(source, page.rows, { city: preset?.city ?? c.city, keywords, includeNatural }, page.isMock);
+  const converted = registryToSource(source, page.rows, { city: rest ? null : (preset?.city ?? c.city), keywords, includeNatural }, page.isMock);
   let total: number | null = null;
   if (cursor === 0) {
     if (grouped) {
@@ -173,7 +176,7 @@ async function fetchRegistryBatch(source: RegistrySource, c: IcpCriteria, cursor
   return {
     companies: converted.companies,
     nextCursor,
-    done: page.rows.length < size || nextCursor >= REGISTRY_MAX_PER_CITY,
+    done: page.rows.length < size,
     total,
     isMock: page.isMock,
     excluded: converted.excluded,

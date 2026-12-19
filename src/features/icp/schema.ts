@@ -3,7 +3,7 @@ import { z } from "zod";
 const strList = z.array(z.string().trim().min(1)).default([]);
 
 /** Maximum cities in one hunt (each source runs once per city, in sequence). */
-export const MAX_CITIES = 5;
+export const MAX_CITIES = 30;
 
 /** [south, west, north, east] */
 export const Bbox = z
@@ -23,7 +23,7 @@ export const IcpCriteria = z.object({
   country: z.string().trim().length(2).default("CO"),
   /** Bbox of `city`. */
   bbox: Bbox.optional(),
-  /** Several cities (max 5). Absent on single-city hunts (older hunts never have it). Extra cities are dropped. */
+  /** Several cities (max MAX_CITIES). Absent on single-city hunts (older hunts never have it). Extra cities are dropped. */
   cities: z.preprocess((v) => (Array.isArray(v) ? v.slice(0, MAX_CITIES) : v), z.array(HuntCity).max(MAX_CITIES)).optional(),
   /** "country": the user asked for the whole country (expanded to its main preset cities). */
   scope: z.enum(["cities", "country"]).optional(),

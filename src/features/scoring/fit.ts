@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { IcpCriteria } from "@/features/icp/schema";
 import { DEFAULT_THRESHOLD } from "@/features/icp/schema";
-import { huntCities, sameCity } from "@/features/icp/presets";
+import { huntCities, isWholeCountry, sameCity } from "@/features/icp/presets";
 import { complete, type AnthropicAdapter, type CallRecorder, type Usage } from "@/integrations/anthropic";
 
 export interface ScoreSource {
@@ -208,8 +208,9 @@ export async function scoreFit(company: ScoreCompany, criteria: IcpCriteria, opt
   // Met when the company is in ANY of the hunt cities. Preset aliases count (RUES stores the chamber,
   // e.g. "Medellin Para Antioquia"; OSM may say "Bogotá D.C.").
   const cityNames = huntCities(criteria).map((c) => c.name);
-  const cityOk = !!company.city && cityNames.some((c) => norm(company.city!) === norm(c) || sameCity(company.city, c));
-  out.push(crit(`Ciudad: ${cityNames.join(", ")}`, WEIGHTS.city, cityOk, `Ciudad registrada: ${company.city}`, firstUrl(company)));
+  const wholeCountry = isWholeCountry(criteria);
+  const cityOk = !!company.city && (wholeCountry || cityNames.some((c) => norm(company.city!) === norm(c) || sameCity(company.city, c)));
+  out.push(crit(`Ciudad: ${wholeCountry ? "todo Colombia" : cityNames.join(", ")}`, WEIGHTS.city, cityOk, `Ciudad registrada: ${company.city}`, firstUrl(company)));
 
   let whyNow = "";
   let model: string | null = null;

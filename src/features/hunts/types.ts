@@ -28,6 +28,8 @@ export interface SourceProgress {
   excludedPersonal?: number;
   isMock: boolean;
   error?: string;
+  /** Consecutive failed batches (reset by any success). */
+  fails?: number;
   /** Why it is skipped (e.g. RUES does not cover Miami). */
   reason?: string;
   log: SourceLogEntry[];

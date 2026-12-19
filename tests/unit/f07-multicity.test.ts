@@ -18,6 +18,7 @@ import {
   areaLabel,
   areaList,
   countryCities,
+  REST_OF_COLOMBIA,
   enrichCriteria,
   findCities,
   findCity,
@@ -53,9 +54,9 @@ describe("criteria schema (backwards compatible)", () => {
     expect(n.scope).toBe("cities");
   });
 
-  it("caps at 5 cities, dedupes aliases and drops `cities` when only one is left", () => {
-    const six = IcpCriteria.parse({ sector: "x", city: "Bogota", cities: ["Bogota", "Medellin", "Cali", "Barranquilla", "Cartagena", "Miami"].map((name) => ({ name })) });
-    expect(six.cities).toHaveLength(5);
+  it("caps at MAX_CITIES, dedupes aliases and drops `cities` when only one is left", () => {
+    const six = IcpCriteria.parse({ sector: "x", city: "Bogota", cities: Array.from({ length: MAX_CITIES + 3 }, (_, i) => ({ name: `Ciudad ${i}` })) });
+    expect(six.cities).toHaveLength(MAX_CITIES);
     const dup = normalizeCities(IcpCriteria.parse({ sector: "x", city: "Bogotá", cities: [{ name: "Bogotá" }, { name: "BOGOTA" }] }));
     expect(dup.cities).toBeUndefined();
     expect(dup.city).toBe("Bogota");
@@ -68,20 +69,24 @@ describe("criteria schema (backwards compatible)", () => {
     expect(findCities("Cali y luego Bogotá").map((c) => c.city)).toEqual(["Cali", "Bogota"]);
     expect(sameCity("Medellin Para Antioquia", "Medellín")).toBe(true);
     expect(sameCity("Bogota", "Cali")).toBe(false);
+    // RUES names these chambers after the department.
+    expect(sameCity("Huila", "Neiva")).toBe(true);
+    expect(sameCity("Cauca", "Popayán")).toBe(true);
+    expect(sameCity("Cauca", "Cali")).toBe(false);
   });
 });
 
 describe("country expansion and parsing", () => {
-  it("Colombia / todo el país expand to the 5 main preset cities with DANE codes and RUES chambers", () => {
+  it("Colombia / todo el país expand to every preset city plus the rest of the country, with DANE codes and RUES chambers", () => {
     const co = countryCities("CO");
-    expect(co.map((c) => c.city)).toEqual(["Bogota", "Medellin", "Cali", "Barranquilla", "Cartagena"]);
+    expect(co.map((c) => c.city)).toEqual(expect.arrayContaining(["Bogota", "Medellin", "Cali", "Barranquilla", "Cartagena", "Santa Marta", "Neiva"]));
     expect(co.every((c) => /^\d{5}$/.test(c.dane!) && !!c.camara)).toBe(true);
     for (const text of ["Clínicas dentales en Colombia", "clinicas dentales en todo el país"]) {
       const c = mockIcpCriteria(text);
       expect(c.scope).toBe("country");
-      expect(c.cities?.map((x) => x.name)).toEqual(["Bogota", "Medellin", "Cali", "Barranquilla", "Cartagena"]);
+      expect(c.cities?.map((x) => x.name)).toEqual([...co.map((x) => x.city), REST_OF_COLOMBIA]);
       expect(c.city).toBe("Bogota");
-      expect(c.cities?.every((x) => x.bbox)).toBe(true);
+      expect(c.cities?.filter((x) => !x.bbox).map((x) => x.name)).toEqual([REST_OF_COLOMBIA]);
     }
     // US: only the existing preset list (Miami).
     expect(countryCities("US").map((c) => c.city)).toEqual(["Miami"]);
@@ -98,7 +103,7 @@ describe("country expansion and parsing", () => {
     const model = IcpCriteria.parse({ sector: "dental", city: "Colombia", country: "CO" });
     const e = enrichCriteria(model, "odontologías en Colombia");
     expect(e).toMatchObject({ scope: "country", city: "Bogota" });
-    expect(e.cities).toHaveLength(5);
+    expect(e.cities).toHaveLength(countryCities("CO").length + 1);
     // the model gave one city, the text names two: fill `cities`
     const one = enrichCriteria(IcpCriteria.parse({ sector: "dental", city: "Medellín" }), "dentistas en Medellín y Barranquilla");
     expect(one.cities?.map((c) => c.name)).toEqual(["Medellin", "Barranquilla"]);
@@ -111,7 +116,9 @@ describe("country expansion and parsing", () => {
     const three = withCities(dental, [city("bogota"), city("medellin"), city("cali")]);
     expect(areaList(three)).toBe("Bogotá, Medellín y Cali");
     expect(areaLabel(three)).toBe("Bogotá +2");
-    expect(areaLabel(withCities(dental, countryCities("CO"), "country"))).toBe("Colombia (5 ciudades)");
+    expect(areaLabel(withCities(dental, countryCities("CO"), "country"))).toBe("Colombia (todo el país)");
+    // Hunts created when "Colombia" meant five cities keep saying so.
+    expect(areaLabel({ city: "Bogota", country: "CO", scope: "country", cities: [{ name: "Bogota" }, { name: "Cali" }] })).toBe("Colombia (2 ciudades)");
     expect(areaLabel({ city: "bogota" })).toBe("Bogotá");
     expect(areaLabel({})).toBeNull();
   });
@@ -185,6 +192,16 @@ afterAll(async () => {
 
 describe("runBatch over several cities", () => {
   const criteria = withCities(dental, [city("bogota"), city("medellin"), city("cali")]);
+
+  it("a map server that stays down costs that city's map results, not the rest of the search", async () => {
+    const deps: SourceDeps = { overpass: { search: async () => Promise.reject(new Error("overpass 504")) }, socrata: createMockSocrata() };
+    const { huntId } = await createHunt(db, { prompt: "Clínicas dentales en Bogotá, Medellín y Cali", criteria });
+    await expect(runBatch(db, huntId, "osm", undefined, deps)).rejects.toThrow(/504/);
+    await expect(runBatch(db, huntId, "osm", undefined, deps)).rejects.toThrow(/504/);
+    expect(await runBatch(db, huntId, "osm", undefined, deps)).toMatchObject({ city: 0, nextCity: 1, done: false, newLeads: 0 });
+    const [h] = await db.select().from(hunts).where(eq(hunts.id, huntId));
+    expect((h.progress as { sources: HuntSourcesProgress }).sources.osm.log.map((l) => l.text).join(" ")).toContain("se sigue sin él");
+  });
 
   it("walks the cities in sequence with a per-city cursor, resumes from the persisted city and dedupes globally", async () => {
     const calls: string[] = [];

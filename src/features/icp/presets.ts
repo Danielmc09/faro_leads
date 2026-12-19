@@ -91,27 +91,57 @@ export interface CityInfo {
   camara?: string;
 }
 
-/** DANE codes and chamber names verified against datos.gov.co (REPS `municipiosede`, RUES `camara_comercio`) on 18 Oct 2026. */
+/** DANE codes and chamber names verified against datos.gov.co (REPS `municipiosede`, RUES `camara_comercio`) on 18 Oct 2026; the rest of the capitals on 19 Dec 2026. */
 export const CITIES: CityInfo[] = [
   { city: "Bogota", label: "Bogotá", country: "CO", bbox: [4.45, -74.25, 4.84, -73.99], language: "es", keywords: ["bogota"], dane: "11001", camara: "BOGOTA" },
   { city: "Medellin", label: "Medellín", country: "CO", bbox: [6.17, -75.7, 6.37, -75.5], language: "es", keywords: ["medellin"], dane: "05001", camara: "MEDELLIN PARA ANTIOQUIA" },
   { city: "Cali", label: "Cali", country: "CO", bbox: [3.32, -76.6, 3.55, -76.45], language: "es", keywords: ["cali"], dane: "76001", camara: "CALI" },
   { city: "Barranquilla", label: "Barranquilla", country: "CO", bbox: [10.9, -74.9, 11.05, -74.75], language: "es", keywords: ["barranquilla"], dane: "08001", camara: "BARRANQUILLA" },
   { city: "Cartagena", label: "Cartagena", country: "CO", bbox: [10.35, -75.56, 10.47, -75.46], language: "es", keywords: ["cartagena"], dane: "13001", camara: "CARTAGENA" },
+  { city: "Bucaramanga", label: "Bucaramanga", country: "CO", bbox: [7.04, -73.20, 7.20, -73.04], language: "es", keywords: ["bucaramanga"], dane: "68001", camara: "BUCARAMANGA" },
+  { city: "Cucuta", label: "Cúcuta", country: "CO", bbox: [7.81, -72.58, 7.97, -72.42], language: "es", keywords: ["cucuta"], dane: "54001", camara: "CUCUTA" },
+  { city: "Ibague", label: "Ibagué", country: "CO", bbox: [4.36, -75.29, 4.52, -75.13], language: "es", keywords: ["ibague"], dane: "73001", camara: "IBAGUE" },
+  { city: "Villavicencio", label: "Villavicencio", country: "CO", bbox: [4.06, -73.71, 4.22, -73.55], language: "es", keywords: ["villavicencio"], dane: "50001", camara: "VILLAVICENCIO" },
+  { city: "Santa Marta", label: "Santa Marta", country: "CO", bbox: [11.14, -74.27, 11.30, -74.11], language: "es", keywords: ["santa marta"], dane: "47001", camara: "SANTA MARTA PARA EL MAGDALENA" },
+  { city: "Pereira", label: "Pereira", country: "CO", bbox: [4.73, -75.78, 4.89, -75.62], language: "es", keywords: ["pereira"], dane: "66001", camara: "PEREIRA" },
+  { city: "Manizales", label: "Manizales", country: "CO", bbox: [4.98, -75.58, 5.14, -75.42], language: "es", keywords: ["manizales"], dane: "17001", camara: "MANIZALES" },
+  { city: "Armenia", label: "Armenia", country: "CO", bbox: [4.45, -75.76, 4.61, -75.60], language: "es", keywords: ["armenia"], dane: "63001", camara: "ARMENIA" },
+  { city: "Pasto", label: "Pasto", country: "CO", bbox: [1.13, -77.36, 1.29, -77.20], language: "es", keywords: ["pasto"], dane: "52001", camara: "PASTO" },
+  { city: "Popayan", label: "Popayán", country: "CO", bbox: [2.37, -76.69, 2.53, -76.53], language: "es", keywords: ["popayan"], dane: "19001", camara: "CAUCA" },
+  { city: "Neiva", label: "Neiva", country: "CO", bbox: [2.85, -75.36, 3.01, -75.20], language: "es", keywords: ["neiva"], dane: "41001", camara: "HUILA" },
+  { city: "Monteria", label: "Montería", country: "CO", bbox: [8.67, -75.96, 8.83, -75.80], language: "es", keywords: ["monteria"], dane: "23001", camara: "MONTERIA" },
+  { city: "Valledupar", label: "Valledupar", country: "CO", bbox: [10.38, -73.33, 10.54, -73.17], language: "es", keywords: ["valledupar"], dane: "20001", camara: "VALLEDUPAR" },
+  { city: "Sincelejo", label: "Sincelejo", country: "CO", bbox: [9.22, -75.47, 9.38, -75.31], language: "es", keywords: ["sincelejo"], dane: "70001", camara: "SINCELEJO" },
+  { city: "Tunja", label: "Tunja", country: "CO", bbox: [5.46, -73.44, 5.62, -73.28], language: "es", keywords: ["tunja"], dane: "15001", camara: "TUNJA" },
+  { city: "Yopal", label: "Yopal", country: "CO", bbox: [5.26, -72.47, 5.42, -72.31], language: "es", keywords: ["yopal"], dane: "85001", camara: "CASANARE" },
+  { city: "Riohacha", label: "Riohacha", country: "CO", bbox: [11.46, -72.99, 11.62, -72.83], language: "es", keywords: ["riohacha"], dane: "44001", camara: "LA GUAJIRA" },
+  { city: "Barrancabermeja", label: "Barrancabermeja", country: "CO", bbox: [6.98, -73.94, 7.14, -73.78], language: "es", keywords: ["barrancabermeja"], dane: "68081", camara: "BARRANCABERMEJA" },
+  { city: "Buenaventura", label: "Buenaventura", country: "CO", bbox: [3.80, -77.11, 3.96, -76.95], language: "es", keywords: ["buenaventura"], dane: "76109", camara: "BUENAVENTURA" },
+  { city: "Quibdo", label: "Quibdó", country: "CO", bbox: [5.61, -76.74, 5.77, -76.58], language: "es", keywords: ["quibdo"], dane: "27001", camara: "CHOCÓ" },
+  { city: "Florencia", label: "Florencia", country: "CO", bbox: [1.53, -75.69, 1.69, -75.53], language: "es", keywords: ["florencia"], dane: "18001", camara: "FLORENCIA PARA EL CAQUETA" },
   { city: "Miami", label: "Miami", country: "US", bbox: [25.7, -80.32, 25.86, -80.12], language: "en", keywords: ["miami"] },
 ];
+
+/**
+ * Last "city" of a whole-Colombia hunt: every company the registries place outside the preset cities (or with no
+ * city at all). The map source skips it: it has no area to search.
+ */
+export const REST_OF_COLOMBIA = "Resto de Colombia";
+export const isRestOfColombia = (name: string | null | undefined): boolean => name === REST_OF_COLOMBIA;
+/** A hunt over the whole country, not only over some of its cities. */
+export const isWholeCountry = (c: Pick<IcpCriteria, "cities">): boolean => !!c.cities?.some((x) => isRestOfColombia(x.name));
 
 export interface CountryInfo {
   code: string;
   name: string;
   keywords: string[];
-  /** Main preset cities, in order (max 5). */
+  /** Main preset cities, in order. */
   cities: string[];
 }
 
 /** "País" expands to its main preset cities. US only has the existing preset (Miami). */
 export const COUNTRIES: CountryInfo[] = [
-  { code: "CO", name: "Colombia", keywords: ["colombia", "todo el pais", "nivel nacional"], cities: ["Bogota", "Medellin", "Cali", "Barranquilla", "Cartagena"] },
+  { code: "CO", name: "Colombia", keywords: ["colombia", "todo el pais", "nivel nacional"], cities: ["Bogota", "Medellin", "Cali", "Barranquilla", "Cartagena", "Bucaramanga", "Cucuta", "Ibague", "Villavicencio", "Santa Marta", "Pereira", "Manizales", "Armenia", "Pasto", "Popayan", "Neiva", "Monteria", "Valledupar", "Sincelejo", "Tunja", "Yopal", "Riohacha", "Barrancabermeja", "Buenaventura", "Quibdo", "Florencia"] },
   { code: "US", name: "Estados Unidos", keywords: ["estados unidos", "united states", "eeuu"], cities: ["Miami"] },
 ];
 
@@ -137,7 +167,7 @@ export function findCity(text: string): CityInfo | undefined {
   return CITIES.find((c) => c.keywords.some((k) => wordAt(t, k) >= 0));
 }
 
-/** Every preset city named in the text, in the order they appear (max 5). */
+/** Every preset city named in the text, in the order they appear. */
 export function findCities(text: string): CityInfo[] {
   const t = norm(text);
   return CITIES.map((c) => ({ c, at: Math.min(...c.keywords.map((k) => wordAt(t, k)).filter((i) => i >= 0)) }))
@@ -154,7 +184,7 @@ export function findCountry(text: string): CountryInfo | undefined {
 
 export const countryInfo = (code: string): CountryInfo | undefined => COUNTRIES.find((c) => c.code === code.toUpperCase());
 
-/** Preset cities of a country, in order (max 5). */
+/** Preset cities of a country, in order. */
 export function countryCities(code: string): CityInfo[] {
   return (countryInfo(code)?.cities ?? [])
     .map((n) => CITIES.find((c) => c.city === n))
@@ -167,11 +197,14 @@ export function cityLabel(name: string): string {
   return CITIES.find((c) => norm(c.city) === norm(name).trim())?.label ?? name;
 }
 
+/** RUES names some chambers after their department: "Huila" is Neiva's. */
+const cityOfChamber = (name: string) => CITIES.find((c) => c.camara && norm(c.camara) === norm(name).trim());
+
 /** Same city? Preset aliases resolve ("BOGOTA D.C." = "Bogotá"); otherwise accent/case-insensitive equality. */
 export function sameCity(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!a || !b) return false;
-  const ca = findCity(a);
-  const cb = findCity(b);
+  const ca = findCity(a) ?? cityOfChamber(a);
+  const cb = findCity(b) ?? cityOfChamber(b);
   if (ca || cb) return ca === cb;
   return norm(a).trim() === norm(b).trim();
 }
@@ -183,7 +216,7 @@ export function huntCities(c: Pick<IcpCriteria, "city" | "bbox" | "cities">): Hu
 }
 
 /**
- * Canonical multi-city criteria: dedupes, caps at 5, fills preset bboxes, keeps `city`/`bbox` = first city.
+ * Canonical multi-city criteria: dedupes, caps at MAX_CITIES, fills preset bboxes, keeps `city`/`bbox` = first city.
  * One city drops `cities` (the exact shape hunts had before multi-city).
  */
 export function normalizeCities(c: IcpCriteria): IcpCriteria {
@@ -221,22 +254,26 @@ export function criteriaForCity(c: IcpCriteria, city: HuntCity): IcpCriteria {
 export function withCities(c: IcpCriteria, cities: CityInfo[], scope: "cities" | "country" = "cities"): IcpCriteria {
   if (!cities.length) return c;
   const first = cities[0];
-  return normalizeCities({ ...c, city: first.city, country: first.country, language: first.language, cities: cities.map((x) => ({ name: x.city, bbox: x.bbox })), scope });
+  const list: HuntCity[] = cities.map((x) => ({ name: x.city, bbox: x.bbox }));
+  if (scope === "country" && first.country === "CO") list.push({ name: REST_OF_COLOMBIA });
+  return normalizeCities({ ...c, city: first.city, country: first.country, language: first.language, cities: list, scope });
 }
 
 const joinEs = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);
 
 /** "Bogotá, Medellín y Cali" (summary line of a new hunt). */
 export function areaList(c: Pick<IcpCriteria, "city" | "bbox" | "cities">): string {
+  if (isWholeCountry(c)) return "todo Colombia";
   return joinEs(huntCities(c).map((x) => cityLabel(x.name)));
 }
 
-/** Compact label for lists and sidebar: "Bogotá", "Bogotá +2" or "Colombia (5 ciudades)". Takes raw stored criteria. */
+/** Compact label for lists and sidebar: "Bogotá", "Bogotá +2" or "Colombia (todo el país)". Takes raw stored criteria. */
 export function areaLabel(c: { city?: unknown; cities?: unknown; scope?: unknown; country?: unknown }): string | null {
   const city = typeof c.city === "string" && c.city ? c.city : null;
   const cities = Array.isArray(c.cities) ? (c.cities as unknown[]).filter((x): x is HuntCity => !!x && typeof (x as HuntCity).name === "string") : [];
   if (c.scope === "country" && typeof c.country === "string") {
     const info = countryInfo(c.country);
+    if (info && cities.some((x) => isRestOfColombia(x.name))) return `${info.name} (todo el país)`;
     if (info) return cities.length > 1 ? `${info.name} (${cities.length} ciudades)` : info.name;
   }
   if (cities.length > 1) return `${cityLabel(cities[0].name)} +${cities.length - 1}`;

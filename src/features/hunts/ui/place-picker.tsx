@@ -2,7 +2,7 @@
 
 import { Check, MapPin, Search, X } from "lucide-react";
 import { useId, useMemo, useState } from "react";
-import { CITIES, COUNTRIES, cityLabel, countryCities, countryInfo, findCity, huntCities, normalizeCities, withCities, type CityInfo } from "@/features/icp/presets";
+import { CITIES, COUNTRIES, cityLabel, countryCities, countryInfo, findCity, huntCities, isWholeCountry, normalizeCities, withCities, type CityInfo } from "@/features/icp/presets";
 import { MAX_CITIES, type HuntCity, type IcpCriteria } from "@/features/icp/schema";
 import { cn } from "@/lib/utils";
 
@@ -11,15 +11,16 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 type Mode = "cities" | "country";
 
-/** Short chip text: "Bogotá", "Bogotá, Medellín +1" or "Colombia (5 ciudades)". */
+/** Short chip text: "Bogotá", "Bogotá, Medellín +1" or "Colombia (todo el país)". */
 function chipText(c: IcpCriteria): string {
   const names = huntCities(c).map((x) => cityLabel(x.name));
+  if (isWholeCountry(c)) return `${countryInfo(c.country)?.name ?? c.country} (todo el país)`;
   if (c.scope === "country") return `${countryInfo(c.country)?.name ?? c.country} (${names.length} ${names.length === 1 ? "ciudad" : "ciudades"})`;
   return names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2}` : names.join(", ");
 }
 
 /**
- * Where to search: several preset cities (max 5, searchable, removable chips) or a whole country, which expands to
+ * Where to search: several preset cities (searchable, removable chips) or a whole country, which expands to
  * its main preset cities. Free text adds a city outside the presets (no bbox: OSM then searches it by name).
  */
 export function PlacePicker({ criteria, onChange }: { criteria: IcpCriteria; onChange: (c: IcpCriteria) => void }) {
@@ -110,9 +111,6 @@ export function PlacePicker({ criteria, onChange }: { criteria: IcpCriteria; onC
                     )}
                   </span>
                 ))}
-                <span className="text-[12px] text-faro-text-3">
-                  {selected.length} de {MAX_CITIES}
-                </span>
               </div>
               <label className={cn("flex h-10 items-center gap-2 rounded-[10px] border border-white/15 bg-black/30 px-3 focus-within:border-faro-accent", full && "opacity-50")}>
                 <Search className="size-4 text-faro-text-3" aria-hidden />
@@ -173,7 +171,7 @@ export function PlacePicker({ criteria, onChange }: { criteria: IcpCriteria; onC
                     <span className="min-w-0">
                       <span className="block text-[14.5px] font-semibold text-white">{k.name}</span>
                       <span className="block text-[12.5px] leading-snug text-faro-text-3">
-                        {list.length > 1 ? `Sus ${list.length} ciudades principales: ${list.slice(0, -1).join(", ")} y ${list[list.length - 1]}` : `Por ahora: ${list[0]}`}
+                        {k.code === "CO" ? `Todo el país: ${list.length} ciudades principales y los demás municipios` : list.length > 1 ? `Sus ${list.length} ciudades principales: ${list.slice(0, -1).join(", ")} y ${list[list.length - 1]}` : `Por ahora: ${list[0]}`}
                       </span>
                     </span>
                   </button>

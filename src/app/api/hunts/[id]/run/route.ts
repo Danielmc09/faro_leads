@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isHuntSource } from "@/features/hunts/batch";
 import { getReadyDb } from "@/db/client";
 import type { AppDb } from "@/db/types";
+import { MAX_CITIES } from "@/features/icp/schema";
 import { requireAppAccess } from "@/lib/app-access";
 import { errorResponse, UUID } from "@/features/hunts/http";
 import { runBatch } from "@/features/hunts/service";
@@ -24,7 +25,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!UUID.test(id)) return NextResponse.json({ error: "id invalido" }, { status: 400 });
   if (!isHuntSource(source)) return NextResponse.json({ error: "source debe ser osm, rues o reps" }, { status: 400 });
   if (cursor !== undefined && (!Number.isInteger(cursor) || cursor < 0)) return NextResponse.json({ error: "cursor invalido" }, { status: 400 });
-  if (city !== undefined && (!Number.isInteger(city) || city < 0 || city > 4)) return NextResponse.json({ error: "city invalido" }, { status: 400 });
+  if (city !== undefined && (!Number.isInteger(city) || city < 0 || city >= MAX_CITIES)) return NextResponse.json({ error: "city invalido" }, { status: 400 });
   try {
     return NextResponse.json(await runBatch(((await getReadyDb()) as unknown as AppDb), id, source, cursor, defaultSourceDeps(), city));
   } catch (e) {
