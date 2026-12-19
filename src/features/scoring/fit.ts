@@ -66,7 +66,7 @@ export const SignalReply = z.object({
   why_now: z.string().default(""),
 });
 
-const WEIGHTS = { web: 20, contact: 20, legal: 20, sector: 20, city: 10, signals: 10, seller: 20 } as const;
+const WEIGHTS = { web: 20, contact: 20, legal: 20, sector: 20, city: 10, signals: 10 } as const;
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const firstUrl = (c: ScoreCompany) => c.sources.find((s) => s.url)?.url ?? c.website ?? null;
@@ -213,7 +213,7 @@ export async function scoreFit(company: ScoreCompany, criteria: IcpCriteria, opt
   const seller = criteria.sellsProperty ? sellerEvidence(company) : null;
   if (criteria.sellsProperty) {
     const url = seller?.source === "site" ? company.website : firstUrl(company);
-    out.push(crit("Vende inmuebles", WEIGHTS.seller, !!seller, seller?.text ?? "Sin prueba de que venda inmuebles: puede ser contratista", url));
+    out.push(crit("Vende inmuebles", 0, !!seller, seller?.text ?? "Sin prueba de que venda inmuebles: puede ser contratista", url));
   }
 
   // Met when the company is in ANY of the hunt cities. Preset aliases count (RUES stores the chamber,
@@ -265,8 +265,8 @@ export async function scoreFit(company: ScoreCompany, criteria: IcpCriteria, opt
   const applicable = out.filter((c) => c.peso > 0).reduce((a, c) => a + c.peso, 0);
   const earned = out.filter((c) => c.cumplido).reduce((a, c) => a + c.peso, 0);
   const raw = applicable > 0 ? Math.round((earned / applicable) * 100) : 0;
-  // Without proof of sales it stays out of the profile, however complete its data is.
-  const score = criteria.sellsProperty && !seller ? Math.min(raw, threshold - 1) : raw;
+  // Proof of sales is a gate, not points: without it the company stays out and goes last in the web search.
+  const score = criteria.sellsProperty && !seller ? Math.min(raw, Math.floor(threshold / 2)) : raw;
   if (!whyNow) {
     const met = out.filter((c) => c.cumplido).map((c) => c.criterio);
     whyNow = met.length ? `Encaja por: ${met.join("; ")}.` : "Sin criterios verificados todavia.";

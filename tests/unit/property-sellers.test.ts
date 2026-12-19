@@ -40,6 +40,13 @@ describe("builders that sell property", () => {
     // SECOP only proves that the name carries a word.
     expect(await fit(company({ name: "Fumigaciones Integrales Sas", sources: [{ channel: "secop", url: "https://x.co", sectorMatch: "SECOP II: CONST" }] }))).toBe(false);
   });
+  it("a seller without site or contact waits outside the profile, ahead of contractors", async () => {
+    const bare = { website: null, contacts: [] };
+    const seller = await scoreFit(company({ ...bare, otros: ["6810"] }), criteria);
+    const contractor = await scoreFit(company(bare), criteria);
+    expect(seller.meetsThreshold).toBe(false);
+    expect(seller.score).toBeGreaterThan(contractor.score);
+  });
   it("a plain real estate agency is not a builder", async () => {
     expect(await fit(company({ name: "INMOBILIARIA LOPEZ SAS", ciiu: "6820", otros: [] }))).toBe(false);
   });
