@@ -96,7 +96,7 @@ export interface StreamResponse {
   city: string;
   /** Every city of the hunt (one entry on single-city hunts) with its bbox when known, for the map framing. */
   cities: Array<{ name: string; bbox?: [number, number, number, number] }>;
-  /** "Bogotá", "Bogotá +2" or "Colombia (5 ciudades)". */
+  /** "Bogotá", "Bogotá +2" or "Colombia (todo el país)". */
   area: string;
   sector: string;
   /** Epoch ms of the newest lead returned; send it back as `since`. */

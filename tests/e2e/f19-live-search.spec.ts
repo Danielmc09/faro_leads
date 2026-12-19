@@ -108,7 +108,7 @@ test("new search over several cities or a whole country", async ({ page }, info)
   await page.getByTestId("place-mode-country").click();
   await page.getByTestId("country-option-CO").click();
   await expect(page.getByTestId("country-option-CO")).toHaveAttribute("aria-checked", "true");
-  await expect(page.getByTestId("place-picker")).toContainText("Colombia (5 ciudades)");
+  await expect(page.getByTestId("place-picker")).toContainText("Colombia (todo el país)");
   await expect(summary).toHaveText("3 fuentes · dental en Bogotá, Medellín, Cali, Barranquilla y Cartagena");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByTestId("place-panel").scrollIntoViewIfNeeded();
@@ -127,7 +127,7 @@ test("new search over several cities or a whole country", async ({ page }, info)
   await page.route("**/api/hunts/*/stream*", async (route) => {
     const res = await route.fetch();
     const body = await res.json();
-    await route.fulfill({ response: res, json: { ...body, cities: sent.criteria?.cities ?? [], area: "Colombia (5 ciudades)" } });
+    await route.fulfill({ response: res, json: { ...body, cities: sent.criteria?.cities ?? [], area: "Colombia (todo el país)" } });
   });
   await page.getByTestId("service-pick-agentes-ia").click();
   await page.getByTestId("launch").click();
@@ -135,7 +135,7 @@ test("new search over several cities or a whole country", async ({ page }, info)
   expect(sent.criteria).toMatchObject({ city: "Bogota", scope: "country" });
   expect(sent.criteria?.cities?.map((c) => c.name)).toEqual(["Bogota", "Medellin", "Cali", "Barranquilla", "Cartagena"]);
   expect(sent.criteria?.cities?.every((c) => c.bbox?.length === 4)).toBe(true);
-  await expect(page.getByTestId("hunt-title")).toContainText("Colombia (5 ciudades)", { timeout: 60_000 });
+  await expect(page.getByTestId("hunt-title")).toContainText("Colombia (todo el país)", { timeout: 60_000 });
   const mapLoaded = await page
     .waitForSelector('[data-testid="map"][data-loaded="true"]', { timeout: 30_000 })
     .then(() => true)

@@ -15,7 +15,7 @@ export interface HuntSummary {
   prompt: string;
   sector: string | null;
   city: string | null;
-  /** "Bogotá", "Bogotá +2" or "Colombia (5 ciudades)". */
+  /** "Bogotá", "Bogotá +2" or "Colombia (todo el país)". */
   area: string | null;
   isDemo: boolean;
   leads: number;

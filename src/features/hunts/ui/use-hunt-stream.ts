@@ -20,7 +20,7 @@ export interface HuntStreamState {
   city: string;
   /** All the cities of the hunt (map framing); one entry on single-city hunts. */
   cities: StreamResponse["cities"];
-  /** "Bogotá", "Bogotá +2" or "Colombia (5 ciudades)". */
+  /** "Bogotá", "Bogotá +2" or "Colombia (todo el país)". */
   area: string;
   sector: string;
   points: StreamPoint[];
