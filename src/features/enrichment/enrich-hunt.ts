@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, notLike } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, notExists, notLike, sql } from "drizzle-orm";
 import { apiCalls, companies, companySources, contactPoints, hunts, icpProfiles, leads } from "@/db/schema";
 import type { AppDb } from "@/db/types";
 import { SHARED_DOMAINS as COMPLIANCE_SHARED } from "@/features/compliance/optout";
@@ -280,76 +280,7 @@ export async function enrichHunt(db: AppDb, huntId: string, opts: EnrichHuntOpti
   out.nextCursor = cursor + (processedCount === todo.length ? slice.length : sliceIndexAfter(slice, todo, processedCount));
   out.done = out.nextCursor >= total;
 
-  // Apify: one run per batch of up to 25 URLs.
-  if (opts.useApify && opts.apify && processed.length) {
-    const apify = opts.apify;
-    const byUrl = new Map<string, typeof processed>();
-    const skipped: string[] = [];
-    for (const p of processed) {
-      let url: string;
-      try {
-        url = assertScrapableUrl(p.website);
-      } catch (e) {
-        skipped.push(e instanceof BlockedUrlError ? `${p.website}: ${e.message}` : p.website);
-        continue;
-      }
-      // robots.txt: the real actor must not crawl what the site forbids.
-      if (!apify.isMock && !(await opts.fetch.allows(url))) {
-        skipped.push(`${p.website}: robots.txt no permite el rastreo`);
-        continue;
-      }
-      byUrl.set(url, [...(byUrl.get(url) ?? []), p]);
-    }
-    if (skipped.length) out.notas.push(...skipped.slice(0, 5));
-    const urls = [...byUrl.keys()];
-    for (let i = 0; i < urls.length; i += APIFY_BATCH_SIZE) {
-      const chunk = urls.slice(i, i + APIFY_BATCH_SIZE);
-      const remaining = budget - (now() - started);
-      if (remaining < 8000) {
-        out.notas.push("Sin tiempo para Apify en este lote");
-        break;
-      }
-      const owners = chunk.flatMap((u) => byUrl.get(u)!);
-      try {
-        const run = await apify.scrapeContacts(chunk, { waitSecs: Math.min(50, Math.floor(remaining / 1000) - 3) });
-        await db.insert(apiCalls).values({ service: "apify", endpoint: "contact-actor", status: 200, latencyMs: run.latencyMs, error: null, costUsd: 0, isMock: run.isMock });
-        const evidence = `Apify ${run.runId ?? "run"} · usageTotalUsd ${run.usageTotalUsd.toFixed(6)} · ${chunk.length} URL`;
-        // Prorate the run cost evenly over the companies of the batch (recordApifyCost then spreads it over their leads).
-        const share = run.usageTotalUsd / owners.length;
-        for (const o of owners) await recordApifyCost(db, o.companyId, share, evidence, { isMock: run.isMock, isDemo: run.isMock });
-        out.costoApifyUsd += run.usageTotalUsd;
-        const itemsByHost = new Map<string, typeof run.items>();
-        for (const it of run.items) itemsByHost.set(hostKey(it.url), [...(itemsByHost.get(hostKey(it.url)) ?? []), it]);
-        for (const u of chunk) {
-          const items = itemsByHost.get(hostKey(u)) ?? [];
-          for (const o of byUrl.get(u)!) {
-            const a = apifyContacts(items, countryOf.get(o.companyId) ?? "CO", u);
-            if (run.isMock) continue; // fictional output never becomes contact_points
-            const uniq = new Map(a.contacts.map((c) => [`${c.type}|${c.value}`, c]));
-            for (const c of uniq.values()) {
-              const ins = await db
-                .insert(contactPoints)
-                .values({ companyId: o.companyId, type: c.type, value: c.value, isGeneric: c.isGeneric, sourceChannel: "website", evidenceUrl: c.evidenceUrl })
-                .onConflictDoNothing()
-                .returning({ id: contactPoints.id });
-              out.contactosNuevos += ins.length;
-            }
-          }
-        }
-      } catch (e) {
-        if (e instanceof ApifyError && e.usageTotalUsd) {
-          // A failed or aborted run is still billed.
-          const share = e.usageTotalUsd / owners.length;
-          const evidence = `Apify ${e.runId ?? "run"} fallida · usageTotalUsd ${e.usageTotalUsd.toFixed(6)}`;
-          for (const o of owners) await recordApifyCost(db, o.companyId, share, evidence, { isMock: false, isDemo: false });
-          out.costoApifyUsd += e.usageTotalUsd;
-        }
-        await db.insert(apiCalls).values({ service: "apify", endpoint: "contact-actor", status: null, latencyMs: 0, error: e instanceof Error ? e.message : "error", costUsd: 0, isMock: false });
-        out.notas.push(`Apify falló: ${e instanceof Error ? e.message : "error"}`);
-      }
-    }
-    out.costoApifyUsd = Math.round(out.costoApifyUsd * 1e6) / 1e6;
-  }
+  if (opts.useApify && opts.apify && processed.length) await scrapeWithApify(db, processed, countryOf, out, { apify: opts.apify, fetch: opts.fetch, remaining: () => budget - (now() - started) });
 
   if (processed.length) {
     const ids = processed.map((p) => p.companyId);
@@ -357,6 +288,140 @@ export async function enrichHunt(db: AppDb, huntId: string, opts: EnrichHuntOpti
     out.conWhatsapp = new Set(wa.map((w) => w.companyId)).size;
     if (criteria.success) out.promovidosAFit = await scoreLeadsDeterministic(db, processed.map((p) => p.leadId), criteria.data, row.icp.id, row.icp.threshold);
   }
+  return out;
+}
+
+type ApifyTarget = { leadId: string; companyId: string; website: string };
+
+/** Apify contact scraper over some companies' sites: one run per batch of up to 25 URLs, its real cost split among them. */
+async function scrapeWithApify(
+  db: AppDb,
+  processed: readonly ApifyTarget[],
+  countryOf: ReadonlyMap<string, string>,
+  out: EnrichHuntSummary,
+  opts: { apify: ApifyAdapter; fetch: WebsiteFetchAdapter; remaining: () => number },
+): Promise<void> {
+  const apify = opts.apify;
+  const byUrl = new Map<string, typeof processed>();
+  const skipped: string[] = [];
+  for (const p of processed) {
+    let url: string;
+    try {
+      url = assertScrapableUrl(p.website);
+    } catch (e) {
+      skipped.push(e instanceof BlockedUrlError ? `${p.website}: ${e.message}` : p.website);
+      continue;
+    }
+    // robots.txt: the real actor must not crawl what the site forbids.
+    if (!apify.isMock && !(await opts.fetch.allows(url))) {
+      skipped.push(`${p.website}: robots.txt no permite el rastreo`);
+      continue;
+    }
+    byUrl.set(url, [...(byUrl.get(url) ?? []), p]);
+  }
+  if (skipped.length) out.notas.push(...skipped.slice(0, 5));
+  const urls = [...byUrl.keys()];
+  for (let i = 0; i < urls.length; i += APIFY_BATCH_SIZE) {
+    const chunk = urls.slice(i, i + APIFY_BATCH_SIZE);
+    const remaining = opts.remaining();
+    if (remaining < 8000) {
+      out.notas.push("Sin tiempo para Apify en este lote");
+      break;
+    }
+    const owners = chunk.flatMap((u) => byUrl.get(u)!);
+    try {
+      const run = await apify.scrapeContacts(chunk, { waitSecs: Math.min(50, Math.floor(remaining / 1000) - 3) });
+      await db.insert(apiCalls).values({ service: "apify", endpoint: "contact-actor", status: 200, latencyMs: run.latencyMs, error: null, costUsd: 0, isMock: run.isMock });
+      const evidence = `Apify ${run.runId ?? "run"} · usageTotalUsd ${run.usageTotalUsd.toFixed(6)} · ${chunk.length} URL`;
+      // Prorate the run cost evenly over the companies of the batch (recordApifyCost then spreads it over their leads).
+      const share = run.usageTotalUsd / owners.length;
+      for (const o of owners) await recordApifyCost(db, o.companyId, share, evidence, { isMock: run.isMock, isDemo: run.isMock });
+      out.costoApifyUsd += run.usageTotalUsd;
+      const itemsByHost = new Map<string, typeof run.items>();
+      for (const it of run.items) itemsByHost.set(hostKey(it.url), [...(itemsByHost.get(hostKey(it.url)) ?? []), it]);
+      for (const u of chunk) {
+        const items = itemsByHost.get(hostKey(u)) ?? [];
+        for (const o of byUrl.get(u)!) {
+          const a = apifyContacts(items, countryOf.get(o.companyId) ?? "CO", u);
+          if (run.isMock) continue; // fictional output never becomes contact_points
+          const uniq = new Map(a.contacts.map((c) => [`${c.type}|${c.value}`, c]));
+          for (const c of uniq.values()) {
+            const ins = await db
+              .insert(contactPoints)
+              .values({ companyId: o.companyId, type: c.type, value: c.value, isGeneric: c.isGeneric, sourceChannel: "website", evidenceUrl: c.evidenceUrl })
+              .onConflictDoNothing()
+              .returning({ id: contactPoints.id });
+            out.contactosNuevos += ins.length;
+          }
+        }
+      }
+    } catch (e) {
+      if (e instanceof ApifyError && e.usageTotalUsd) {
+        // A failed or aborted run is still billed.
+        const share = e.usageTotalUsd / owners.length;
+        const evidence = `Apify ${e.runId ?? "run"} fallida · usageTotalUsd ${e.usageTotalUsd.toFixed(6)}`;
+        for (const o of owners) await recordApifyCost(db, o.companyId, share, evidence, { isMock: false, isDemo: false });
+        out.costoApifyUsd += e.usageTotalUsd;
+      }
+      await db.insert(apiCalls).values({ service: "apify", endpoint: "contact-actor", status: null, latencyMs: 0, error: e instanceof Error ? e.message : "error", costUsd: 0, isMock: false });
+      out.notas.push(`Apify falló: ${e instanceof Error ? e.message : "error"}`);
+    }
+  }
+  out.costoApifyUsd = Math.round(out.costoApifyUsd * 1e6) / 1e6;
+}
+
+/** Most an Apify batch can cost: 25 sites x 4 pages at ~USD 1.05 per 1,000 pages, plus the start of the run. */
+export const APIFY_BATCH_MAX_USD = 0.12;
+
+/**
+ * Last step of a search (opt-in, spends the Apify credit): companies that still have a site but no mailbox, phone or
+ * WhatsApp, best scores first, one batch per call. Stops before a batch could pass `maxUsd` for the whole hunt.
+ */
+export async function apifyLastStep(db: AppDb, huntId: string, opts: { apify: ApifyAdapter; fetch: WebsiteFetchAdapter; maxUsd: number; budgetMs?: number }): Promise<EnrichHuntSummary> {
+  const started = Date.now();
+  const [row] = await db.select({ icp: icpProfiles, progress: hunts.progress }).from(hunts).innerJoin(icpProfiles, eq(icpProfiles.id, hunts.icpProfileId)).where(eq(hunts.id, huntId));
+  if (!row) throw new EnrichInputError("Búsqueda no encontrada", 404);
+  const progress = (row.progress ?? {}) as Record<string, unknown> & { apify?: { tried: string[]; usd: number } };
+  const tried = new Set(progress.apify?.tried ?? []);
+  const spent = progress.apify?.usd ?? 0;
+
+  const rows = await db
+    .select({ leadId: leads.id, companyId: companies.id, website: companies.website, address: companies.address, city: companies.city })
+    .from(leads)
+    .innerJoin(companies, eq(companies.id, leads.companyId))
+    .where(
+      and(
+        eq(leads.huntId, huntId),
+        eq(leads.isDemo, false),
+        eq(companies.isDemo, false),
+        isNotNull(companies.website),
+        notExists(db.select({ id: contactPoints.id }).from(contactPoints).where(and(eq(contactPoints.companyId, companies.id), inArray(contactPoints.type, ["email", "phone", "whatsapp"])))),
+      ),
+    )
+    .orderBy(sql`${leads.fitScore} desc nulls last`, asc(leads.id));
+  const pending = rows.filter((r) => !tried.has(r.companyId));
+  const batch = pending.slice(0, APIFY_BATCH_SIZE);
+  const out: EnrichHuntSummary = { revisados: 0, enriquecidos: 0, conAgenda: 0, conWhatsapp: 0, contactosNuevos: 0, costoApifyUsd: 0, promovidosAFit: 0, omitidosRecientes: 0, dominiosDeducidos: 0, sitiosBuscados: 0, sitiosEncontrados: 0, discovering: false, cursor: 0, nextCursor: tried.size + batch.length, total: tried.size + pending.length, done: pending.length <= batch.length, notas: [] };
+  if (!batch.length) return { ...out, done: true };
+  if (spent + APIFY_BATCH_MAX_USD > opts.maxUsd) {
+    return { ...out, nextCursor: tried.size, done: true, notas: [`Apify llegó al límite de gasto de esta búsqueda (US$${opts.maxUsd}): quedan ${pending.length} empresas sin contacto.`] };
+  }
+
+  const targets = batch.map((r) => ({ leadId: r.leadId, companyId: r.companyId, website: r.website! }));
+  const countryOf = new Map(batch.map((l) => [l.companyId, US_HINT.test(`${l.address ?? ""} ${l.city ?? ""}`) ? "US" : "CO"]));
+  const budget = opts.budgetMs ?? 52_000;
+  await scrapeWithApify(db, targets, countryOf, out, { ...opts, remaining: () => budget - (Date.now() - started) });
+  out.revisados = batch.length;
+  // Read the progress again: the run took a while and other steps write there too.
+  const [fresh] = await db.select({ progress: hunts.progress }).from(hunts).where(eq(hunts.id, huntId));
+  await db
+    .update(hunts)
+    .set({ progress: { ...(fresh?.progress ?? progress), apify: { tried: [...tried, ...batch.map((b) => b.companyId)], usd: Math.round((spent + out.costoApifyUsd) * 1e6) / 1e6 } } })
+    .where(eq(hunts.id, huntId));
+  const criteria = IcpCriteria.safeParse(row.icp.criteria);
+  if (out.contactosNuevos && criteria.success) out.promovidosAFit = await scoreLeadsDeterministic(db, batch.map((b) => b.leadId), criteria.data, row.icp.id, row.icp.threshold);
+  // Apify down or without credit: stop here instead of going through the rest for nothing.
+  if (out.notas.some((n) => n.startsWith("Apify falló"))) out.done = true;
   return out;
 }
 

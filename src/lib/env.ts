@@ -33,6 +33,8 @@ export const envSchema = z.object({
   APIFY_TOKEN: optStr,
   APIFY_CONTACT_ACTOR_ID: optStr,
   APIFY_MODE: mode("mock"),
+  /** Most one search may spend in Apify (its last step, opt-in per search). */
+  APIFY_MAX_USD_PER_HUNT: num(1),
   /** Free website/social discovery (F22): Brave Search API (free plan) or Google Programmable Search (100/day free). */
   BRAVE_SEARCH_API_KEY: optStr,
   GOOGLE_CSE_KEY: optStr,

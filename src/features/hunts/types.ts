@@ -107,7 +107,7 @@ export interface StreamResponse {
   counters: Counters;
   sources: Partial<HuntSourcesProgress>;
   /** Automatic website enrichment (Apify) chosen when the hunt was created, and when it finished. */
-  enrich: { auto: boolean; doneAt: string | null };
+  enrich: { auto: boolean; /** Chosen at creation: Apify as the last step. */ apify?: boolean; doneAt: string | null };
   duplicates: { merged: number; mock: number };
 }
 

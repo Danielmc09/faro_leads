@@ -24,13 +24,14 @@ type Totals = Required<Pick<Batch, "revisados" | "enriquecidos" | "conAgenda" | 
 const ZERO: Totals = { revisados: 0, enriquecidos: 0, conAgenda: 0, conWhatsapp: 0, contactosNuevos: 0, costoApifyUsd: 0, promovidosAFit: 0, sitiosBuscados: 0, sitiosEncontrados: 0, redesEncontradas: 0 };
 
 /** Loops POST /api/hunts/[id]/enrich (nextCursor/done) so the whole hunt is enriched in <55 s batches. */
-export function EnrichButton({ huntId, auto = false, onFinished }: { huntId: string; auto?: boolean; onFinished?: () => void }) {
+export function EnrichButton({ huntId, auto = false, apify = false, onFinished }: { huntId: string; auto?: boolean; /** Last step with Apify, chosen at creation. */ apify?: boolean; onFinished?: () => void }) {
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<{ at: number; total: number } | null>(null);
   const [totals, setTotals] = useState<Totals>(ZERO);
   const [error, setError] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [apifyStep, setApifyStep] = useState(false);
   const [notes, setNotes] = useState<string[]>([]);
   const stop = useRef(false);
   const autoStarted = useRef(false);
@@ -54,13 +55,15 @@ export function EnrichButton({ huntId, auto = false, onFinished }: { huntId: str
     setFinished(false);
     setTotals(ZERO);
     setNotes([]);
+    setApifyStep(false);
     stop.current = false;
     let cursor = 0;
+    let phase: "free" | "apify" = "free";
     let failures = 0;
     const acc: Totals = { ...ZERO };
     try {
       for (;;) {
-        const res = await fetch(`/api/hunts/${huntId}/enrich?apify=0&cursor=${cursor}`, { method: "POST" }).catch(() => null);
+        const res = await fetch(`/api/hunts/${huntId}/enrich?phase=${phase}&cursor=${Math.max(0, cursor)}`, { method: "POST" }).catch(() => null);
         // The server restarted or the connection dropped: what was saved stays saved, so try again before giving up.
         if (!res || [500, 503, 504].includes(res.status)) {
           if (++failures > 5) throw new Error("Se perdió la conexión con la app. Vuelve a pulsar el botón: sigue donde quedó.");
@@ -79,7 +82,14 @@ export function EnrichButton({ huntId, auto = false, onFinished }: { huntId: str
         // While websites are being searched the cursor stays at 0: keep looping until the search phase ends.
         if (b.discovering) continue;
         setProgress({ at: Math.min(b.nextCursor, b.total), total: b.total });
-        if (b.done || b.nextCursor <= cursor || stop.current) break;
+        const last = b.done || b.nextCursor <= cursor || stop.current;
+        if (last && apify && phase === "free") {
+          phase = "apify";
+          setApifyStep(true);
+          cursor = -1; // the Apify step keeps its own place on the server
+          continue;
+        }
+        if (last) break;
         cursor = b.nextCursor;
       }
       setFinished(true);
@@ -101,7 +111,7 @@ export function EnrichButton({ huntId, auto = false, onFinished }: { huntId: str
         className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-faro-accent/50 bg-faro-accent/[0.08] px-3 text-[14px] font-bold text-faro-accent transition-colors hover:border-faro-accent hover:bg-faro-accent/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-faro-accent disabled:cursor-wait disabled:opacity-70"
       >
         <Globe className="size-4" aria-hidden />
-        {running && searching ? `Buscando sitios y redes… ${totals.sitiosEncontrados} sitios, ${totals.redesEncontradas} redes de ${totals.sitiosBuscados}` : running ? `${autoMode ? "Enriqueciendo automáticamente" : "Enriqueciendo"}… ${progress ? `${progress.at} de ${progress.total}` : ""}` : finished ? "Volver a buscar sitios y redes (gratis)" : "Buscar sitios web y redes (gratis)"}
+        {running && searching ? `Buscando sitios y redes… ${totals.sitiosEncontrados} sitios, ${totals.redesEncontradas} redes de ${totals.sitiosBuscados}` : running && apifyStep ? `Completando contactos con Apify… ${progress ? `${progress.at} de ${progress.total}` : ""}` : running ? `${autoMode ? "Enriqueciendo automáticamente" : "Enriqueciendo"}… ${progress ? `${progress.at} de ${progress.total}` : ""}` : finished ? "Volver a buscar sitios y redes (gratis)" : "Buscar sitios web y redes (gratis)"}
       </button>
       {(running || finished) && (progress || totals.sitiosBuscados > 0) && (
         <div className="mt-2" aria-live="polite">

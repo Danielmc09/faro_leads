@@ -18,6 +18,8 @@ const Body = z.object({
   offer: HuntOffer.optional(),
   /** Run website enrichment (Apify) automatically when the search finishes. */
   autoEnrich: z.boolean().optional(),
+  /** Last step with Apify (spends credit, capped by APIFY_MAX_USD_PER_HUNT). */
+  autoApify: z.boolean().optional(),
 });
 
 /** Creates the ICP profile and the hunt (state `pending`); the client then drives `POST /api/hunts/[id]/run`. */

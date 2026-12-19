@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { hunts } from "@/db/schema";
 import { z } from "zod";
-import { EnrichInputError, enrichHunt } from "@/features/enrichment";
+import { apifyLastStep, EnrichInputError, enrichHunt } from "@/features/enrichment";
 import { UUID } from "@/features/hunts/http";
 import { getApify } from "@/integrations/apify";
 import { getWebSearch } from "@/integrations/web-search";
@@ -17,6 +17,8 @@ export const maxDuration = 60;
 const Query = z.object({
   cursor: z.coerce.number().int().min(0).default(0),
   limit: z.coerce.number().int().min(1).max(50).optional(),
+  /** `apify`: the last step, only for companies still without contact (spends the Apify credit). */
+  phase: z.enum(["free", "apify"]).optional(),
   apify: z.enum(["0", "1", "true", "false"]).optional(),
 });
 
@@ -33,6 +35,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const useApify = q.data.apify === "1" || q.data.apify === "true";
   return withDb(async (db) => {
     try {
+      if (q.data.phase === "apify") {
+        const apify = getApify();
+        if (apify.isMock) return NextResponse.json({ error: "Apify no está activo: pon APIFY_MODE=real y APIFY_TOKEN en .env.docker" }, { status: 409 });
+        return NextResponse.json(await apifyLastStep(db, id, { apify, fetch: getWebsiteFetch(), maxUsd: getEnv().APIFY_MAX_USD_PER_HUNT, budgetMs: BUDGET_MS }));
+      }
       const summary = await enrichHunt(db, id, {
         useApify,
         cursor: q.data.cursor,

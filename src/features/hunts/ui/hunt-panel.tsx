@@ -39,6 +39,8 @@ export interface PanelProps {
   loading: boolean;
   /** Start the website enrichment (Apify) by itself: chosen at creation and the search just finished. */
   autoEnrich?: boolean;
+  /** Chosen at creation: Apify as the last step. */
+  apify?: boolean;
   /** Phone layout: sources collapse to one row of pills so the list keeps room. */
   compact?: boolean;
 }
@@ -252,7 +254,7 @@ export function HuntPanel(p: PanelProps) {
           </button>
         )}
 
-        {!p.loading && <EnrichButton huntId={p.huntId} auto={p.autoEnrich === true} />}
+        {!p.loading && <EnrichButton huntId={p.huntId} auto={p.autoEnrich === true} apify={p.apify === true} />}
       </div>
 
       <div role="tablist" aria-label="Detalle de la búsqueda" className="faro-scroll flex gap-1.5 overflow-x-auto border-b border-white/[0.08] px-4 py-3 md:px-5">

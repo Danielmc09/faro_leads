@@ -13,7 +13,7 @@ import { PlacePicker } from "./place-picker";
 import "./hunts.css";
 
 type Phase = "idle" | "parsing" | "ready" | "launching";
-type Modes = { overpass?: string; socrata?: string };
+type Modes = { apify?: string; overpass?: string; socrata?: string };
 
 const STEPS = ["Leyendo tu frase", "Identificando el sector", "Ubicando la ciudad", "Mapeando códigos CIIU y etiquetas del mapa"];
 const MIN_THINK_MS = 1900;
@@ -173,6 +173,8 @@ export function NewProfile() {
   const [offer, setOffer] = useState<OfferSelection>({ services: [], angles: [], refinements: [] });
   const [offerError, setOfferError] = useState<string | null>(null);
   const [autoEnrich, setAutoEnrich] = useState(true);
+  /** Spends credit: off unless the user ticks it. */
+  const [autoApify, setAutoApify] = useState(false);
   /** Independents (natural persons with a registered business): on by default, the team can turn them off per search. */
   const [includeIndependents, setIncludeIndependents] = useState(true);
   const onOffer = useCallback((o: OfferSelection) => {
@@ -245,6 +247,7 @@ export function NewProfile() {
           criteria: { ...criteria, includeIndependents },
           offer: { serviceIds: offer.services.map((s) => s.id), services: offer.services, angles: offer.angles, refinements: offer.refinements },
           autoEnrich,
+          autoApify: autoEnrich && autoApify,
         }),
       });
       const body = (await res.json().catch(() => ({}))) as { huntId?: string; error?: string };
@@ -450,6 +453,12 @@ export function NewProfile() {
               <input type="checkbox" checked={autoEnrich} onChange={(e) => setAutoEnrich(e.target.checked)} className="size-4 accent-[#ff3b3b]" />
               Al terminar, buscar sitios web y redes de las empresas (gratis)
             </label>
+            {modes.apify === "real" && autoEnrich && (
+              <label className="flex cursor-pointer items-center gap-2 text-[13px] text-white/80" data-testid="auto-apify" title="Se usa solo en empresas con sitio web que sigan sin correo ni teléfono. El límite por búsqueda está en .env.docker (APIFY_MAX_USD_PER_HUNT).">
+                <input type="checkbox" checked={autoApify} onChange={(e) => setAutoApify(e.target.checked)} className="size-4 accent-[#ff3b3b]" />
+                De último, usar Apify en las que sigan sin contacto (gasta tu saldo, con límite)
+              </label>
+            )}
             <label className="flex cursor-pointer items-center gap-2 text-[13px] text-white/80" data-testid="include-independents" title="Personas naturales con negocio inscrito (RUES, REPS, SECOP). Se listan y puntúan, pero nunca se les escribe automáticamente.">
               <input type="checkbox" checked={includeIndependents} onChange={(e) => setIncludeIndependents(e.target.checked)} className="size-4 accent-[#ff3b3b]" />
               Incluir independientes (personas naturales con negocio)

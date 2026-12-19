@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq, inArray } from "drizzle-orm";
 import { apiCalls, companies, companySources, contactPoints, costEntries, hunts, leads } from "@/db/schema";
 import type { AppDb } from "@/db/types";
-import { deduceWebsite, enrichHunt, NON_COMPANY_DOMAINS } from "@/features/enrichment";
+import { apifyLastStep, deduceWebsite, enrichHunt, NON_COMPANY_DOMAINS } from "@/features/enrichment";
 import { createHunt } from "@/features/hunts/service";
 import { ICP_EXAMPLES } from "@/features/icp/presets";
 import { buildActorInput, createRealApify, toContactItem, type ApifyAdapter, type ApifyRunResult } from "@/integrations/apify";
@@ -202,6 +202,45 @@ describe("enrichHunt with Apify", () => {
     const apify = fakeApify();
     await enrichHunt(db, huntId, { fetch: fakeSites().adapter, apify: apify.adapter });
     expect(apify.calls).toHaveLength(0);
+  });
+});
+
+describe("Apify as the last step of a search", () => {
+  const fake = (usd: number) => {
+    const calls: string[][] = [];
+    const adapter: ApifyAdapter = {
+      async scrapeContacts(urls) {
+        calls.push(urls);
+        return { items: urls.map((u) => ({ url: u, emails: ["info@" + new URL(u).hostname], phones: [], whatsapps: [] })), runId: "r", usageTotalUsd: usd, latencyMs: 1, isMock: false };
+      },
+    };
+    return { calls, adapter };
+  };
+
+  it("only touches companies with a site and no contact, once each", async () => {
+    const huntId = await seedHunt();
+    await seedLead(huntId, { name: "Con correo", website: "https://concorreo-ls.test", emails: ["info@concorreo-ls.test"] });
+    await seedLead(huntId, { name: "Sin sitio" });
+    const target = await seedLead(huntId, { name: "Sin contacto", website: "https://sincontacto-ls.test" });
+    const apify = fake(0.02);
+    const opts = { apify: apify.adapter, fetch: fakeSites().adapter, maxUsd: 1 };
+    const r = await apifyLastStep(db, huntId, opts);
+    expect(r).toMatchObject({ done: true, contactosNuevos: 1, costoApifyUsd: 0.02 });
+    expect(apify.calls).toEqual([["https://sincontacto-ls.test/"]]);
+    expect(await db.select().from(contactPoints).where(eq(contactPoints.companyId, target.companyId))).toHaveLength(1);
+    await apifyLastStep(db, huntId, opts);
+    expect(apify.calls).toHaveLength(1);
+  });
+
+  it("never starts a batch that could pass the spending limit of the search", async () => {
+    const huntId = await seedHunt();
+    await Promise.all(Array.from({ length: 60 }, (_, i) => seedLead(huntId, { name: `Limite ${i}`, website: `https://limite${i}.test` })));
+    const apify = fake(0.1);
+    const opts = { apify: apify.adapter, fetch: fakeSites().adapter, maxUsd: 0.25 };
+    const runs = [await apifyLastStep(db, huntId, opts), await apifyLastStep(db, huntId, opts), await apifyLastStep(db, huntId, opts)];
+    expect(apify.calls).toHaveLength(2);
+    expect(runs[2]).toMatchObject({ done: true, costoApifyUsd: 0 });
+    expect(runs[2]!.notas.join(" ")).toContain("límite de gasto");
   });
 });
 
