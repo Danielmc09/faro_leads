@@ -18,6 +18,7 @@ interface Batch {
   nextCursor: number;
   total: number;
   done: boolean;
+  notas?: string[];
 }
 type Totals = Required<Pick<Batch, "revisados" | "enriquecidos" | "conAgenda" | "conWhatsapp" | "contactosNuevos" | "costoApifyUsd" | "promovidosAFit" | "sitiosBuscados" | "sitiosEncontrados" | "redesEncontradas">>;
 const ZERO: Totals = { revisados: 0, enriquecidos: 0, conAgenda: 0, conWhatsapp: 0, contactosNuevos: 0, costoApifyUsd: 0, promovidosAFit: 0, sitiosBuscados: 0, sitiosEncontrados: 0, redesEncontradas: 0 };
@@ -30,6 +31,7 @@ export function EnrichButton({ huntId, auto = false, onFinished }: { huntId: str
   const [error, setError] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [notes, setNotes] = useState<string[]>([]);
   const stop = useRef(false);
   const autoStarted = useRef(false);
   const [autoMode, setAutoMode] = useState(false);
@@ -51,17 +53,29 @@ export function EnrichButton({ huntId, auto = false, onFinished }: { huntId: str
     setError(null);
     setFinished(false);
     setTotals(ZERO);
+    setNotes([]);
     stop.current = false;
     let cursor = 0;
+    let failures = 0;
     const acc: Totals = { ...ZERO };
     try {
       for (;;) {
-        const res = await fetch(`/api/hunts/${huntId}/enrich?apify=0&cursor=${cursor}`, { method: "POST" });
+        const res = await fetch(`/api/hunts/${huntId}/enrich?apify=0&cursor=${cursor}`, { method: "POST" }).catch(() => null);
+        // The server restarted or the connection dropped: what was saved stays saved, so try again before giving up.
+        if (!res || [500, 503, 504].includes(res.status)) {
+          if (++failures > 5) throw new Error("Se perdió la conexión con la app. Vuelve a pulsar el botón: sigue donde quedó.");
+          await new Promise((r) => setTimeout(r, 3000 * failures));
+          continue;
+        }
+        failures = 0;
         if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? `Error ${res.status}`);
         const b = (await res.json()) as Batch;
         for (const k of Object.keys(acc) as Array<keyof Totals>) acc[k] += b[k] ?? 0;
         setTotals({ ...acc });
         setSearching(b.discovering === true);
+        // Only messages about the whole pass; per-site errors start with the address of the site.
+        const pass = (b.notas ?? []).filter((n) => !/^https?:/.test(n));
+        if (pass.length) setNotes((prev) => [...new Set([...prev, ...pass])].slice(-3));
         // While websites are being searched the cursor stays at 0: keep looping until the search phase ends.
         if (b.discovering) continue;
         setProgress({ at: Math.min(b.nextCursor, b.total), total: b.total });
@@ -100,6 +114,9 @@ export function EnrichButton({ huntId, auto = false, onFinished }: { huntId: str
           </p>
         </div>
       )}
+      {notes.map((n) => (
+        <p key={n} className="mt-2 text-[12px] text-white/75">{n}</p>
+      ))}
       {error && <p className="mt-2 text-[12px] text-[var(--faro-danger)]">{error}</p>}
     </div>
   );

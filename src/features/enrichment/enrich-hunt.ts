@@ -26,6 +26,8 @@ export const DISCOVER_RUNS = 4; // Apify free plan: max 5 concurrent runs (one l
 export const DISCOVER_MAX = 1000;
 /** Free discovery (domain guess + free search API) per call: keeps every call well under the 60 s limit. */
 export const FREE_DISCOVER_BATCH = 12;
+/** Companies completed at the same time (almost all the time is spent waiting for slow sites). */
+const FREE_DISCOVER_CONCURRENCY = 6;
 
 /** Own domain deducible from a generic company mailbox (`info@clinica.co` -> `clinica.co`); undefined for free/shared hosts. */
 export function deduceWebsite(emails: readonly string[]): string | undefined {
@@ -56,6 +58,8 @@ export interface EnrichHuntOptions {
   longRun?: boolean;
   /** F54 · Skip the free discovery batch (the CLI uses it once its discovery budget is spent). */
   skipFreeDiscovery?: boolean;
+  /** Wait before the single retry of a web search that failed for a passing reason (429, 5xx, timeout). */
+  retryMs?: number;
   /** DNS check for guessed domains (tests inject it). */
   resolve?: (host: string) => Promise<boolean>;
   now?: () => number;
@@ -131,17 +135,27 @@ export async function enrichHunt(db: AppDb, huntId: string, opts: EnrichHuntOpti
 
   // Free discovery first (F22, no cost): guess the own domain, then (with a free search API) the own site and the
   // company's social pages. Companies without a site or a company mailbox, best scores first, FREE_DISCOVER_BATCH per call.
+  const passNotes: string[] = [];
   if (cursor === 0 && !opts.skipFreeDiscovery) {
+    const quota = opts.search ? await searchQuota(db, opts.searchMonthlyLimit, started) : 0;
+    const search = quota > 0 ? opts.search : null;
+    if (opts.search && !search) passNotes.push(capNote(opts.searchMonthlyLimit));
     const progress = (row.progress ?? {}) as Record<string, unknown> & { websiteSearch?: { searched?: string[]; free?: string[]; web?: string[] } };
     // With a search key, only the companies already looked up with one are done: a hunt enriched before the key is completed.
-    const freeDone = new Set((opts.search ? progress.websiteSearch?.web : progress.websiteSearch?.free) ?? []);
-    if (freeDone.size < DISCOVER_MAX) {
+    const freeDone = new Set((search ? progress.websiteSearch?.web : progress.websiteSearch?.free) ?? []);
+    // With a key, the monthly quota is the limit; without one, DISCOVER_MAX guesses are enough.
+    if (search || freeDone.size < DISCOVER_MAX) {
       const pending = [...leadRows]
         .filter((l) => (l.isLegal || (criteria.success && criteria.data.includeIndependents === true)) && !l.website && !(emailsBy.get(l.companyId)?.length) && !freeDone.has(l.companyId))
         .sort((a, b) => (b.fitScore ?? 0) - (a.fitScore ?? 0))
         .filter((l, i, arr) => arr.findIndex((x) => x.companyId === l.companyId) === i)
         .slice(0, FREE_DISCOVER_BATCH);
-      if (pending.length) return freeDiscovery(db, huntId, progress, pending, row.icp, criteria, opts, started, now);
+      if (pending.length) {
+        const found = await freeDiscovery(db, huntId, progress, pending, row.icp, criteria, { ...opts, search }, quota, started, now);
+        // Nothing done means the search provider is down: go on and read the sites already known.
+        if (found.discovering) return found;
+        passNotes.push(...found.notas);
+      }
     }
   }
 
@@ -234,7 +248,7 @@ export async function enrichHunt(db: AppDb, huntId: string, opts: EnrichHuntOpti
   const fresh = new Set(srcRows.filter((s) => !s.isMock && started - s.fetchedAt.getTime() < ENRICH_FRESH_MS).map((s) => s.companyId));
   const todo = slice.filter((c) => !fresh.has(c.companyId));
 
-  const out: EnrichHuntSummary = { revisados: 0, enriquecidos: 0, conAgenda: 0, conWhatsapp: 0, contactosNuevos: 0, costoApifyUsd: 0, promovidosAFit: 0, omitidosRecientes: slice.length - todo.length, dominiosDeducidos: 0, sitiosBuscados: 0, sitiosEncontrados: 0, discovering: false, cursor, nextCursor: cursor, total, done: false, notas: [] };
+  const out: EnrichHuntSummary = { revisados: 0, enriquecidos: 0, conAgenda: 0, conWhatsapp: 0, contactosNuevos: 0, costoApifyUsd: 0, promovidosAFit: 0, omitidosRecientes: slice.length - todo.length, dominiosDeducidos: 0, sitiosBuscados: 0, sitiosEncontrados: 0, discovering: false, cursor, nextCursor: cursor, total, done: false, notas: passNotes };
 
   const budget = opts.budgetMs ?? Number.POSITIVE_INFINITY;
   // With Apify, keep ~half of the budget for the run itself.
@@ -354,7 +368,24 @@ function sliceIndexAfter(slice: Array<{ companyId: string }>, todo: Array<{ comp
 
 type PendingLead = { leadId: string; companyId: string; name: string; city: string | null; fitScore: number | null };
 
-/** One free-discovery pass (see enrichHunt). Searched companies are remembered in `progress.websiteSearch.free`. */
+const monthlyCap = (limit?: number) => Math.max(0, Math.trunc(limit ?? 900));
+const capNote = (limit?: number) => `Tope mensual de ${monthlyCap(limit)} búsquedas web alcanzado: las empresas que faltan quedan pendientes para cuando haya cupo.`;
+
+/** Searches left this calendar month (UTC), counted from api_calls. */
+export async function searchQuota(db: AppDb, limit: number | undefined, at: number): Promise<number> {
+  const d = new Date(at);
+  const monthStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(apiCalls)
+    .where(and(like(apiCalls.service, "web_search_%"), gte(apiCalls.at, monthStart)));
+  return Math.max(0, monthlyCap(limit) - Number(row?.n ?? 0));
+}
+
+/**
+ * One free-discovery pass (see enrichHunt). Each company is finished before the next one starts (domain guess, then the
+ * web search), so a slow batch always advances. `websiteSearch.free` remembers the guessed ones and `.web` the searched ones.
+ */
 async function freeDiscovery(
   db: AppDb,
   huntId: string,
@@ -363,15 +394,22 @@ async function freeDiscovery(
   icp: { id: string; threshold: number },
   criteria: ReturnType<typeof IcpCriteria.safeParse>,
   opts: EnrichHuntOptions,
+  quota: number,
   started: number,
   now: () => number,
 ): Promise<EnrichHuntSummary> {
   const out: EnrichHuntSummary = { revisados: 0, enriquecidos: 0, conAgenda: 0, conWhatsapp: 0, contactosNuevos: 0, costoApifyUsd: 0, promovidosAFit: 0, omitidosRecientes: 0, dominiosDeducidos: 0, sitiosBuscados: 0, sitiosEncontrados: 0, redesEncontradas: 0, discovering: true, cursor: 0, nextCursor: 0, total: 0, done: false, notas: [] };
   // Serverless calls stay under 60 s; the CLI (F54) may pass a longer budget with longRun.
   const budget = opts.longRun ? (opts.budgetMs ?? 45_000) : Math.min(opts.budgetMs ?? 45_000, 45_000);
-  const outOfTime = () => now() - started >= budget - 6000;
-  const done: string[] = [];
+  const guessed: string[] = [];
+  const searched: string[] = [];
   const touched = new Set<string>();
+  let remaining = quota;
+  let capped = false;
+  let down: string | null = null;
+  let badKey: EnrichInputError | null = null;
+  const stop = () => down !== null || badKey !== null || now() - started >= budget - 15_000;
+
   const save = async (companyId: string, contacts: Array<{ type: "email" | "phone" | "whatsapp" | "web_form" | "social"; value: string; isGeneric: boolean; evidenceUrl: string }>) => {
     const uniq = new Map(contacts.map((c) => [`${c.type}|${c.value}`, c]));
     for (const c of uniq.values()) {
@@ -385,74 +423,83 @@ async function freeDiscovery(
     }
   };
 
-  // 1) Domain guess (DNS + one page), 4 at a time.
-  const notFound: PendingLead[] = [];
-  await pool(pending, 4, outOfTime, async (l) => {
+  // The provider's rate limit is shared by every worker: each call takes the next free slot.
+  let nextSlot = 0;
+  const paced = (api: WebSearchAdapter): WebSearchAdapter => ({
+    ...api,
+    search: async (q) => {
+      for (let attempt = 1; ; attempt++) {
+        const at = Math.max(Date.now(), nextSlot);
+        nextSlot = at + api.minIntervalMs;
+        if (at > Date.now()) await new Promise((r) => setTimeout(r, at - Date.now()));
+        try {
+          return await api.search(q);
+        } catch (e) {
+          const status = e instanceof WebSearchError ? (e.status ?? 0) : 0;
+          if (attempt > 1 || [400, 401, 402, 403, 422].includes(status)) throw e;
+          await new Promise((r) => setTimeout(r, opts.retryMs ?? 2000));
+        }
+      }
+    },
+  });
+  const search = opts.search ? paced(opts.search) : null;
+
+  await pool(pending, FREE_DISCOVER_CONCURRENCY, stop, async (l) => {
     const g = await guessWebsite(l.name, opts.fetch, { resolve: opts.resolve, city: l.city }).catch(() => ({ website: undefined, contacts: [], tried: 0 }));
-    out.sitiosBuscados++;
     if (g.website) {
       await db.update(companies).set({ website: g.website }).where(eq(companies.id, l.companyId));
+      out.sitiosBuscados++;
       out.sitiosEncontrados++;
       out.dominiosDeducidos++;
-      done.push(l.companyId);
-    } else if (opts.search) notFound.push(l);
-    else done.push(l.companyId);
-  });
-
-  // 2) Free search API, one query per company (respecting the provider's rate limit).
-  if (opts.search) {
-    const search = opts.search;
-    const limit = Math.max(0, Math.trunc(opts.searchMonthlyLimit ?? 900));
-    const monthStart = new Date(Date.UTC(new Date(started).getUTCFullYear(), new Date(started).getUTCMonth(), 1));
-    const [{ n }] = await db
-      .select({ n: sql<number>`count(*)::int` })
-      .from(apiCalls)
-      .where(and(like(apiCalls.service, "web_search_%"), gte(apiCalls.at, monthStart)));
-    let remaining = limit - Number(n ?? 0);
-    let last = 0;
-    for (const l of notFound) {
-      if (outOfTime()) break;
-      if (remaining <= 0) {
-        // Monthly cap reached: these companies keep the domain-guess result only (no paid query is ever made).
-        out.notas.push(`Tope mensual de ${limit} búsquedas web alcanzado: el resto solo usó el dominio adivinado.`);
-        done.push(...notFound.slice(notFound.indexOf(l)).map((x) => x.companyId));
-        break;
-      }
-      remaining--;
-      const wait = search.minIntervalMs - (now() - last);
-      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-      last = now();
-      try {
-        const r = await searchCompany(l.name, l.city, search, opts.fetch);
-        await db.insert(apiCalls).values({ service: `web_search_${search.provider}`, endpoint: "search", status: 200, latencyMs: r.latencyMs, error: null, costUsd: 0, isMock: false });
-        if (r.website) {
-          await db.update(companies).set({ website: r.website }).where(eq(companies.id, l.companyId));
-          out.sitiosEncontrados++;
-        }
-        out.redesEncontradas = (out.redesEncontradas ?? 0) + r.social.length;
-        await save(l.companyId, r.contacts);
-        done.push(l.companyId);
-      } catch (e) {
-        const msg = e instanceof Error ? e.message : "error";
-        await db.insert(apiCalls).values({ service: `web_search_${search.provider}`, endpoint: "search", status: null, latencyMs: 0, error: msg, costUsd: 0, isMock: false });
-        // A rejected key is the user's to fix: say so and leave the companies unmarked, so they are searched once it works.
-        if (e instanceof WebSearchError && [401, 403, 422].includes(e.status ?? 0)) throw new EnrichInputError(`La búsqueda web rechazó la llave (${search.provider}, HTTP ${e.status}). Revísala en .env.docker y reinicia la app.`, 502);
-        // Quota or network problems: stop this pass; the rest is retried on a later call.
-        out.notas.push(`La búsqueda web no respondió (${msg}): estas empresas quedan solo con el dominio adivinado.`);
-        // Marked as done so the enrichment moves on instead of looping on a provider that keeps failing.
-        done.push(...notFound.slice(notFound.indexOf(l)).map((x) => x.companyId));
-        break;
-      }
+      guessed.push(l.companyId);
+      searched.push(l.companyId);
+      return;
     }
-  }
+    if (!search) {
+      out.sitiosBuscados++;
+      guessed.push(l.companyId);
+      return;
+    }
+    if (down !== null || badKey) return;
+    if (remaining <= 0) {
+      // Monthly cap: only the domain guess counts as done; the web search stays pending.
+      capped = true;
+      out.sitiosBuscados++;
+      guessed.push(l.companyId);
+      return;
+    }
+    remaining--;
+    try {
+      const r = await searchCompany(l.name, l.city, search, opts.fetch);
+      await db.insert(apiCalls).values({ service: `web_search_${search.provider}`, endpoint: "search", status: 200, latencyMs: r.latencyMs, error: null, costUsd: 0, isMock: false });
+      if (r.website) {
+        await db.update(companies).set({ website: r.website }).where(eq(companies.id, l.companyId));
+        out.sitiosEncontrados++;
+      }
+      out.sitiosBuscados++;
+      out.redesEncontradas = (out.redesEncontradas ?? 0) + r.social.length;
+      await save(l.companyId, r.contacts);
+      guessed.push(l.companyId);
+      searched.push(l.companyId);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "error";
+      await db.insert(apiCalls).values({ service: `web_search_${search.provider}`, endpoint: "search", status: null, latencyMs: 0, error: msg, costUsd: 0, isMock: false });
+      // A rejected key is the user's to fix: say so. Anything else is the provider's: this company stays pending.
+      if (e instanceof WebSearchError && [401, 403, 422].includes(e.status ?? 0)) badKey = new EnrichInputError(`La búsqueda web rechazó la llave (${search.provider}, HTTP ${e.status}). Revísala en .env.docker y reinicia la app.`, 502);
+      else down = msg;
+    }
+  });
+  if (capped) out.notas.push(capNote(opts.searchMonthlyLimit));
+  if (down !== null) out.notas.push(`La búsqueda web no respondió (${down}): las empresas que faltan quedan pendientes. Vuelve a intentarlo más tarde.`);
 
-  if (done.length) {
+  if (guessed.length) {
     const ws = progress.websiteSearch ?? {};
-    await db.update(hunts).set({ progress: { ...progress, websiteSearch: { ...ws, free: [...new Set([...(ws.free ?? []), ...done])], ...(opts.search ? { web: [...(ws.web ?? []), ...done] } : {}) } } }).where(eq(hunts.id, huntId));
-  } else {
-    // Nothing could be processed (time or provider errors): end the pass so the client does not loop forever.
+    const add = (prev: string[] | undefined, more: string[]) => [...new Set([...(prev ?? []), ...more])];
+    await db.update(hunts).set({ progress: { ...progress, websiteSearch: { ...ws, free: add(ws.free, guessed), ...(opts.search ? { web: add(ws.web, searched) } : {}) } } }).where(eq(hunts.id, huntId));
+  }
+  if (badKey) throw badKey;
+  if (!guessed.length) {
     out.discovering = false;
-    out.done = true;
     return out;
   }
   // Social pages and public phones can promote a lead right away; sites are read by the regular pass that follows.

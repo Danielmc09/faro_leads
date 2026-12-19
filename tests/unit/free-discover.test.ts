@@ -214,6 +214,77 @@ describe("monthly cap on the free search", () => {
   });
 });
 
+describe("a slow batch never ends the search early", () => {
+  const seedHunt = async (db: AppDb, names: string[]) => {
+    const { huntId } = await createHunt(db, { prompt: "Clinicas dentales en Bogota", criteria: ICP_EXAMPLES[0].criteria, threshold: 40 });
+    for (const name of names) {
+      const [c] = await db.insert(companies).values({ name, normalizedName: name.toLowerCase(), city: "Bogota", isLegalEntity: true }).returning();
+      await db.insert(leads).values({ companyId: c!.id, huntId, primarySource: "rues", slug: `s-${c!.id.slice(0, 10)}` });
+    }
+    return huntId;
+  };
+  const noSites = () => createRealWebsiteFetch({ fetchImpl: (async () => new Response("", { status: 404 })) as unknown as typeof fetch, resolve: async () => ["93.184.216.34"], minIntervalMs: 0 });
+  const names = Array.from({ length: 14 }, (_, i) => `MARCA${String.fromCharCode(65 + i)}XY DENTAL SAS`);
+
+  it("keeps going until every company was searched, although guessing the domains uses up the whole time of a call", async () => {
+    const conn = await createTestDb();
+    const db = conn.db as unknown as AppDb;
+    try {
+      const huntId = await seedHunt(db, names);
+      let clock = Date.now();
+      const searched = new Set<string>();
+      const search: WebSearchAdapter = { provider: "brave", minIntervalMs: 0, search: async (q) => (searched.add(q), { latencyMs: 1, results: [] }) };
+      let r;
+      let calls = 0;
+      do {
+        r = await enrichHunt(db, huntId, { fetch: noSites(), search, resolve: async () => ((clock += 5_000), false), now: () => clock, budgetMs: 45_000 });
+      } while (r.discovering && ++calls < 30);
+      expect(searched.size).toBe(names.length);
+      expect(r.done).toBe(true);
+    } finally {
+      await conn.close();
+    }
+  });
+
+  it("a search provider that is down leaves the companies pending, says so and moves on", async () => {
+    const conn = await createTestDb();
+    const db = conn.db as unknown as AppDb;
+    try {
+      const huntId = await seedHunt(db, names.slice(0, 2));
+      const down: WebSearchAdapter = { provider: "brave", minIntervalMs: 0, search: async () => { throw new WebSearchError("HTTP 500", 500); } };
+      const opts = { fetch: noSites(), resolve: async () => false, retryMs: 0 };
+      const r = await enrichHunt(db, huntId, { ...opts, search: down });
+      expect(r).toMatchObject({ discovering: false, done: true });
+      expect(r.notas.join(" ")).toContain("no respondió");
+      let n = 0;
+      await enrichHunt(db, huntId, { ...opts, search: { provider: "brave", minIntervalMs: 0, search: async () => (n++, { latencyMs: 1, results: [] }) } });
+      expect(n).toBe(2);
+    } finally {
+      await conn.close();
+    }
+  });
+
+  it("companies left out by the monthly cap are searched once there is quota again", async () => {
+    const conn = await createTestDb();
+    const db = conn.db as unknown as AppDb;
+    try {
+      const huntId = await seedHunt(db, names.slice(0, 3));
+      let n = 0;
+      const search: WebSearchAdapter = { provider: "brave", minIntervalMs: 0, search: async () => (n++, { latencyMs: 1, results: [] }) };
+      const opts = { fetch: noSites(), resolve: async () => false, search };
+      await enrichHunt(db, huntId, { ...opts, searchMonthlyLimit: 1 });
+      const capped = await enrichHunt(db, huntId, { ...opts, searchMonthlyLimit: 1 });
+      expect(n).toBe(1);
+      expect(capped.discovering).toBe(false);
+      expect(capped.notas.join(" ")).toContain("Tope mensual");
+      await enrichHunt(db, huntId, { ...opts, searchMonthlyLimit: 10 });
+      expect(n).toBe(3);
+    } finally {
+      await conn.close();
+    }
+  });
+});
+
 describe("search query and site picking", () => {
   it("searches the name without legal forms and accepts a site the result title confirms", async () => {
     const { searchName, pickSiteFromResults } = await import("@/features/enrichment/free-discover");
