@@ -108,7 +108,7 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | CPL por fuente | **Funciona**, y da $0,00. Cuenta solo costos directos: no incluye tu tiempo ni el equipo. |
 | Perfil desde texto libre | **Parcial.** Sin llave de Claude reconoce 9 sectores: constructora, restaurante, dental, hotel, inmobiliaria, ferretería, abogados, contabilidad y veterinaria. Con otro sector el botón **Buscar clientes** queda apagado y la pantalla dice por qué. |
 | Límites de búsqueda | **No hay tope de búsquedas** por día. Cada una cubre hasta 5 ciudades y lee máximo 3.000 registros por fuente y ciudad. Ciudades que reconoce en el texto: Bogotá, Medellín, Cali, Barranquilla, Cartagena y Miami. **Ojo:** si escribes otra, pone Bogotá sin avisar; revisa el chip **Ciudad** antes de buscar. |
-| RUES | **Parcial.** Lee máximo 3.000 de 17.491 registros por ciudad y no trae contacto, así que casi nunca llega al puntaje mínimo. |
+| RUES | **Parcial.** Lee máximo 3.000 registros por ciudad (en constructoras de Bogotá hay 17.491): primero las del sector y las renovadas hace poco, y deja fuera las que están en liquidación. No trae contacto, así que pocas llegan solas al puntaje mínimo. Las búsquedas hechas antes del 19 de diciembre a las 9:30 a. m. usaron el orden viejo. |
 | Precisión del sector en SECOP II | **Parcial.** Busca "CONST" en el nombre o la categoría: se cuelan empresas de alquiler de equipos, ascensores o gremios. |
 | Mapa | **Parcial.** Posiciones aproximadas para casi todas las empresas. |
 | Duplicados fusionados | Dio **0** en esta búsqueda. No lo prometas como número. |
@@ -118,6 +118,5 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | Cifras y video de la portada | **No son tuyos.** Son números fijos y un video con la marca anterior. |
 | Correos a empresas y WhatsApp | **Apagados a propósito.** Solo se puede enviar un correo de prueba a tu propio buzón de Zoho. |
 | Brave Search | **Funciona.** Completa sitio, teléfono y redes de empresas que ya salieron en la búsqueda. No descubre empresas nuevas. |
-| RUES | **Funciona, con tope.** Lee hasta 3.000 registros por ciudad: primero las del sector y las renovadas hace poco; deja fuera las que están en liquidación. |
 | Apify | **Solo por comando.** Aunque pongas la llave, ningún botón lo usa. |
 | Dapta, Meta Ads, Google Places | **Simulados o sin datos.** No los muestres como funcionando. |
