@@ -2,7 +2,7 @@ import { z } from "zod";
 import { assembleGeneralEmail, englishSummary, generalSubject } from "./cold-email";
 import { assembleColdEmail, coldPrompt, ColdDraft, displayName, domainOf, fallbackDraft, pickHumor, pickVariant, proofLine, verifyColdDraft, type ColdInput, type Variant } from "./cold-email";
 import { evidenceFor, evidenceLine } from "@/features/offer/evidence";
-import { coldEmailHtml, isColdEmailText, renderEmailHtml } from "./email-html";
+import { coldEmailHtml, isColdEmailText, renderEmailHtml, sellerLogo } from "./email-html";
 import { createOptOutToken, createShortOptOutCode } from "@/features/compliance/optout";
 import { looksLikePersonName } from "@/features/compliance/person-name";
 import { FACT, LEAD_IN, type Recommendation } from "@/features/offer/match";
@@ -127,6 +127,8 @@ export function textToHtml(text: string): string {
   if (isColdEmailText(text)) {
     const env = getEnv();
     return coldEmailHtml(text, {
+      // Only the SMTP adapter attaches the image; a localhost URL would be broken in the recipient's inbox.
+      logoUrl: env.EMAIL_PROVIDER === "smtp" ? sellerLogo(text, "cid:quolix-logo") : undefined,
       photoUrl: env.SENDER_PERSON_PHOTO_URL?.trim() || null,
       whatsapp: env.NEXT_PUBLIC_WHATSAPP_NUMBER,
     });

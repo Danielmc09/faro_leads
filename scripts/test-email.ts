@@ -48,6 +48,6 @@ async function main() {
 main().catch((e: unknown) => {
   const msg = e instanceof Error ? e.message : String(e);
   console.error(`No salió el correo. ${msg}`);
-  if (/535|auth/i.test(msg)) console.error("Zoho rechazó el usuario o la clave: usa una contraseña de aplicación y revisa SMTP_HOST (smtp.zoho.com o smtppro.zoho.com).");
+  if (/535|554|auth/i.test(msg)) console.error("Zoho rechazó el usuario o la clave: usa una contraseña de aplicación y revisa SMTP_HOST (smtp.zoho.com o smtppro.zoho.com).");
   process.exit(1);
 });

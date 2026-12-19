@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { brandFrom, coldEmailHtml, isColdEmailText, renderEmailHtml } from "@/features/outreach/email-html";
+import { brandFrom, coldEmailHtml, isColdEmailText, renderEmailHtml, sellerLogo } from "@/features/outreach/email-html";
 import { ReplyDialog } from "./reply-dialog";
 
 type Channel = "email" | "web_form" | "whatsapp" | "dapta_widget";
@@ -139,7 +139,7 @@ function parseFrom(from: string | null | undefined, fallbackName: string): { nam
 
 /** The email as the recipient sees it in Gmail: subject, sender row, the HTML body exactly as sent. */
 function InboxView({ subject, from, to, text }: { subject: string; from: string | null | undefined; to: string | null; text: string }) {
-  const html = useMemo(() => (isColdEmailText(text) ? coldEmailHtml(text) : renderEmailHtml(text)), [text]);
+  const html = useMemo(() => (isColdEmailText(text) ? coldEmailHtml(text, { logoUrl: sellerLogo(text, "/brand/quolix-logo-blanco.png") }) : renderEmailHtml(text)), [text]);
   const sender = parseFrom(from, brandFrom(text));
   const [height, setHeight] = useState(520);
   return (

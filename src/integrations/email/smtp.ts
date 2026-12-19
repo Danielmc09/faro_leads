@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { join } from "node:path";
 import nodemailer from "nodemailer";
 import { EmailSendError, type EmailAdapter, type EmailMessage } from "./types";
 
@@ -45,6 +46,9 @@ export function createSmtpEmail(opts: SmtpEmailOptions): EmailAdapter {
           text: m.text,
           html: m.html,
           messageId: `<${id}@${domainOf(m.from)}>`,
+          ...(m.html.includes("cid:quolix-logo")
+            ? { attachments: [{ filename: "quolix.png", path: join(process.cwd(), "public/brand/quolix-logo-blanco.png"), cid: "quolix-logo", contentDisposition: "inline" }] }
+            : {}),
           ...(m.replyTo ? { replyTo: m.replyTo } : {}),
           ...(m.headers ? { headers: m.headers } : {}),
         });

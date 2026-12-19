@@ -33,6 +33,11 @@ function kindOf(p: string, index: number, afterOptOut: boolean): Kind {
   return "body";
 }
 
+/** Quolix mark for the emails it signs; `src` is a page path in the preview and a `cid:` in the sent email. */
+export function sellerLogo(text: string, src: string): string | undefined {
+  return brandFrom(text) === DEFAULT_COMPANY.name ? src : undefined;
+}
+
 export const LINK_PARA = /^Si prefiere verlo ya, está aquí: /;
 
 /** Where the signature starts: the paragraph with our WhatsApp, else the first one after the closing question (and its link). */
@@ -279,7 +284,7 @@ export function coldEmailHtml(text: string, opts: { logoUrl?: string; brand?: st
   const avatar = opts.photoUrl
     ? `<img src="${escapeHtml(opts.photoUrl)}" width="52" height="52" alt="" style="display:block;width:52px;height:52px;border-radius:999px;border:0">`
     : opts.logoUrl
-      ? `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="52" height="52" align="center" style="width:52px;height:52px;border-radius:999px;background:${MK.accent}"><img src="${escapeHtml(opts.logoUrl)}" width="26" height="22" alt="" style="display:block;width:26px;height:auto;border:0;margin:0 auto"></td></tr></table>`
+      ? `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="52" height="52" align="center" style="width:52px;height:52px;border-radius:999px;background:${MK.accent}"><img src="${escapeHtml(opts.logoUrl)}" width="26" height="24" alt="" style="display:block;width:26px;height:auto;border:0;margin:0 auto"></td></tr></table>`
       : `<div style="width:52px;height:52px;border-radius:999px;background:${MK.accent};text-align:center;line-height:52px;font-family:${MK_FONT};font-size:20px;font-weight:700;color:#ffffff">${escapeHtml((sigLines[0] ?? "M").replace(/^Equipo de /, "").charAt(0))}</div>`;
   const sig =
     `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle;padding-right:14px">${avatar}</td><td style="vertical-align:middle;font-family:${MK_FONT}">` +
@@ -298,7 +303,7 @@ export function coldEmailHtml(text: string, opts: { logoUrl?: string; brand?: st
 
   // Our site, when the contact line has one ("WhatsApp +57 … · quolix.example").
   const site = escapeHtml(/(?:^|· )([\w-]+(?:\.[\w-]+)+(?:\/\S*)?)$/.exec(sigLines.slice(1).at(-1) ?? "")?.[1] ?? "");
-  const logo = opts.logoUrl ? `<td style="vertical-align:middle;padding-right:10px"><img src="${escapeHtml(opts.logoUrl)}" width="30" height="25" alt="" style="display:block;border:0;outline:none;width:30px;height:auto"></td>` : "";
+  const logo = opts.logoUrl ? `<td style="vertical-align:middle;padding-right:10px"><img src="${escapeHtml(opts.logoUrl)}" width="30" height="28" alt="" style="display:block;border:0;outline:none;width:30px;height:auto"></td>` : "";
 
   return [
     `<div style="margin:0;padding:28px 12px;background:${MK.page}">`,

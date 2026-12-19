@@ -1,4 +1,6 @@
 import { ArrowDown, ArrowUpRight, Check, ChevronDown, CircleHelp, Clock3, MessageCircle, TriangleAlert } from "lucide-react";
+import Image from "next/image";
+import { DEFAULT_COMPANY } from "@/config/default-services";
 import { Attribution } from "@/components/attribution";
 import { getEnv } from "@/lib/env";
 import { cn } from "@/lib/utils";
@@ -87,10 +89,11 @@ function WhatsAppButton({ href, testId, className, label = "Hablar por WhatsApp"
   );
 }
 
-/** Text wordmark: Quolix has not provided a logo file. */
+/** Seller mark: the logo only for Quolix, white on the dark header. */
 function SellerMark({ brand, onDark }: { brand: string; onDark?: boolean }) {
   return (
     <span className={cn("flex items-center gap-2.5", onDark ? "text-white" : "text-[var(--mk-tinta)]")}>
+      {brand === DEFAULT_COMPANY.name && <Image src={onDark ? "/brand/quolix-logo-blanco.png" : "/brand/quolix-logo.png"} alt="" width={30} height={28} unoptimized />}
       <span className="font-[family-name:var(--font-calsans)] text-xl leading-none tracking-[-0.01em]">{brand}</span>
     </span>
   );
