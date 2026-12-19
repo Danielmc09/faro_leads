@@ -104,12 +104,12 @@ test("new search over several cities or a whole country", async ({ page }, info)
   await expect(page.getByTestId("city-search")).toBeDisabled();
   await expect(page.getByTestId("city-option-miami")).toHaveCount(0); // one country per search
 
-  // Country mode: Colombia expands to its 5 main cities.
+  // Country mode: Colombia means the whole country.
   await page.getByTestId("place-mode-country").click();
   await page.getByTestId("country-option-CO").click();
   await expect(page.getByTestId("country-option-CO")).toHaveAttribute("aria-checked", "true");
   await expect(page.getByTestId("place-picker")).toContainText("Colombia (todo el país)");
-  await expect(summary).toHaveText("3 fuentes · dental en Bogotá, Medellín, Cali, Barranquilla y Cartagena");
+  await expect(summary).toHaveText("4 fuentes · dental en todo Colombia");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByTestId("place-panel").scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);

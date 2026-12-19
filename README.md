@@ -40,10 +40,10 @@ Dapta ayuda a las pymes a convertir leads, pero 3 de cada 5 leads que llegan a D
 
 ### Lo que se agregó en vivo (17–18 oct)
 
-- **Enriquecimiento con Apify:** al terminar una búsqueda (casilla "enriquecer sitios web con Apify"), Trazalo busca en Google el sitio de las empresas sin web ni correo (Google Search Scraper, 4 corridas en paralelo, hasta 1.000 por búsqueda; solo acepta dominios que contienen el nombre de la empresa, nunca directorios, Maps ni redes) y luego extrae contactos genéricos con el Contact Details Scraper. Costo real (`usageTotalUsd`) prorrateado por lead. En contabilidad: 150 empresas buscadas → 39 sitios → 39 nuevos leads del perfil por USD 0,56.
+- **Enriquecimiento con Apify:** último paso opcional de una búsqueda (casilla, apagada por defecto): extrae contactos genéricos con el Contact Details Scraper solo en empresas con sitio que siguen sin correo ni teléfono, con límite de gasto por búsqueda (`APIFY_MAX_USD_PER_HUNT`).
 - **Tus servicios y valor por lead:** catálogo "Mis servicios" (inicial: los de Quolix), sugerencias de Claude para el catálogo y para los ángulos de valor de cada segmento, y un servicio sugerido por lead según lo que vimos en su sitio.
 - **Diagnóstico con oportunidades reales:** Claude lee el texto del sitio de la empresa y lo cruza con los servicios de la búsqueda; cada oportunidad cita una frase textual del sitio (verificada) y se guarda para no gastar IA en cada visita. El texto se adapta al sector (salud: clínicas/pacientes; resto: empresas/clientes).
-- **Varias ciudades o país:** hasta 5 ciudades por búsqueda o "Colombia" (Bogotá, Medellín, Cali, Barranquilla, Cartagena); cada fuente recorre las ciudades en secuencia, dedupe global, benchmark por ciudad.
+- **Varias ciudades o país:** varias ciudades por búsqueda o "Colombia (todo el país)" (26 capitales más «Resto de Colombia»); cada fuente recorre las ciudades en secuencia, dedupe global, benchmark por ciudad.
 - **Horario de envío editable** en `/app/settings/envio` (Ley 2300, extendida o personalizada), **sidebar** en el panel y nodos aproximados en el mapa para empresas sin coordenadas (RUES).
 
 ### Registro de respuestas (F11)

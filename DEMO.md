@@ -107,8 +107,8 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | Puntaje con evidencia y recibo por lead | **Funciona** con reglas fijas. Sin llave de Claude, las señales del sitio web no se evalúan de verdad. |
 | CPL por fuente | **Funciona**, y da $0,00. Cuenta solo costos directos: no incluye tu tiempo ni el equipo. |
 | Perfil desde texto libre | **Parcial.** Sin llave de Claude reconoce 9 sectores: constructora, restaurante, dental, hotel, inmobiliaria, ferretería, abogados, contabilidad y veterinaria. Con otro sector el botón **Buscar clientes** queda apagado y la pantalla dice por qué. |
-| Límites de búsqueda | **No hay tope de búsquedas** por día. Cada una cubre hasta 5 ciudades y lee máximo 3.000 registros por fuente y ciudad. Ciudades que reconoce en el texto: Bogotá, Medellín, Cali, Barranquilla, Cartagena y Miami. **Ojo:** si escribes otra, pone Bogotá sin avisar; revisa el chip **Ciudad** antes de buscar. |
-| RUES | **Parcial.** Lee máximo 3.000 registros por ciudad (en constructoras de Bogotá hay 17.491): primero las del sector y las renovadas hace poco, y deja fuera las que están en liquidación. No trae contacto, así que pocas llegan solas al puntaje mínimo. Las búsquedas hechas antes del 19 de diciembre a las 9:30 a. m. usaron el orden viejo. |
+| Límites de búsqueda | **Sin tope** de búsquedas ni de empresas. Puedes elegir una ciudad, varias o **Colombia (todo el país)**: 26 capitales más «Resto de Colombia». **Ojo:** si escribes una ciudad que no reconoce, pone Bogotá sin avisar; revisa el chip **Ciudad** antes de buscar. |
+| RUES | **Funciona.** Lee el registro completo del sector, sin las que están en liquidación. Logística en todo el país tardó unos 3 minutos. No trae contacto, así que pocas empresas llegan solas al puntaje mínimo. |
 | Precisión del sector en SECOP II | **Parcial.** Busca "CONST" en el nombre o la categoría: se cuelan empresas de alquiler de equipos, ascensores o gremios. |
 | Mapa | **Parcial.** Posiciones aproximadas para casi todas las empresas. |
 | Duplicados fusionados | Dio **0** en esta búsqueda. No lo prometas como número. |
@@ -117,6 +117,6 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | Claude real | **Sin verificar:** falta la llave. |
 | Cifras y video de la portada | **No son tuyos.** Son números fijos y un video con la marca anterior. |
 | Correos a empresas y WhatsApp | **Apagados a propósito.** Solo se puede enviar un correo de prueba a tu propio buzón de Zoho. |
-| Brave Search | **Funciona.** Completa sitio, teléfono y redes de empresas que ya salieron en la búsqueda. No descubre empresas nuevas. |
-| Apify | **Solo por comando.** Aunque pongas la llave, ningún botón lo usa. |
+| Brave Search | **Funciona, con límites.** Descubre empresas nuevas (solo suma las que el RUES confirma, y son pocas: menos de 14 en la prueba de todo el país) y completa sitio, teléfono y redes, empezando por las de mejor puntaje. Tope: 900 búsquedas al mes. Muchas empresas pequeñas no tienen sitio y quedan sin contacto. |
+| Apify | **Opcional, sin probar con saldo real.** Con la llave puesta aparece una casilla en la búsqueda nueva. Va de último, solo en empresas con sitio y sin contacto, y gasta máximo US$1 por búsqueda (`APIFY_MAX_USD_PER_HUNT`). |
 | Dapta, Meta Ads, Google Places | **Simulados o sin datos.** No los muestres como funcionando. |
