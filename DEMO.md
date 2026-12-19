@@ -47,13 +47,13 @@ Candados que deja puestos: `SEND_ENABLED=false`, `EMAIL_MODE=mock`, `WHATSAPP_EN
 
 Antes de empezar: ten abierta en otra pestaña la búsqueda "Constructora · Bogotá" ya terminada (menú **Búsquedas**). Es tu respaldo si falla internet.
 
-**0:00 a 0:45. El problema.** "Conseguir clientes cuesta, y casi nadie sabe cuánto paga por cada contacto. Faro responde: ¿dónde me conviene buscar clientes y cuánto me cuesta cada uno?" Muestra la portada en `http://localhost:3000`.
+**0:00 a 0:45. El problema.** "Conseguir clientes cuesta, y casi nadie sabe cuánto paga por cada contacto. Faro responde: ¿dónde me conviene buscar clientes y cuánto me cuesta cada uno?" Muestra solo la parte de arriba de la portada (`http://localhost:3000`). **No bajes ni pongas el video:** las cifras de abajo ("+20.000 empresas", "USD 0,009") son números fijos del equipo original, no tuyos, aunque la página diga que son reales y se actualizan solos.
 
 **0:45 a 1:45. Describir el cliente ideal.** Entra con la clave `demo` y ve a **Nueva búsqueda**.
 1. Escribe **Constructoras en Bogotá con sitio web** y pulsa **Estructurar perfil**.
 2. Muestra el perfil: sector, ciudad, códigos CIIU 4111 y 4112, y las fuentes que aplican (OpenStreetMap, RUES, SECOP II y Supersolidaria).
 3. En **Paso 2** marca **Landing pages y webs**. Sin un servicio marcado no deja buscar.
-4. Abajo, **desmarca "Incluir independientes"** (para ver solo empresas) y **"Al terminar, buscar sitios web y redes"** (no lo verificamos completo).
+4. Abajo, **desmarca "Incluir independientes"** (para ver solo empresas) y **"Al terminar, buscar sitios web y redes"** (es lento).
 5. Pulsa **Buscar clientes**.
 
 **1:45 a 3:15. Búsqueda en vivo (cerca de 1 minuto).**
@@ -79,6 +79,8 @@ Probado el 19 de diciembre de 2026 en un Mac con Docker, sin llave de Claude. B�
 | OpenStreetMap | 2 | 0 |
 | **Total** | **3.968** | **260** |
 
+Después, la búsqueda de sitios web subió el perfil de la búsqueda guardada de 260 a 283; por eso ahí verás 283.
+
 De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 
 | Parte | Estado |
@@ -93,7 +95,8 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | Mapa | **Parcial.** Posiciones aproximadas para casi todas las empresas. |
 | Duplicados fusionados | Dio **0** en esta búsqueda. No lo prometas como número. |
 | OpenStreetMap | **Inestable y escaso** para constructoras (2 resultados). El servidor principal falló en la prueba y respondió el de respaldo. |
-| Búsqueda automática de sitios web y redes | **Sin verificar.** Es lenta y en la prueba no alcanzó a encontrar nada. |
+| Búsqueda automática de sitios web y redes | **Funciona, pero es lenta.** Subió el perfil de 260 a 283. No la dejes para el momento en vivo. |
 | Claude real | **Sin verificar:** falta la llave. |
+| Cifras y video de la portada | **No son tuyos.** Son números fijos y un video con la marca anterior. |
 | Correos y WhatsApp | **Apagados a propósito.** |
 | Dapta, Meta Ads, Google Places, Apify | **Simulados o sin datos.** No los muestres como funcionando. |
