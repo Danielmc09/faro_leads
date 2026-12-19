@@ -1,6 +1,6 @@
 /**
- * Dapta's native "post-conversation analysis" webhook does not use Faro's field names, and its exact shape is not
- * documented. This maps it, tolerantly, onto Faro's webhook payload: it looks for the conversation id and the
+ * Dapta's native "post-conversation analysis" webhook does not use Trazalo's field names, and its exact shape is not
+ * documented. This maps it, tolerantly, onto Trazalo's webhook payload: it looks for the conversation id and the
  * contact's phone/email anywhere in the body (max depth 4) and reads the analysis variables configured on the agent
  * ("calificado", "pidio_baja", "resumen", and since F37 "producto_interes", "reunion_agendada", "fecha_reunion", "quiere_comprar").
  */
@@ -95,7 +95,7 @@ export function normalizeDaptaNative(body: unknown): NativeMapping {
     }
   }
   const topId = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>).id : undefined;
-  // Only the contact's side: never "to"/"to_number", which is Faro's own WhatsApp line.
+  // Only the contact's side: never "to"/"to_number", which is Trazalo's own WhatsApp line.
   const phone = pick(
     flat,
     ["phone", "phonenumber", "contactphone", "customerphone", "userphone", "fromnumber", "customernumber", "contactnumber", "whatsapp", "waid", "from", "number", "telefono"],

@@ -46,8 +46,8 @@ const make = (routes: Record<string, Route>, extra: Record<string, unknown> = {}
 };
 
 describe("robots.txt", () => {
-  it("picks the Faro group over *, longest match wins, Allow wins ties", () => {
-    const rules = parseRobots("User-agent: *\nDisallow: /\n\nUser-agent: Faro\nDisallow: /privado\nAllow: /privado/publico\nCrawl-delay: 2\n");
+  it("picks the Trazalo group over *, longest match wins, Allow wins ties", () => {
+    const rules = parseRobots("User-agent: *\nDisallow: /\n\nUser-agent: Trazalo\nDisallow: /privado\nAllow: /privado/publico\nCrawl-delay: 2\n");
     expect(isPathAllowed(rules, "/")).toBe(true);
     expect(isPathAllowed(rules, "/privado/x")).toBe(false);
     expect(isPathAllowed(rules, "/privado/publico/a")).toBe(true);
@@ -125,14 +125,14 @@ describe("real website fetch", () => {
     expect(r.extraction.contacts.map((c) => c.type)).toEqual(expect.arrayContaining(["email", "phone", "web_form", "whatsapp"]));
     expect(calls).toContain("https://clinica.test/robots.txt");
     for (const call of (fn as unknown as ReturnType<typeof vi.fn>).mock.calls) {
-      expect(call[1]).toMatchObject({ method: "GET", redirect: "manual", headers: { "User-Agent": "Faro/0.1 (+https://faro.test)" } });
+      expect(call[1]).toMatchObject({ method: "GET", redirect: "manual", headers: { "User-Agent": "Trazalo/0.1 (+https://faro.test)" } });
     }
     expect(r.requests).toBe(4); // robots + home + /contacto + /contact (404)
   });
 
   it("respects robots.txt Disallow (page is never requested)", async () => {
     const { adapter, calls } = make({
-      "https://clinica.test/robots.txt": { body: "User-agent: Faro\nDisallow: /contacto\n" },
+      "https://clinica.test/robots.txt": { body: "User-agent: Trazalo\nDisallow: /contacto\n" },
       "https://clinica.test/": { body: HOME },
       "https://clinica.test/contacto": { body: CONTACT },
       "https://clinica.test/contact": { body: CONTACT },
@@ -264,6 +264,6 @@ describe("mock and factory", () => {
     const env = parseEnv({});
     expect((await getWebsiteFetch(env, {}, "mock").fetchSite("x.test")).isMock).toBe(true);
     expect(getWebsiteFetch(env, {}, undefined)).toBeDefined();
-    expect(userAgent()).toBe("Faro/0.1 (+http://localhost:3000)");
+    expect(userAgent()).toBe("Trazalo/0.1 (+http://localhost:3000)");
   });
 });

@@ -16,7 +16,7 @@ export const parseRange = (v: string | undefined | null): RangeDays => {
   return (RANGES as readonly number[]).includes(n) ? (n as RangeDays) : 30;
 };
 
-/** Outbound (Faro prospecting) sources; `meta_ads` is paid inbound. `sample` belongs to neither. */
+/** Outbound (Trazalo prospecting) sources; `meta_ads` is paid inbound. `sample` belongs to neither. */
 export const FARO_SOURCES = ["osm", "rues", "reps", "google_places", "website", "secop", "rnt", "solidaria"] as const;
 export type Group = "meta" | "faro";
 
@@ -52,9 +52,9 @@ export interface Kpi {
 export interface GroupMetrics {
   group: Group;
   spendUsd: number;
-  /** Meta: leads that arrived in the period. Faro: leads first contacted in the period. */
+  /** Meta: leads that arrived in the period. Trazalo: leads first contacted in the period. */
   leads: number;
-  /** Meta: ad clicks (ad_spend) in the period. Faro: same as leads (contacted). */
+  /** Meta: ad clicks (ad_spend) in the period. Trazalo: same as leads (contacted). */
   reach: number;
   responded: number;
   qualified: number;
@@ -137,7 +137,7 @@ const GROUP_SQL = `case when l.primary_source = 'meta_ads' then 'meta' when l.pr
 const WEEK_SQL = (col: string) => `to_char(date_trunc('week', (${col} at time zone 'UTC') - interval '5 hours'), 'YYYY-MM-DD')`;
 
 /**
- * Group cohort entering in [from, to): Meta = meta_ads leads created then; Faro = outbound leads whose first
+ * Group cohort entering in [from, to): Meta = meta_ads leads created then; Trazalo = outbound leads whose first
  * real message (sent/delivered, not mock) went out then. Each lead appears once, with its entry time.
  */
 const COHORT = (from: string, to: string) => `
@@ -347,7 +347,7 @@ export function buildGroup(group: Group, raw: GroupRaw | undefined, spendUsd: nu
   };
 }
 
-const GROUP_NAME: Record<Group, string> = { meta: "Meta", faro: "Faro" };
+const GROUP_NAME: Record<Group, string> = { meta: "Meta", faro: "Trazalo" };
 const usd = (n: number) => `USD ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** Which group gets a qualified lead cheaper, honest about sample size (thresholds of the playbook). */
@@ -357,7 +357,7 @@ export function buildVerdict(meta: GroupMetrics, faro: GroupMetrics): Verdict {
       kind: "insufficient",
       winner: null,
       confidence: "insuficiente",
-      text: `Datos insuficientes para comparar: Meta tiene ${meta.leads} leads y Faro ${faro.leads} contactados en el período. Se necesitan al menos ${MIN_DIRECTIONAL} por lado para una lectura direccional.`,
+      text: `Datos insuficientes para comparar: Meta tiene ${meta.leads} leads y Trazalo ${faro.leads} contactados en el período. Se necesitan al menos ${MIN_DIRECTIONAL} por lado para una lectura direccional.`,
     };
   }
   if (meta.qualified === 0 && faro.qualified === 0) {
@@ -374,7 +374,7 @@ export function buildVerdict(meta: GroupMetrics, faro: GroupMetrics): Verdict {
       kind: "tie",
       winner: null,
       confidence: formal ? "media" : "baja",
-      text: `Empate: el lead calificado cuesta ${usd(meta.cpql ?? 0)} en Meta y ${usd(faro.cpql ?? 0)} en Faro (menos de ${Math.round(TIE_GAP * 100)} % de diferencia).`,
+      text: `Empate: el lead calificado cuesta ${usd(meta.cpql ?? 0)} en Meta y ${usd(faro.cpql ?? 0)} en Trazalo (menos de ${Math.round(TIE_GAP * 100)} % de diferencia).`,
     };
   }
   const winner: Group = a <= b ? "meta" : "faro";

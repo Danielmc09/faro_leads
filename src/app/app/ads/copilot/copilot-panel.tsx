@@ -111,7 +111,7 @@ export function CopilotPanel({
   const [busy, setBusy] = useState<"brief" | "propose" | "create" | null>(null);
   const [msg, setMsg] = useState<Msg>(null);
   const [brief, setBrief] = useState<BriefState>({ serviceId: services[0]?.id ?? "", url: "https://www.mokub.co/", dailyBudget: "40000", geo: "bogota", audience: "", notes: "", count: "4" });
-  /** Brief text gathered so far while Faro is asking for missing data. */
+  /** Brief text gathered so far while Trazalo is asking for missing data. */
   const [pendingBrief, setPendingBrief] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [chatText, setChatText] = useState("");

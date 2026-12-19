@@ -22,7 +22,7 @@ export function renderNotice(n: Parameters<Notifier>[0], link: string): { subjec
   const last4 = n.phone.replace(/\D/g, "").slice(-4);
   const title = TITLE[n.kind];
   const rows = [...(n.fields ?? []), ["WhatsApp", n.phone] as const].filter((f): f is readonly [string, string] => typeof f[1] === "string" && f[1].trim() !== "");
-  const text = [`${title}.`, n.detail, "", ...rows.map(([k, v]) => `${k}: ${v}`), "", `Ver la conversación en Faro: ${link}`].join("\n");
+  const text = [`${title}.`, n.detail, "", ...rows.map(([k, v]) => `${k}: ${v}`), "", `Ver la conversación en Trazalo: ${link}`].join("\n");
   const cell = "padding:6px 12px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:14px";
   const table = rows
     .map(([k, v]) => `<tr><td style="${cell};color:#6b7280;white-space:nowrap">${escapeHtml(k)}</td><td style="${cell};color:#111827">${isUrl(v) ? `<a href="${escapeHtml(v)}">${escapeHtml(v)}</a>` : escapeHtml(v)}</td></tr>`)
@@ -31,9 +31,9 @@ export function renderNotice(n: Parameters<Notifier>[0], link: string): { subjec
 <h2 style="font-size:18px;margin:0 0 8px">${escapeHtml(title)}</h2>
 <p style="font-size:14px;margin:0 0 16px">${escapeHtml(n.detail)}</p>
 ${table ? `<table style="border-collapse:collapse;width:100%;margin:0 0 20px">${table}</table>` : ""}
-<p><a href="${escapeHtml(link)}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:6px;font-size:14px">Ver la conversación en Faro</a></p>
+<p><a href="${escapeHtml(link)}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:6px;font-size:14px">Ver la conversación en Trazalo</a></p>
 </div>`;
-  return { subject: `[Faro] ${title} · WhatsApp ···${last4}`, text, html };
+  return { subject: `[Trazalo] ${title} · WhatsApp ···${last4}`, text, html };
 }
 
 /** Emails the owner; without OWNER_EMAIL or EMAIL_FROM it does nothing. Never throws into the conversation. */

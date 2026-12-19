@@ -16,7 +16,7 @@ interface Group {
 }
 
 /** Minimal robots.txt parser: groups by User-agent, picks the group for `agent` (product token) or `*`. */
-export function parseRobots(text: string, agent = "faro"): RobotsRules {
+export function parseRobots(text: string, agent = "trazalo"): RobotsRules {
   const groups: Group[] = [];
   let current: Group | null = null;
   let lastWasAgent = false;

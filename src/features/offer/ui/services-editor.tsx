@@ -128,7 +128,7 @@ export function ServicesEditor({ initial, note: initialNote, company: initialCom
       if (!res.ok || !json.ok || !json.services) throw new Error(json.issues?.join(" · ") ?? json.error ?? `HTTP ${res.status}`);
       setDrafts(json.services.map(toDraft));
       setState("panel");
-      setMsg({ kind: "ok", text: "Servicios guardados. Faro ya los usa en correos, diagnósticos y Dapta." });
+      setMsg({ kind: "ok", text: "Servicios guardados. Trazalo ya los usa en correos, diagnósticos y Dapta." });
       onSaved?.(json.services);
     } catch (e) {
       setMsg({ kind: "error", text: `No se pudo guardar: ${(e as Error).message}` });
@@ -246,7 +246,7 @@ export function ServicesEditor({ initial, note: initialNote, company: initialCom
 
       <div>
         <label htmlFor="catalog-company" className={lbl}>
-          Tu empresa <span className="text-faro-text-3">(firma los correos; Faro es la herramienta de envío)</span>
+          Tu empresa <span className="text-faro-text-3">(firma los correos; Trazalo es la herramienta de envío)</span>
         </label>
         <input id="catalog-company" value={company} maxLength={SERVICE_LIMITS.company} onChange={(e) => setCompany(e.target.value)} placeholder="Ej.: Mokub" className={field} />
       </div>

@@ -233,7 +233,7 @@ export function LeadDrawer({ huntId, leadId, name, onClose, mobile }: { huntId: 
 
             <Section title="Contactos genéricos de la empresa" aside={<ShieldCheck className="size-4 text-faro-text-3" aria-label="Solo contactos de empresa" />}>
               {data.contacts.length === 0 ? (
-                <p className="text-[13px] text-faro-text-3">Sin contactos públicos todavía. Faro nunca guarda nombres de personas ni correos personales.</p>
+                <p className="text-[13px] text-faro-text-3">Sin contactos públicos todavía. Trazalo nunca guarda nombres de personas ni correos personales.</p>
               ) : (
                 <ul className="space-y-2">
                   {data.contacts.map((c, i) => (

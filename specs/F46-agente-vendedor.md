@@ -52,8 +52,8 @@
 El aviso `reunion` pasa a llevar todo lo que el equipo necesita para preparar la llamada:
 - Fecha y hora (texto de mokub.co) y el enlace de Meet si mokub.co lo devuelve (`meetLink`).
 - Nombre, correo y WhatsApp completo de la persona.
-- Negocio, servicio de interés, necesidad y origen (anuncio con su referencia, diagnóstico de Faro o escribió directo).
-- Enlace a la conversación en Faro.
+- Negocio, servicio de interés, necesidad y origen (anuncio con su referencia, diagnóstico de Trazalo o escribió directo).
+- Enlace a la conversación en Trazalo.
 
 **Formato:**
 - HTML en español: un título, una tabla de dos columnas y un botón "Ver la conversación";
@@ -83,6 +83,6 @@ Segunda prueba real (2026-11-04, 11:15 p. m.): agendó bien, pero pidió la auto
 1. **Primer mensaje:** a un "Hola" sin contexto, el prompt pide presentar a Mokub en una frase y preguntar por el negocio. Se revisa en el texto del prompt y en el eval.
 2. **Sin necesidad no hay reserva:** `agendar_diagnostico` sin `necesidad` ni `producto_interes` devuelve `falta_necesidad`, y no hay llamada a mokub.co.
 3. **Día que no coincide:** `agendar_diagnostico` con `dia_confirmado: "viernes"` y una `fecha` que cae jueves devuelve `dia_no_coincide`, sin reservar. Con el día correcto reserva.
-4. **Correo de reunión** con nombre, correo, WhatsApp, negocio, interés, necesidad, fecha, enlace de Meet (si existe) y enlace a Faro; HTML con `lang="es"`.
+4. **Correo de reunión** con nombre, correo, WhatsApp, negocio, interés, necesidad, fecha, enlace de Meet (si existe) y enlace a Trazalo; HTML con `lang="es"`.
 5. `PROMPT_VERSION` sube a `mokub-ventas-f46-v1`.
 6. `npm run check` pasa.

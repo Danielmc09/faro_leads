@@ -78,9 +78,9 @@ describe("F46 · owner notice", () => {
       ...noticeFields({ necesidad: "responder clientes de noche", ref_diagnostico: "meta-120245" }, null).filter(([k]) => k !== "Negocio"),
     ] as const;
     const n = renderNotice({ kind: "reunion", conversationId: "c1", phone: PHONE, detail: "Diagnóstico gratis agendado.", fields }, "https://faro.test/app/conversaciones/c1");
-    expect(n.subject).toBe("[Faro] Reunión agendada por el agente · WhatsApp ···4466");
+    expect(n.subject).toBe("[Trazalo] Reunión agendada por el agente · WhatsApp ···4466");
     expect(n.html).toContain('lang="es"');
-    for (const s of ["Adriana Acevedo", "adri@spa.co", PHONE, "Spa Adri", "responder clientes de noche", "Anuncio o mokub.co (meta-120245)", 'href="https://meet.google.com/abc-defg-hij"', "Ver la conversación en Faro"]) expect(n.html).toContain(s);
+    for (const s of ["Adriana Acevedo", "adri@spa.co", PHONE, "Spa Adri", "responder clientes de noche", "Anuncio o mokub.co (meta-120245)", 'href="https://meet.google.com/abc-defg-hij"', "Ver la conversación en Trazalo"]) expect(n.html).toContain(s);
     expect(n.text).toContain("Correo: adri@spa.co");
     expect(n.text).not.toContain("Producto de interés"); // empty rows are dropped
   });
@@ -88,7 +88,7 @@ describe("F46 · owner notice", () => {
   it("names the origin of the chat", () => {
     const origin = (v: Record<string, unknown>, ad: string | null) => noticeFields(v, ad).find(([k]) => k === "Origen")![1];
     expect(origin({}, "999")).toBe("Anuncio de Meta (meta-999)");
-    expect(origin({ ref_diagnostico: "abc123" }, null)).toBe("Diagnóstico de Faro (abc123)");
+    expect(origin({ ref_diagnostico: "abc123" }, null)).toBe("Diagnóstico de Trazalo (abc123)");
     expect(origin({}, null)).toBe("Escribió directo");
   });
 });

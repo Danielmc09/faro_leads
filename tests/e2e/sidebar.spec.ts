@@ -71,7 +71,7 @@ test("mobile drawer: hamburger, Esc, click outside and navigation close it; focu
   await page.screenshot({ path: "artifacts/screens/F21-sidebar-390-open.png" });
   // Focus trap: Shift+Tab past the first control (the logo) wraps to the last one, inside the drawer.
   await page.keyboard.press("Shift+Tab");
-  await expect(aside.getByRole("link", { name: "Faro" })).toBeFocused();
+  await expect(aside.getByRole("link", { name: "Trazalo" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(aside.getByRole("button", { name: "Salir" })).toBeFocused();
   await page.keyboard.press("Tab");

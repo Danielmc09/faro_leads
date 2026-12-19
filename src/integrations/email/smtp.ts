@@ -17,7 +17,7 @@ export interface SmtpEmailOptions {
 const domainOf = (from: string) => /@([^>\s]+)>?\s*$/.exec(from)?.[1]?.toLowerCase() ?? "localhost";
 
 /**
- * F59 · Sends from the team's own mailbox (Hostinger SMTP) instead of Resend. Faro sets the Message-ID itself and stores
+ * F59 · Sends from the team's own mailbox (Hostinger SMTP) instead of Resend. Trazalo sets the Message-ID itself and stores
  * its local part as the provider id, so a reply's In-Reply-To finds the message. SMTP 5xx = definitive (422), 4xx or a
  * network error = unknown (503: the message stays `sending` for review, never retried).
  */

@@ -2,7 +2,7 @@
 
 **Prioridad:** P0. **Contexto:** la tanda diaria arranca con 80 correos al día. Hoy hay tres problemas:
 - Un solo modelo (`ANTHROPIC_MODEL`, Sonnet 5.5) hace todo, incluso los correos. Un correo es texto corto y con los datos ya dados: Haiku 5.5 alcanza y cuesta 20 veces menos.
-- Faro calcula el costo de la IA con la tarifa de un Sonnet viejo (USD 3/15 por millón de tokens). Sonnet 5.5 cuesta USD 2/10 y Haiku 5.5 USD 0,10/0,50.
+- Trazalo calcula el costo de la IA con la tarifa de un Sonnet viejo (USD 3/15 por millón de tokens). Sonnet 5.5 cuesta USD 2/10 y Haiku 5.5 USD 0,10/0,50.
 - El panel de Contacto muestra contactados, aperturas de la propuesta y respuestas, pero no si el correo llegó, rebotó o recibió clics.
 
 ## Alcance

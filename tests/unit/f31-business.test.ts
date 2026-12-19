@@ -41,7 +41,7 @@ beforeAll(async () => {
   const m3 = await lead("meta_ads", ago(4));
   const mDemo = await lead("meta_ads", ago(2), { demo: true });
   const mPrev = await lead("meta_ads", ago(40));
-  // Faro: two old osm leads first contacted 5 days ago, one found in the period (not contacted), one with a mock message only.
+  // Trazalo: two old osm leads first contacted 5 days ago, one found in the period (not contacted), one with a mock message only.
   const f1 = await lead("osm", ago(70), { fit: 90 });
   const f2 = await lead("osm", ago(70), { fit: 90 });
   await lead("osm", ago(1), { fit: 90 });
@@ -116,7 +116,7 @@ describe("period KPIs and deltas", () => {
   });
 });
 
-describe("Meta vs. Faro", () => {
+describe("Meta vs. Trazalo", () => {
   it("uses the F13 rules (no demo, no mock) per group", () => {
     const { meta, faro } = m.groups;
     expect(meta).toMatchObject({ leads: 3, reach: 120, responded: 1, qualified: 1 });
@@ -161,7 +161,7 @@ describe("verdict thresholds", () => {
   it("directional (low) below MIN_FORMAL, medium/high above depending on interval overlap", () => {
     const low = buildVerdict(g("meta", 30, 3, 90), g("faro", 30, 6, 12));
     expect(low).toMatchObject({ kind: "winner", winner: "faro", confidence: "baja" });
-    expect(low.text).toMatch(/^Faro rinde mejor/);
+    expect(low.text).toMatch(/^Trazalo rinde mejor/);
     const medium = buildVerdict(g("meta", MIN_FORMAL, 10, 300), g("faro", MIN_FORMAL, 12, 60));
     expect(medium).toMatchObject({ winner: "faro", confidence: "media" });
     const high = buildVerdict(g("meta", 200, 60, 600), g("faro", 200, 10, 600));

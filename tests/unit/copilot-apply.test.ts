@@ -17,7 +17,7 @@ const NOW = new Date("2026-11-10T15:00:00Z");
 const envOff = parseEnv({ META_COP_PER_USD: "4000" });
 const envOn = parseEnv({ META_COP_PER_USD: "4000", ADS_SPEND_ENABLED: "true" });
 
-/** A stateful "real" Meta double: two active ads in one Faro campaign. */
+/** A stateful "real" Meta double: two active ads in one Trazalo campaign. */
 function realDouble() {
   const state = { ads: new Map([[A, "ACTIVE"], [B, "ACTIVE"]]), budget: 40000, campaign: "ACTIVE", calls: [] as string[] };
   const ads: MetaAdsAdapter = {
@@ -105,7 +105,7 @@ describe("evaluateCopilot + applyRecommendation", () => {
     expect(state.budget).toBe(32000);
   });
 
-  it("revert is human-only and guarded; panic pauses every Faro campaign", async () => {
+  it("revert is human-only and guarded; panic pauses every Trazalo campaign", async () => {
     const { ads, state } = realDouble();
     const [rec] = await t.db.insert(s.adRecommendations).values({ rule: "R-stoploss", action: "pause_ad", entityType: "ad", entityId: A, campaignId: C, title: "Pausar", requiresApproval: false }).returning();
     const applied = await applyRecommendation(t.db, ads, envOff, rec!.id, "autopilot", NOW);

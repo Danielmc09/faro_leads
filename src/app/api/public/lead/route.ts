@@ -22,7 +22,7 @@ export function OPTIONS(req: Request) {
 }
 
 /**
- * F31 · mokub.co form -> Faro lead + Conversions API `Lead` (only with `adConsent: true`).
+ * F31 · mokub.co form -> Trazalo lead + Conversions API `Lead` (only with `adConsent: true`).
  * Only mokub.co origins; honeypot hits answer 200 and store nothing.
  */
 export async function POST(req: Request) {

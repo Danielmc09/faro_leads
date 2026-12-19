@@ -1,6 +1,6 @@
 # F35 · Sidebar y vista Pauta, rediseñadas
 
-**Prioridad:** P0. **Contexto:** la pauta es hoy lo principal de Faro, pero vive en "Configuración", al fondo del sidebar. Su información está repartida en dos páginas que se pisan:
+**Prioridad:** P0. **Contexto:** la pauta es hoy lo principal de Trazalo, pero vive en "Configuración", al fondo del sidebar. Su información está repartida en dos páginas que se pisan:
 - **Pauta** (`/app/settings/ads`) tiene el estado de Meta, las campañas con activar y pausar, un formulario para crear una campaña a mano, el gasto manual y los enlaces UTM.
 - **Copiloto** (`/app/ads/copilot`) tiene el rendimiento por anuncio, el chat, el brief, las variantes, las recomendaciones, el piloto automático, el registro de cambios, "Pausar todo" y los aprendizajes.
 

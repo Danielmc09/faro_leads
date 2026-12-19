@@ -31,7 +31,7 @@ export default async function OfferSettingsPage() {
         <p className="text-xs uppercase tracking-[0.25em] text-faro-text-3">Configuración · Oferta</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Mis servicios</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-faro-text-2">
-          Lo que vendes y qué resultado obtiene el cliente. Con esto Faro escribe el correo, conecta cada hallazgo del diagnóstico con el servicio que lo resuelve y le da contexto al agente de Dapta.
+          Lo que vendes y qué resultado obtiene el cliente. Con esto Trazalo escribe el correo, conecta cada hallazgo del diagnóstico con el servicio que lo resuelve y le da contexto al agente de Dapta.
         </p>
         {catalog.origin === "default" && (
           <p className="mt-3 text-sm text-faro-text-3">

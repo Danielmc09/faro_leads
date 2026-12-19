@@ -6,7 +6,7 @@ import { HuntLive } from "@/features/hunts/ui/hunt-live";
 import { requireAppAccess } from "@/lib/app-access";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Búsqueda en vivo · Faro", robots: { index: false } };
+export const metadata: Metadata = { title: "Búsqueda en vivo · Trazalo", robots: { index: false } };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

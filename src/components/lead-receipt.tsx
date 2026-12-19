@@ -45,7 +45,7 @@ export function LeadReceipt({ receipt }: { receipt: Receipt }) {
       style={{ WebkitMask: TEAR, mask: TEAR, WebkitMaskComposite: "source-in", maskComposite: "intersect" }}
     >
       <header className="border-b border-dashed border-border pb-4 text-center">
-        <p className="text-[11px] uppercase tracking-[0.3em] text-faro-text-3">Faro · recibo de lead</p>
+        <p className="text-[11px] uppercase tracking-[0.3em] text-faro-text-3">Trazalo · recibo de lead</p>
         <h2 className="mt-2 break-words font-sans text-lg font-bold leading-tight tracking-tight">{receipt.companyName}</h2>
         <p className="mt-1 text-[11px] text-faro-text-3">
           fuente {receipt.sourceChannel} · {receipt.entryCount} {receipt.entryCount === 1 ? "registro" : "registros"}

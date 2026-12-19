@@ -1,11 +1,11 @@
-# F28 · Meta Ads por API: métricas automáticas y campañas en pausa desde Faro
+# F28 · Meta Ads por API: métricas automáticas y campañas en pausa desde Trazalo
 
 **Prioridad:** P1. **Depende de:** F13 (costos), F16 (UTM y `ad_spend`).
 
 ## Objetivo
-Manejar la pauta de Mokub desde Faro, sin el Administrador de anuncios ni un MCP, usando la API de Marketing de Meta con el token de un usuario del sistema:
+Manejar la pauta de Mokub desde Trazalo, sin el Administrador de anuncios ni un MCP, usando la API de Marketing de Meta con el token de un usuario del sistema:
 1. **Métricas automáticas**: el gasto, las impresiones, los clics y las conversaciones de cada campaña llegan solos a `ad_spend`, reemplazan la carga manual y alimentan el CPL de `meta_ads` (F13 y F14).
-2. **Campañas desde Faro**: un formulario crea campaña, conjunto de anuncios, creativo y anuncio, **siempre en pausa**. Activar es un paso aparte, con candado.
+2. **Campañas desde Trazalo**: un formulario crea campaña, conjunto de anuncios, creativo y anuncio, **siempre en pausa**. Activar es un paso aparte, con candado.
 
 ## Alcance
 - Adapter `src/integrations/meta-ads/` (`types.ts`, `real.ts`, `mock.ts`, `index.ts`) sobre la Graph API (`fetch`, sin SDK):
@@ -24,7 +24,7 @@ Manejar la pauta de Mokub desde Faro, sin el Administrador de anuncios ni un MCP
 - **Cron** `GET /api/cron/meta-ads-sync` (`CRON_SECRET`, diario 11:00 UTC = 6:00 Bogotá) y botón "Sincronizar ahora" (`POST /api/ads/meta/sync`, `requireAppAccess`).
 - **Campañas:**
   - `POST /api/ads/meta/campaigns` (`requireAppAccess`) con destino `website`: objetivo `OUTCOME_TRAFFIC`, optimización `LINK_CLICKS`.
-  - El enlace del anuncio solo puede ser https hacia un dominio permitido (`META_ADS_ALLOWED_DOMAINS`, por defecto `mokub.co,www.mokub.co` más el host de `NEXT_PUBLIC_APP_URL`). Se le agregan `utm_source=meta&utm_medium=paid_social&utm_campaign=<id de campaña>`, para que si apunta a `/d/icp/*` de Faro los leads se atribuyan solos (F16).
+  - El enlace del anuncio solo puede ser https hacia un dominio permitido (`META_ADS_ALLOWED_DOMAINS`, por defecto `mokub.co,www.mokub.co` más el host de `NEXT_PUBLIC_APP_URL`). Se le agregan `utm_source=meta&utm_medium=paid_social&utm_campaign=<id de campaña>`, para que si apunta a `/d/icp/*` de Trazalo los leads se atribuyan solos (F16).
   - Segmentación: radio alrededor de Bogotá (25 km, configurable a nivel de país `CO`), edades 18–65 y ubicaciones automáticas.
   - Presupuesto diario en COP, con tope `ADS_MAX_DAILY_BUDGET_COP` (por defecto 50.000).
   - Creativo: texto principal, título, descripción, imagen por URL https (`link_data.picture`) y CTA (`LEARN_MORE`, `CONTACT_US`, `SIGN_UP` o `GET_QUOTE`).
@@ -52,7 +52,7 @@ Manejar la pauta de Mokub desde Faro, sin el Administrador de anuncios ni un MCP
 - El token nunca se muestra en logs, respuestas ni errores: se borra de cualquier URL o mensaje antes de guardarlo.
 - La URL de destino solo acepta https y dominios permitidos.
 - Los textos se validan con Zod (longitudes de Meta, sin caracteres de control).
-- Todo lo que se crea queda `PAUSED`. Faro **no gasta dinero** sin `ADS_SPEND_ENABLED` más la confirmación. Esto respeta LOOP §6 y CLAUDE.md.
+- Todo lo que se crea queda `PAUSED`. Trazalo **no gasta dinero** sin `ADS_SPEND_ENABLED` más la confirmación. Esto respeta LOOP §6 y CLAUDE.md.
 - Nada en mock se presenta como real: `ad_spend` solo recibe filas `meta_api` del modo real.
 
 ## Datos (migración 0008)

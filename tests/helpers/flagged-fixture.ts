@@ -15,7 +15,7 @@ export async function seedFlaggedFixture(db: AppDb): Promise<{ skippedDemo: bool
 
   const [ws] = await db
     .insert(s.workspaces)
-    .values({ name: "Demo Workspace", offerDescription: "Demo: software de agenda para clinicas dentales", senderName: "Faro (demo)", country: "CO" })
+    .values({ name: "Demo Workspace", offerDescription: "Demo: software de agenda para clinicas dentales", senderName: "Trazalo (demo)", country: "CO" })
     .returning();
   const [icp] = await db
     .insert(s.icpProfiles)

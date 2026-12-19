@@ -6,7 +6,7 @@ import type { AppDb } from "@/db/types";
  * F55 · Registro de Números Excluidos (CRC, Ley 2300 de 2023). Before any commercial email, SMS, app message
  * (WhatsApp) or call to a natural person, the sender must check that the contact is not excluded. The CRC offers
  * individual checks, a bulk CSV check (up to 10.000 values, 3 MB) and an API; the registry updates daily at 2:00 a.m.
- * Faro stores each result and only treats a value as clear while its check is recent.
+ * Trazalo stores each result and only treats a value as clear while its check is recent.
  */
 /**
  * F57: the CRC asks to consult "siempre, antes de realizar el envío" because the registry is refreshed every day
@@ -110,7 +110,7 @@ export async function importRneResult(db: AppDb, kind: RneKind, text: string, no
   const fail = (error: string, headers?: string[]): RneImportResult => ({ ok: false, error, checked: 0, excluded: 0, ...(headers ? { headers } : {}) });
   const [row] = await db.select().from(appSettings).where(eq(appSettings.key, batchKey(kind))).limit(1);
   const batch = row?.value as unknown as RneBatch | undefined;
-  if (!batch?.values?.length) return fail("Primero descarga el archivo de consulta: Faro necesita saber qué datos se consultaron.");
+  if (!batch?.values?.length) return fail("Primero descarga el archivo de consulta: Trazalo necesita saber qué datos se consultaron.");
   const at = new Date(batch.at);
   if (now.getTime() - at.getTime() > RNE_MAX_AGE_HOURS * 3_600_000) return fail("La última descarga tiene más de 24 horas. Descarga un archivo nuevo, consúltalo en la CRC y sube ese resultado.");
   const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());

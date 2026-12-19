@@ -1,15 +1,17 @@
-# Faro
+# Trazalo
 
-> **Una pyme describe a su cliente ideal y Faro lo busca en fuentes gratuitas, lo contacta, se lo pasa a Dapta para calificarlo y le dice cuánto le costó cada lead según dónde lo encontró, comparado con la pauta.**
+> **Una pyme describe a su cliente ideal y Trazalo lo busca en fuentes gratuitas, lo contacta, se lo pasa a Dapta para calificarlo y le dice cuánto le costó cada lead según dónde lo encontró, comparado con la pauta.**
 
 Proyecto del **30X Hackathon · Reto Dapta "Más leads, menor costo"**. Pregunta que responde: *¿dónde me conviene buscar clientes y cuánto me cuesta cada uno?*
 
 - Especificación maestra: [`SPEC.md`](SPEC.md) · sub-specs por feature: [`specs/`](specs) · decisiones: [`DECISIONS.md`](DECISIONS.md).
-- Nombre de trabajo "Faro" (configurable con `NEXT_PUBLIC_PRODUCT_NAME`).
+- Nombre de trabajo "Trazalo" (configurable con `NEXT_PUBLIC_PRODUCT_NAME`).
+
+> Trazalo es una copia de demostración basada en TRAZALO. El premio, los enlaces en vivo y las cifras históricas de este documento son del proyecto original.
 
 ## Acceso
 
-- **App en vivo:** https://faro-eight-sage.vercel.app (ganadora del 30X Hackathon · Reto Dapta).
+- **App original en vivo (TRAZALO, del equipo original):** https://faro-eight-sage.vercel.app (ganadora del 30X Hackathon · Reto Dapta). Esta copia corre solo en local: ver [`DEMO.md`](DEMO.md).
 - **Panel solo con login:** [`/app/login`](https://faro-eight-sage.vercel.app/app/login) con la clave del equipo (`APP_ACCESS_KEY`). El acceso de evaluador del hackathon se retiró (F23). Siguen públicas la landing, los diagnósticos `/d/*`, la baja y los webhooks (con secreto).
 - **Qué mirar, en orden:**
   1. `/app/dashboard`: panel **"Reto Dapta: cumplimiento en vivo"**, cada requisito del brief con su número real (los datos de prueba no cuentan).
@@ -18,7 +20,7 @@ Proyecto del **30X Hackathon · Reto Dapta "Más leads, menor costo"**. Pregunta
   4. `/app/new`: describe un cliente ideal ("clínicas dermatológicas o spas en Medellín") y mira la búsqueda en vivo.
 - **Estado real al 18 oct 2026 (sin datos demo):** 2 búsquedas reales · 8.045 empresas únicas de 4 fuentes (RUES, OpenStreetMap, REPS, sitios web) · 131 duplicados fusionados · 55 del perfil · 29 correos reales enviados desde `equipo@mokub.co` · 7 empresas abrieron su diagnóstico · 0 personas naturales contactadas · CPL ≈ USD 0,02. Las respuestas y la calificación con Dapta llegan solas al tablero cuando una empresa contesta o conversa con el agente; el CPLC muestra "n/d" hasta el primer calificado (con una proyección rotulada "supuesto").
 
-## El reto y cómo lo cubre Faro
+## El reto y cómo lo cubre Trazalo
 
 Dapta ayuda a las pymes a convertir leads, pero 3 de cada 5 leads que llegan a Dapta preguntan si también les ayudan a conseguirlos. El brief pide una plataforma que **encuentre** leads en fuentes públicas gratuitas, los **contacte** y mida el **costo por lead (CPL) por canal**; opcionalmente los califica con Dapta. Cerrar la venta queda fuera.
 
@@ -38,7 +40,7 @@ Dapta ayuda a las pymes a convertir leads, pero 3 de cada 5 leads que llegan a D
 
 ### Lo que se agregó en vivo (17–18 oct)
 
-- **Enriquecimiento con Apify:** al terminar una búsqueda (casilla "enriquecer sitios web con Apify"), Faro busca en Google el sitio de las empresas sin web ni correo (Google Search Scraper, 4 corridas en paralelo, hasta 1.000 por búsqueda; solo acepta dominios que contienen el nombre de la empresa, nunca directorios, Maps ni redes) y luego extrae contactos genéricos con el Contact Details Scraper. Costo real (`usageTotalUsd`) prorrateado por lead. En contabilidad: 150 empresas buscadas → 39 sitios → 39 nuevos leads del perfil por USD 0,56.
+- **Enriquecimiento con Apify:** al terminar una búsqueda (casilla "enriquecer sitios web con Apify"), Trazalo busca en Google el sitio de las empresas sin web ni correo (Google Search Scraper, 4 corridas en paralelo, hasta 1.000 por búsqueda; solo acepta dominios que contienen el nombre de la empresa, nunca directorios, Maps ni redes) y luego extrae contactos genéricos con el Contact Details Scraper. Costo real (`usageTotalUsd`) prorrateado por lead. En contabilidad: 150 empresas buscadas → 39 sitios → 39 nuevos leads del perfil por USD 0,56.
 - **Tus servicios y valor por lead:** catálogo "Mis servicios" (inicial: los de Mokub), sugerencias de Claude para el catálogo y para los ángulos de valor de cada segmento, y un servicio sugerido por lead según lo que vimos en su sitio.
 - **Diagnóstico con oportunidades reales:** Claude lee el texto del sitio de la empresa y lo cruza con los servicios de la búsqueda; cada oportunidad cita una frase textual del sitio (verificada) y se guarda para no gastar IA en cada visita. El texto se adapta al sector (salud: clínicas/pacientes; resto: empresas/clientes).
 - **Varias ciudades o país:** hasta 5 ciudades por búsqueda o "Colombia" (Bogotá, Medellín, Cali, Barranquilla, Cartagena); cada fuente recorre las ciudades en secuencia, dedupe global, benchmark por ciudad.
@@ -103,7 +105,7 @@ Todo servicio externo vive en `src/integrations/<servicio>/` con `types.ts` (int
 |---|---|---|---|
 | Overpass (OSM) | `OVERPASS_MODE` | `real` | Funciona, no requiere llave |
 | Socrata (RUES, REPS) | `SOCRATA_MODE` | `real` | Funciona; `SOCRATA_APP_TOKEN` es opcional |
-| Búsqueda gratis de sitios y redes (Brave Search API o Google Programmable Search) | `BRAVE_SEARCH_API_KEY` o `GOOGLE_CSE_KEY` + `GOOGLE_CSE_CX` | sin llave | Sin llave Faro solo adivina el dominio (`nombre.com.co`, verificado contra la página); con llave, una consulta por empresa encuentra su sitio y su página de Instagram/Facebook/LinkedIn/TikTok |
+| Búsqueda gratis de sitios y redes (Brave Search API o Google Programmable Search) | `BRAVE_SEARCH_API_KEY` o `GOOGLE_CSE_KEY` + `GOOGLE_CSE_CX` | sin llave | Sin llave Trazalo solo adivina el dominio (`nombre.com.co`, verificado contra la página); con llave, una consulta por empresa encuentra su sitio y su página de Instagram/Facebook/LinkedIn/TikTok |
 | Anthropic (ICP, scoring, mensajes) | `ANTHROPIC_MODE` | `mock` | Mock determinista |
 | Google Places | `GOOGLE_PLACES_MODE` | `mock` | Mock |
 | Apify | `APIFY_MODE` | `mock` | Mock |
@@ -127,9 +129,9 @@ Definiciones: **fuente** = dónde se encontró el lead (`osm`, `rues`, `reps`, `
 
 ## Fuentes y licencias
 
-| Fuente | Uso en Faro | Licencia y condiciones |
+| Fuente | Uso en Trazalo | Licencia y condiciones |
 |---|---|---|
-| **OpenStreetMap** vía Overpass | Empresas con nombre, coordenadas y, a veces, web, teléfono o correo | **ODbL 1.0**. Atribución "© colaboradores de OpenStreetMap" visible en landing, tablero y README. Overpass es de uso moderado: User-Agent identificado (`Faro-30XHackathon/0.1`), ≤ 1 consulta cada 2 s, caché en disco y mirror de respaldo |
+| **OpenStreetMap** vía Overpass | Empresas con nombre, coordenadas y, a veces, web, teléfono o correo | **ODbL 1.0**. Atribución "© colaboradores de OpenStreetMap" visible en landing, tablero y README. Overpass es de uso moderado: User-Agent identificado (`Trazalo-30XHackathon/0.1`), ≤ 1 consulta cada 2 s, caché en disco y mirror de respaldo |
 | **datos.gov.co: RUES** (`c82u-588k`) | Valida persona jurídica y NIT por CIIU (8622 odontología, 5611 restaurantes) y cámara de comercio; no trae contacto | **CC BY-SA 4.0** (Datos Abiertos Colombia, Cámaras de Comercio) |
 | **datos.gov.co: REPS** (`c36g-9fc2`) | Sedes de IPS con NIT en Bogotá (dental por palabras en el nombre) con teléfono y correo de sede | **CC BY-SA 4.0** (Ministerio de Salud) |
 | **datos.gov.co: SECOP II Proveedores Registrados** (`qmzu-gj57`) | Empresas inscritas para venderle al Estado, cualquier sector: NIT, correo, teléfono y sitio web. Se filtra por ciudad (código DANE), empresa activa, sin personas naturales y por palabras del sector al inicio de una palabra del nombre | **CC BY-SA 4.0** (Colombia Compra Eficiente) |
@@ -276,4 +278,4 @@ Licencia: por definir por el equipo (ver HANDOFF).
 
 - Datos de mapas y establecimientos: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
 - Registros públicos de Colombia (RUES, REPS): [datos.gov.co](https://www.datos.gov.co) (Datos Abiertos Colombia, Cámaras de Comercio y Ministerio de Salud), licencia CC BY-SA 4.0.
-- "Integrado con Dapta" es solo una mención de texto; Faro no usa logos ni marca de Dapta. Proyecto del 30X Hackathon.
+- "Integrado con Dapta" es solo una mención de texto; Trazalo no usa logos ni marca de Dapta. Proyecto del 30X Hackathon.

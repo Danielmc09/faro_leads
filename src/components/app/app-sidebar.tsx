@@ -223,7 +223,7 @@ export function AppShell({ data, children }: { data: AppShellData; children: Rea
       active: isOutreach,
       badge: queued ? { text: `${queued} en cola`, accent: true } : null,
     },
-    // F44 · conversations of Faro's own WhatsApp agent.
+    // F44 · conversations of Trazalo's own WhatsApp agent.
     { href: "/app/conversaciones", label: "Conversaciones", icon: "chat", active: path.startsWith("/app/conversaciones") },
   ];
   const settings: Item[] = [
@@ -247,7 +247,7 @@ export function AppShell({ data, children }: { data: AppShellData; children: Rea
         </button>
         <Link prefetch={false} href="/app/dashboard" className={cn("flex items-center gap-2 rounded-sm font-display font-semibold text-white", FOCUS)}>
           <span aria-hidden className="size-2.5 rounded-full bg-faro-accent" />
-          Faro
+          Trazalo
         </Link>
         <Link prefetch={false}
           href="/app/new"
@@ -278,11 +278,11 @@ export function AppShell({ data, children }: { data: AppShellData; children: Rea
           <Link prefetch={false}
             href="/app/dashboard"
             onClick={onNavigate}
-            aria-label={collapsed ? "Faro, ir al tablero" : undefined}
+            aria-label={collapsed ? "Trazalo, ir al tablero" : undefined}
             className={cn("flex items-center gap-2.5 rounded-sm font-display text-[19px] font-semibold tracking-[-0.02em] text-white", FOCUS)}
           >
             <span aria-hidden className="size-[11px] rounded-full bg-faro-accent shadow-[0_0_0_5px_rgba(255,59,59,0.14)]" />
-            <span className={cn(collapsed && "lg:hidden")}>Faro</span>
+            <span className={cn(collapsed && "lg:hidden")}>Trazalo</span>
           </Link>
           <button
             type="button"

@@ -4,9 +4,9 @@
 **Base de conocimiento:** `docs/research/meta-ads-playbook-2026.md` (capítulos 2–4). Cuando este spec cita una regla ("R-x"), el umbral sale de la tabla 4.1/4.2 del playbook.
 
 ## Objetivo
-Que Faro maneje la pauta de Mokub como un profesional, con Claude como copiloto:
-1. **Crear con IA**: a partir de un brief corto, Claude propone 3–5 anuncios de ángulos distintos. El equipo los edita y aprueba, y Faro crea 1 campaña con 1 conjunto y N anuncios, todo en pausa.
-2. **Medir por anuncio, hasta el lead calificado**: métricas de Meta por anuncio (gasto, impresiones, clics, CTR, frecuencia) cruzadas con lo que solo Faro sabe (leads, `calificado` de Dapta, bajas). La métrica de decisión es el **CPQL** (costo por lead calificado).
+Que Trazalo maneje la pauta de Mokub como un profesional, con Claude como copiloto:
+1. **Crear con IA**: a partir de un brief corto, Claude propone 3–5 anuncios de ángulos distintos. El equipo los edita y aprueba, y Trazalo crea 1 campaña con 1 conjunto y N anuncios, todo en pausa.
+2. **Medir por anuncio, hasta el lead calificado**: métricas de Meta por anuncio (gasto, impresiones, clics, CTR, frecuencia) cruzadas con lo que solo Trazalo sabe (leads, `calificado` de Dapta, bajas). La métrica de decisión es el **CPQL** (costo por lead calificado).
 3. **Recomendar y ajustar**: un motor de reglas deterministas (playbook §4) evalúa a diario. Lo que **baja gasto** se puede automatizar; lo que **sube gasto o cambia la estrategia** siempre pide aprobación humana. Todo queda en un registro de auditoría con opción de revertir.
 4. **Aprender**: cada semana se calculan con estadística (Wilson y Beta) qué ángulos y formatos rinden. Claude redacta los aprendizajes con su evidencia y nivel de confianza, y las siguientes propuestas parten de ellos.
 
@@ -68,7 +68,7 @@ Que Faro maneje la pauta de Mokub como un profesional, con Claude como copiloto:
   - el piloto automático solo ejecuta acciones cuyo efecto es **pausar o bajar presupuesto**;
   - "Revertir" crea la acción inversa, pero si la inversa sube gasto, pide aprobación.
 - **Cron diario** (después del sync): evalúa reglas, aplica las automatizables si `mode=autopilot` y deja el resto como propuestas.
-- **Interruptor de pánico:** "Pausar todo" pausa todas las campañas de la cuenta creadas por Faro, sin candado.
+- **Interruptor de pánico:** "Pausar todo" pausa todas las campañas de la cuenta creadas por Trazalo, sin candado.
 
 ## Fase C · Aprendizajes
 - **Cron semanal (lunes):**

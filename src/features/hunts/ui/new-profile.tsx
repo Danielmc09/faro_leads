@@ -232,7 +232,7 @@ export function NewProfile() {
   const launch = async () => {
     if (!criteria) return;
     if (offer.services.length === 0) {
-      setOfferError("Elige al menos un servicio: es lo que Faro le ofrecerá a cada empresa.");
+      setOfferError("Elige al menos un servicio: es lo que Trazalo le ofrecerá a cada empresa.");
       document.getElementById("oferta")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
@@ -268,7 +268,7 @@ export function NewProfile() {
             ¿A quién le quieres <span className="text-faro-accent">vender</span>?
           </h1>
           <p className="faro-rise max-w-[560px] text-[16px] leading-relaxed text-white/65 md:text-[18px]" style={{ animationDelay: "70ms" }}>
-            Descríbelo como se lo contarías a un colega. Faro lo convierte en un perfil y busca en fuentes públicas.
+            Descríbelo como se lo contarías a un colega. Trazalo lo convierte en un perfil y busca en fuentes públicas.
           </p>
         </section>
 

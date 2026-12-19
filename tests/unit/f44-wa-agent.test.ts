@@ -146,7 +146,7 @@ describe("F44 · conversation engine", () => {
     notices = [];
   });
 
-  it("books from an ad and closes into Faro like the Dapta webhook", async () => {
+  it("books from an ad and closes into Trazalo like the Dapta webhook", async () => {
     const phone = "+573001110001";
     const d = deps([
       () => [toolBlock("guardar_datos", { ref_diagnostico: "meta-120245000000001" })],

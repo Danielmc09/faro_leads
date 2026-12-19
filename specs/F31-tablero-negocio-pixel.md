@@ -1,6 +1,6 @@
-# F31 · Fin del demo, tablero de negocio rápido (Meta vs. Faro) y píxel de Meta
+# F31 · Fin del demo, tablero de negocio rápido (Meta vs. Trazalo) y píxel de Meta
 
-**Prioridad:** P0. **Contexto:** Faro dejó de ser un proyecto de hackathon y ahora opera la captación de Mokub. El modo demo solo mete ruido. El tablero tardaba o se caía porque recalculaba todo en cada visita (unos 64.000 leads). Además, Meta no sabía qué leads se volvían calificados.
+**Prioridad:** P0. **Contexto:** Trazalo dejó de ser un proyecto de hackathon y ahora opera la captación de Mokub. El modo demo solo mete ruido. El tablero tardaba o se caía porque recalculaba todo en cada visita (unos 64.000 leads). Además, Meta no sabía qué leads se volvían calificados.
 
 ## A · Quitar el demo
 - **Código:** se quitan
@@ -33,18 +33,18 @@ Principios: una métrica norte; cada KPI con su definición, su período y la co
    - **Tasa de calificación** (con intervalo Wilson)
    - **Gasto total**
    - **Leads nuevos**
-3. **Meta vs. Faro**, lado a lado. "Meta" son los leads `meta_ads`: pauta atribuida por UTM o `fbclid`. "Faro" son los de la prospección saliente: osm, rues, reps, google_places y website contactados. Para cada uno: gasto, leads, contactados o clics, respuestas, calificados, tasa de calificación (intervalo), CPL, CPQL y la mediana de horas hasta la primera respuesta. Debajo, un veredicto honesto: cuál rinde mejor por CPQL, con qué confianza, o "datos insuficientes".
-4. **Tendencia semanal:** leads y calificados por semana (de lunes a domingo, en hora de Bogotá), una línea por grupo (Meta y Faro). Es una cohorte por la semana en que nació cada lead.
+3. **Meta vs. Trazalo**, lado a lado. "Meta" son los leads `meta_ads`: pauta atribuida por UTM o `fbclid`. "Trazalo" son los de la prospección saliente: osm, rues, reps, google_places y website contactados. Para cada uno: gasto, leads, contactados o clics, respuestas, calificados, tasa de calificación (intervalo), CPL, CPQL y la mediana de horas hasta la primera respuesta. Debajo, un veredicto honesto: cuál rinde mejor por CPQL, con qué confianza, o "datos insuficientes".
+4. **Tendencia semanal:** leads y calificados por semana (de lunes a domingo, en hora de Bogotá), una línea por grupo (Meta y Trazalo). Es una cohorte por la semana en que nació cada lead.
 5. **Embudo por canal:** encontrados → del perfil → contactados → respondieron → calificados, con la tasa de cada paso.
 6. **Detalle:** la matriz fuente × canal de F14, plegada, y el panel de cumplimiento.
 
-## D · Píxel de Meta y API de Conversiones (en Faro)
+## D · Píxel de Meta y API de Conversiones (en Trazalo)
 - **En Meta, con Claude in Chrome:**
   - crear el conjunto de datos (píxel) "Mokub" en el portfolio mokub.co;
   - asignarlo a `faro-api` con control total;
   - guardar `META_PIXEL_ID` en `.env.local`; el dueño lo agrega en Vercel.
   - Las condiciones de Meta las acepta el dueño.
-- **Navegador:** el código base del píxel carga en las páginas públicas de Faro (`/`, `/d/*`) solo si existe `META_PIXEL_ID`.
+- **Navegador:** el código base del píxel carga en las páginas públicas de Trazalo (`/`, `/d/*`) solo si existe `META_PIXEL_ID`.
   - Envía `PageView`.
   - Envía `Lead` al enviar el formulario de diagnóstico, con el mismo `event_id` que el servidor.
 - **Servidor (API de Conversiones, con el token de `faro-api`):**
@@ -56,7 +56,7 @@ Principios: una métrica norte; cada KPI con su definición, su período y la co
   - `META_CAPI_TEST_CODE` opcional para el modo de prueba de Events Manager;
   - ningún dato se guarda ni se registra en claro.
 - **Sin `META_PIXEL_ID`, no se envía nada.** Los fallos de la API se registran en `api_calls` y nunca rompen el flujo del lead.
-- **Endpoint para mokub.co** (`POST /api/public/lead`, con CORS solo para `mokub.co` y `www.mokub.co`, honeypot y freno de intentos): recibe el formulario de mokub.co con sus UTM y `fbclid`, crea el lead en Faro (fuente `meta_ads` si viene de Meta, si no `website`) y dispara el `Lead` por la API de Conversiones **solo si llega `adConsent: true`** (lo que la persona eligió en el aviso de cookies de mokub.co). Sin eso, el lead se crea igual pero nada se comparte con Meta; la elección queda en el evento `form_submit`. Conectar el formulario de mokub.co se hace en el repo `mokub-web-services` y es trabajo aparte.
+- **Endpoint para mokub.co** (`POST /api/public/lead`, con CORS solo para `mokub.co` y `www.mokub.co`, honeypot y freno de intentos): recibe el formulario de mokub.co con sus UTM y `fbclid`, crea el lead en Trazalo (fuente `meta_ads` si viene de Meta, si no `website`) y dispara el `Lead` por la API de Conversiones **solo si llega `adConsent: true`** (lo que la persona eligió en el aviso de cookies de mokub.co). Sin eso, el lead se crea igual pero nada se comparte con Meta; la elección queda en el evento `form_submit`. Conectar el formulario de mokub.co se hace en el repo `mokub-web-services` y es trabajo aparte.
 
 ## No-alcance
 - Cambios en el repo de mokub.co.
@@ -66,7 +66,7 @@ Principios: una métrica norte; cada KPI con su definición, su período y la co
 ## Criterios de aceptación
 1. No queda ninguna ruta ni interruptor demo, y después de la migración no hay filas `is_demo`.
 2. El tablero lee la copia precalculada; con una copia existente, la página responde sin recalcular, y nunca corren dos recálculos a la vez.
-3. Los KPIs muestran su delta frente al período anterior. Meta vs. Faro usa las mismas definiciones que F13 (CPL y CPQL reales, sin mock), con "pocos datos" por debajo de los mínimos del playbook.
+3. Los KPIs muestran su delta frente al período anterior. Meta vs. Trazalo usa las mismas definiciones que F13 (CPL y CPQL reales, sin mock), con "pocos datos" por debajo de los mínimos del playbook.
 4. Con `META_PIXEL_ID`, `/d/*` carga el píxel y envía `PageView`. Un envío del formulario manda `Lead` por navegador y por servidor con el mismo `event_id`. Una calificación de Dapta manda `QualifiedLead`. Sin la variable, nada carga ni se envía.
 5. La API de Conversiones nunca envía correo ni teléfono en claro; el token y los datos personales nunca aparecen en los registros.
 6. `/api/public/lead` rechaza otros orígenes, el honeypot y las ráfagas, y crea leads atribuidos.

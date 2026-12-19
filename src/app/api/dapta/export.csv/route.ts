@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   return new Response(out.csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="faro-dapta-leads.csv"',
+      "Content-Disposition": 'attachment; filename="trazalo-dapta-leads.csv"',
       "X-Rows": String(out.rows),
       "X-Truncated": String(out.truncated),
       "Cache-Control": "no-store",

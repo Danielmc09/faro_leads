@@ -622,7 +622,7 @@ export function OutreachClient(props: {
             {!active ? (
               <div className="py-6 text-center">
                 <h2 className="font-display text-lg font-semibold">Vista previa</h2>
-                <p className="mt-1 text-sm text-faro-text-2">Elige un lead: verás el mensaje que Faro redactó, podrás editarlo y los bloqueos de cumplimiento se actualizan al instante.</p>
+                <p className="mt-1 text-sm text-faro-text-2">Elige un lead: verás el mensaje que Trazalo redactó, podrás editarlo y los bloqueos de cumplimiento se actualizan al instante.</p>
               </div>
             ) : loadingPreview ? (
               <div aria-busy="true" className="flex flex-col gap-3">
@@ -647,7 +647,7 @@ export function OutreachClient(props: {
                   {independent && (
                     <li className="rounded-[10px] border border-white/25 px-3 py-2 text-sm">
                       <strong className="text-white">Independiente.</strong>{" "}
-                      <span className="text-faro-text-2">Faro no le escribe automáticamente: envíalo tú desde tu correo o WhatsApp y márcalo como contactado.</span>
+                      <span className="text-faro-text-2">Trazalo no le escribe automáticamente: envíalo tú desde tu correo o WhatsApp y márcalo como contactado.</span>
                     </li>
                   )}
                   {shownBlocks.length === 0 && !independent && (

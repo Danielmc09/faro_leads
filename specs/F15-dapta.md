@@ -4,7 +4,7 @@
 
 ## Objetivo
 Pasar leads a Dapta para calificarlos y recibir el resultado, sin saber aún cómo el entorno de prueba recibe leads. Tres modos por `DAPTA_MODE`:
-- `widget_only`: Faro no envía nada; solo recibe el webhook de Flow Studio (la conversación empieza en el widget de `/d/[slug]`).
+- `widget_only`: Trazalo no envía nada; solo recibe el webhook de Flow Studio (la conversación empieza en el widget de `/d/[slug]`).
 - `http_push`: `POST` a `DAPTA_PUSH_URL` con `DAPTA_PUSH_API_KEY`. Solo `https`, nunca localhost ni IPs privadas/link-local (SSRF), timeout 8 s, 1 reintento. Sin URL/clave → mock (`is_mock`). Con `SEND_ENABLED=false` no sale nada: resultado `simulated`.
 - `csv_export`: CSV para secuencias de Dapta (≤ 5 MB): `empresa, telefono, correo_generico, ciudad, fuente, slug, url_diagnostico, notas`. Escapa comillas/saltos y neutraliza fórmulas (`= + - @` al inicio → prefijo `'`).
 

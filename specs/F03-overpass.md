@@ -5,7 +5,7 @@ Fuente gratuita #1 del "Encontrar" (SPEC §4/§14): dado un ICP (`criteria.tags[
 
 ## Alcance
 - `types.ts`: `SourceCompany`, `OverpassCriteria`, `OverpassAdapter`, `ApiCallLogger`.
-- `real.ts`: query por tags (`k=v`, `k` o `k=*`) → `node`+`way` con `out center tags`; bbox explícito o ciudad conocida (tabla de bbox; ciudad desconocida → `area["name"=...]`); caché a disco con TTL (`.cache/overpass`); cola con 1 request concurrente e intervalo mínimo; reintentos con backoff, mirror, timeout, User-Agent `Faro-30XHackathon/0.1`; log por intento vía `onApiCall` inyectable.
+- `real.ts`: query por tags (`k=v`, `k` o `k=*`) → `node`+`way` con `out center tags`; bbox explícito o ciudad conocida (tabla de bbox; ciudad desconocida → `area["name"=...]`); caché a disco con TTL (`.cache/overpass`); cola con 1 request concurrente e intervalo mínimo; reintentos con backoff, mirror, timeout, User-Agent `Trazalo-30XHackathon/0.1`; log por intento vía `onApiCall` inyectable.
 - Normalización: nombre, dirección, lat/lng, ciudad, web, teléfono E.164 (país por defecto CO, sin inventar dígitos), email, `external_id=osm:node/123`, `url_fuente=https://www.openstreetmap.org/node/123`, licencia "ODbL 1.0 © OpenStreetMap contributors", `raw`.
 - `mock.ts`: fixture real enmascarada, `isMock=true`. `index.ts`: selección con `resolveMode("overpass")`.
 - `persistOverpassResults(db, huntId, companies)`: inserta `companies` + `company_sources` (canal `osm`, sin dedupe, idempotente por `(canal, external_id)`; mock → `is_mock` e `is_demo`).

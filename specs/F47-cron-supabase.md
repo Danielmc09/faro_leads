@@ -12,7 +12,7 @@ Sin el cron:
 - los seguimientos no salen.
 
 ## Solución
-El cron pasa a la base de Supabase de Faro, que ya tiene disponibles `pg_cron` y `pg_net`. El Vault (`supabase_vault`) ya está instalado.
+El cron pasa a la base de Supabase de Trazalo, que ya tiene disponibles `pg_cron` y `pg_net`. El Vault (`supabase_vault`) ya está instalado.
 
 1. **Script `npm run cron:supabase`** (`scripts/setup-supabase-cron.ts`), idempotente:
    - `create extension if not exists pg_cron` y `pg_net`;

@@ -8,7 +8,7 @@ import { emailLoginReady } from "@/lib/auth";
 import { safeNext } from "@/lib/login";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Entrar · Faro", robots: { index: false } };
+export const metadata: Metadata = { title: "Entrar · Trazalo", robots: { index: false } };
 
 const ERRORS: Record<string, string> = {
   "1": "Los datos no son correctos. Revísalos e inténtalo de nuevo.",

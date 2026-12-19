@@ -37,7 +37,7 @@ export interface MetaInsightRow {
 
 export type CtaType = "LEARN_MORE" | "CONTACT_US" | "SIGN_UP" | "GET_QUOTE";
 
-/** One ad (creative) inside a Faro-created campaign. */
+/** One ad (creative) inside a Trazalo-created campaign. */
 export interface AdCreativeSpec {
   name: string;
   primaryText: string;

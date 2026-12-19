@@ -14,7 +14,7 @@ const num = (d: number) =>
   z.preprocess((v) => (v === "" || v === undefined ? undefined : Number(v)), z.number().finite().default(d));
 
 export const envSchema = z.object({
-  NEXT_PUBLIC_PRODUCT_NAME: strDefault("Faro"),
+  NEXT_PUBLIC_PRODUCT_NAME: strDefault("Trazalo"),
   NEXT_PUBLIC_APP_URL: strDefault("http://localhost:3000"),
   DATABASE_URL: optStr,
   ANTHROPIC_API_KEY: optStr,
@@ -75,7 +75,7 @@ export const envSchema = z.object({
   DAPTA_WA_TEMPLATE_EMPRESA: optStr,
   DAPTA_WA_TEMPLATE_INDEPENDIENTE: optStr,
   WHATSAPP_DAILY_LIMIT: num(50),
-  /** F44 · Faro's own WhatsApp agent on Meta's Cloud API. `real` needs the phone number id, token and app secret. */
+  /** F44 · Trazalo's own WhatsApp agent on Meta's Cloud API. `real` needs the phone number id, token and app secret. */
   WA_AGENT_MODE: mode("mock"),
   WA_PHONE_NUMBER_ID: optStr,
   WA_BUSINESS_ACCOUNT_ID: optStr,

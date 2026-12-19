@@ -5,7 +5,7 @@ import { getMetaAds, type MetaAdsAdapter } from "@/integrations/meta-ads";
 import { getEnv } from "@/lib/env";
 import { apiCallLogger } from "./meta";
 
-/** F32 · limits for creatives uploaded from Faro. Vercel caps a request body at 4.5 MB, hence the chunked video upload. */
+/** F32 · limits for creatives uploaded from Trazalo. Vercel caps a request body at 4.5 MB, hence the chunked video upload. */
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 export const MAX_CHUNK_BYTES = 4 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 1024 * 1024 * 1024;

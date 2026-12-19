@@ -7,7 +7,7 @@ import { getCapi, type CapiAdapter, type CapiEvent, type CapiUserData } from "@/
 
 /**
  * F31 · Server-side Meta events (Conversions API). Email and phone are normalised and SHA-256 hashed before they leave
- * Faro; nothing is stored. `external_id` = hash of the lead id, so Lead and QualifiedLead of the same lead link up.
+ * Trazalo; nothing is stored. `external_id` = hash of the lead id, so Lead and QualifiedLead of the same lead link up.
  */
 
 const sha256 = (v: string) => createHash("sha256").update(v).digest("hex");
@@ -87,7 +87,7 @@ export async function trackLead(db: AppDb, id: Identity & { eventId: string; sou
   return (opts.capi ?? capiFor(db, env)).send([event]).catch(() => null);
 }
 
-/** Contact data Faro already holds for a lead's company (to match the qualified event). */
+/** Contact data Trazalo already holds for a lead's company (to match the qualified event). */
 async function contactsOf(db: AppDb, leadId: string): Promise<{ emails: string[]; phones: string[] }> {
   const [lead] = await db.select({ companyId: leads.companyId }).from(leads).where(eq(leads.id, leadId)).limit(1);
   if (!lead) return { emails: [], phones: [] };
@@ -116,7 +116,7 @@ export function trackSchedule(
   return trackAgentEvent(db, "Schedule", "sch", p, opts);
 }
 
-/** One event per conversation (`<prefix>-` + hash), matched with every contact point Faro holds for the company. */
+/** One event per conversation (`<prefix>-` + hash), matched with every contact point Trazalo holds for the company. */
 async function trackAgentEvent(
   db: AppDb,
   name: "QualifiedLead" | "Schedule",

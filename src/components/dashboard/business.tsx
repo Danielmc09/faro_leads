@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 /* F31 · Business dashboard sections. Pure server components: they only render the stored snapshot. */
 
-const GROUP_LABEL: Record<Group, string> = { meta: "Meta (pauta)", faro: "Faro (prospección)" };
-/** Faro is the brand accent; Meta a light grey (legible on the dark surfaces). */
+const GROUP_LABEL: Record<Group, string> = { meta: "Meta (pauta)", faro: "Trazalo (prospección)" };
+/** Trazalo is the brand accent; Meta a light grey (legible on the dark surfaces). */
 export const GROUP_COLOR: Record<Group, string> = { meta: "#d4d4d8", faro: "var(--faro-accent)" };
 const fmtInterval = (i: Interval | null) => (i ? `IC 95 %: ${fmtPct(i.low)} a ${fmtPct(i.high)}` : "sin muestra");
 const fmtDay = (iso: string) => new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short" }).format(new Date(iso));
@@ -147,7 +147,7 @@ export function KpiSection({ b }: { b: BusinessMetrics }) {
   );
 }
 
-/* ---------------- Meta vs. Faro ---------------- */
+/* ---------------- Meta vs. Trazalo ---------------- */
 
 const ROWS: { label: string; get: (g: GroupMetrics) => string; hint?: (g: GroupMetrics) => string | null; outcome?: boolean }[] = [
   { label: "Gasto", get: (g) => fmtUsd(g.spendUsd) },
@@ -171,13 +171,13 @@ export function MetaVsFaro({ b }: { b: BusinessMetrics }) {
   const v = b.verdict;
   return (
     <section aria-labelledby="mvf-h" className="rounded-card border border-border bg-card p-5 sm:p-6" data-testid="meta-vs-faro">
-      <h2 id="mvf-h" className="font-display text-xl font-semibold">Meta vs. Faro</h2>
+      <h2 id="mvf-h" className="font-display text-xl font-semibold">Meta vs. Trazalo</h2>
       <p className="mt-1 text-sm text-faro-text-2">
-        Meta: leads de pauta (UTM o fbclid) que llegaron en el período. Faro: empresas de fuentes públicas contactadas por primera vez en el período. Calificados hasta hoy.
+        Meta: leads de pauta (UTM o fbclid) que llegaron en el período. Trazalo: empresas de fuentes públicas contactadas por primera vez en el período. Calificados hasta hoy.
       </p>
       <div className="mt-5 overflow-x-auto">
         <table className="w-full min-w-[300px] border-collapse text-sm">
-          <caption className="sr-only">Comparación de Meta y Faro en el período</caption>
+          <caption className="sr-only">Comparación de Meta y Trazalo en el período</caption>
           <thead>
             <tr className="text-left text-faro-text-3">
               <th scope="col" className="py-2 pr-2 font-medium">
@@ -251,9 +251,9 @@ export function WeeklyTrend({ trend }: { trend: TrendWeek[] }) {
         ))}
       </div>
       {empty ? (
-        <p className="mt-6 rounded-[10px] bg-faro-surface-2 p-4 text-sm text-faro-text-2">Sin leads de Meta ni contactos de Faro en estas semanas.</p>
+        <p className="mt-6 rounded-[10px] bg-faro-surface-2 p-4 text-sm text-faro-text-2">Sin leads de Meta ni contactos de Trazalo en estas semanas.</p>
       ) : (
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 h-auto w-full" role="img" aria-label="Leads y calificados por semana, Meta y Faro">
+        <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 h-auto w-full" role="img" aria-label="Leads y calificados por semana, Meta y Trazalo">
           {[0, 0.5, 1].map((f) => (
             <g key={f}>
               <line x1={pad.l} x2={W - pad.r} y1={y(max * f)} y2={y(max * f)} stroke="rgba(255,255,255,0.08)" />
@@ -286,8 +286,8 @@ export function WeeklyTrend({ trend }: { trend: TrendWeek[] }) {
                 <th scope="col" className="py-1.5 text-left font-medium">Semana</th>
                 <th scope="col" className="py-1.5 font-medium">Meta leads</th>
                 <th scope="col" className="py-1.5 font-medium">Meta calif.</th>
-                <th scope="col" className="py-1.5 font-medium">Faro leads</th>
-                <th scope="col" className="py-1.5 font-medium">Faro calif.</th>
+                <th scope="col" className="py-1.5 font-medium">Trazalo leads</th>
+                <th scope="col" className="py-1.5 font-medium">Trazalo calif.</th>
               </tr>
             </thead>
             <tbody>

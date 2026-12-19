@@ -1,9 +1,9 @@
-# F23 · Faro solo con login (sin acceso de evaluador)
+# F23 · Trazalo solo con login (sin acceso de evaluador)
 
 **Prioridad:** P0 · **Cubre:** acceso al panel y a toda API que gaste o escriba.
 
 ## Objetivo
-Ya ganamos el 30X Hackathon: el acceso de evaluador de un clic (solo lectura) sobra. Faro se usa solo con la clave del equipo (`APP_ACCESS_KEY`), y ninguna ruta que gaste dinero (IA, Apify, envíos) queda abierta.
+Ya ganamos el 30X Hackathon: el acceso de evaluador de un clic (solo lectura) sobra. Trazalo se usa solo con la clave del equipo (`APP_ACCESS_KEY`), y ninguna ruta que gaste dinero (IA, Apify, envíos) queda abierta.
 
 ## Cambios
 - Quitar `evaluatorToken`, `evaluatorMayDo`, `EVALUATOR_WRITES` e `isEvaluator` de `src/lib/app-access.ts`; un token de evaluador antiguo ya no entra (401).

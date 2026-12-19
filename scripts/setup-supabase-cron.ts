@@ -1,5 +1,5 @@
 /**
- * F47 · Schedules Faro's WhatsApp agent jobs inside Supabase (pg_cron + pg_net), every 10 minutes.
+ * F47 · Schedules Trazalo's WhatsApp agent jobs inside Supabase (pg_cron + pg_net), every 10 minutes.
  * The CRON_SECRET goes to Supabase Vault and the job reads it on each run, so it is never in the job text or the repo.
  *   npm run cron:supabase          # create or update
  *   npm run cron:supabase -- --off # unschedule
@@ -38,7 +38,7 @@ async function main() {
 
     const [existing] = await sql<{ id: string }[]>`select id from vault.secrets where name = ${SECRET_NAME}`;
     if (existing) await sql`select vault.update_secret(${existing.id}::uuid, ${secret})`;
-    else await sql`select vault.create_secret(${secret}, ${SECRET_NAME}, 'Faro CRON_SECRET for /api/cron/wa-agent')`;
+    else await sql`select vault.create_secret(${secret}, ${SECRET_NAME}, 'Trazalo CRON_SECRET for /api/cron/wa-agent')`;
 
     // cron.schedule with an existing name replaces that job.
     await sql`select cron.schedule(${JOB}, ${SCHEDULE}, ${jobCommand(URL_BASE)})`;

@@ -37,7 +37,7 @@ export class FetchSkip extends Error {
   }
 }
 
-export const userAgent = (appUrl = "http://localhost:3000") => `Faro/0.1 (+${appUrl})`;
+export const userAgent = (appUrl = "http://localhost:3000") => `Trazalo/0.1 (+${appUrl})`;
 
 interface GetResult {
   status: number;
@@ -92,7 +92,7 @@ export function createRealWebsiteFetch(deps: RealWebsiteFetchDeps = {}): Website
       p = (async () => {
         try {
           const r = await get(`${origin}/robots.txt`, false);
-          if (r.status >= 200 && r.status < 300) return parseRobots(r.body, "faro");
+          if (r.status >= 200 && r.status < 300) return parseRobots(r.body, "trazalo");
           return r.status >= 500 || r.status === 429 ? DISALLOW_ALL : ALLOW_ALL;
         } catch (e) {
           if (e instanceof UnsafeUrlError) throw e;

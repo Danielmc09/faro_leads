@@ -60,7 +60,7 @@ export function coldPrompt(input: ColdInput, feedback?: string[]): string {
     "- consequence: UNA frase corta (máximo 18 palabras) con lo que eso le cuesta, usando PAYLOAD.sector_pain, en tono cercano. SIN números ni porcentajes (el dato con fuente lo agregamos nosotros).",
     "- Entre observation y consequence, máximo 40 palabras.",
     "- El asunto nunca debe sonar a aviso del sistema o rebote (nada de \"no encontrado\", \"error\", \"aviso\", \"urgente\", \"alerta\").",
-    "Prohibido: precios, cifras, listas de servicios, halagos exagerados (\"excelente\", \"increíble\", \"líder\"), insultos (\"horrible\", \"fea\", \"mala\"), \"jaja\", emojis, signos de exclamación, tutear, nombres de personas, enlaces, mencionar a Faro.",
+    "Prohibido: precios, cifras, listas de servicios, halagos exagerados (\"excelente\", \"increíble\", \"líder\"), insultos (\"horrible\", \"fea\", \"mala\"), \"jaja\", emojis, signos de exclamación, tutear, nombres de personas, enlaces, mencionar a Trazalo.",
     "Ejemplo bueno: observation \"Estuve viendo clinicasonrisa.co y se ve muy bien, pero no encontré cómo pedir una cita sin llamar.\" consequence \"Y quien busca odontólogo de noche suele quedarse con la primera clínica que le responde.\"",
     "Ejemplo malo: observation \"Clínica Sonrisa es una excelente clínica de Bogotá.\" (no es un hallazgo).",
     ...(feedback?.length ? [`Tu borrador anterior fue rechazado por: ${feedback.join("; ")}. Corrígelo.`] : []),

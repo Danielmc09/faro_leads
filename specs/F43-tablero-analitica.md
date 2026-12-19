@@ -1,6 +1,6 @@
 # F43 · Tablero con filtros globales y lectura de negocio
 
-**Prioridad:** P0. **Contexto:** Faro ya envía 80 correos al día y el dueño necesita saber qué funciona: qué segmento responde, cuánto cuesta una reunión, qué cambió ayer. Revisión del tablero actual (`/app/dashboard`) contra buenas prácticas de business analytics.
+**Prioridad:** P0. **Contexto:** Trazalo ya envía 80 correos al día y el dueño necesita saber qué funciona: qué segmento responde, cuánto cuesta una reunión, qué cambió ayer. Revisión del tablero actual (`/app/dashboard`) contra buenas prácticas de business analytics.
 
 ## Diagnóstico
 | Práctica | Hoy | Problema |
@@ -34,7 +34,7 @@
    - Meta entra como un grupo que llega solo (empieza en "Respondieron").
 4. **Tendencia:** por día hasta 31 días y por semana desde ahí. Muestra enviados, abrieron la propuesta, respondieron y reuniones.
 5. **Desglose** (tabla ordenable con pestañas: Segmento, Fuente, Búsqueda y Ciudad). Columnas: contactados, entrega %, apertura %, respuesta %, reuniones, calificados y costo. Las filas con menos de 20 contactados se marcan "pocos datos". Es lo que dice qué segmento escalar.
-6. **Meta vs. Faro:** se mantiene con el veredicto. Se oculta si el filtro de canal deja uno solo.
+6. **Meta vs. Trazalo:** se mantiene con el veredicto. Se oculta si el filtro de canal deja uno solo.
 7. **Salud del envío:**
    - hoy x/80 correos y x/50 WhatsApp;
    - tasa de entrega, rebotes, quejas y bajas;
@@ -45,7 +45,7 @@
 
 ## Datos
 - **Prospección** (embudo, tendencia, desglose y salud): se calcula en vivo con los filtros. Lee mensajes, eventos, calificaciones y costos solo de los leads contactados, que son cientos o miles y no los 62.000 registros. Una lectura por tabla y en secuencia, por el pooler de Supabase.
-- **Meta vs. Faro:**
+- **Meta vs. Trazalo:**
   - con los períodos de siempre (7/30/90) se sigue leyendo de la copia guardada (F31);
   - con Hoy, Ayer o fechas personalizadas se calcula en vivo; para eso `computeBusinessMetrics` acepta `from/to`.
 - **Reuniones:** el evento `meeting_booked` (F37).

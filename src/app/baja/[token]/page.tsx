@@ -3,7 +3,7 @@ import { Attribution } from "@/components/attribution";
 import { verifyOptOutToken } from "@/features/compliance/optout";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Baja confirmada · Faro", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Baja confirmada · Trazalo", robots: { index: false, follow: false } };
 
 export default async function BajaPage({
   params,
@@ -23,7 +23,7 @@ export default async function BajaPage({
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px]" style={{ background: "var(--faro-glow-brand)" }} />
       <header className="flex items-center gap-2 text-sm font-semibold tracking-tight">
         <span aria-hidden className="size-2.5 rounded-full bg-faro-accent" />
-        <span className="font-display">Faro</span>
+        <span className="font-display">Trazalo</span>
       </header>
 
       <section aria-live="polite" className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-6 py-12">
@@ -36,7 +36,7 @@ export default async function BajaPage({
         {ok && !confirmed ? (
           <>
             <h1 data-testid="optout-title" className="text-4xl font-bold leading-[1.05] sm:text-5xl">
-              ¿Quieres dejar de recibir mensajes de Faro?
+              ¿Quieres dejar de recibir mensajes de Trazalo?
             </h1>
             <p className="text-lg text-faro-text-2">Confirma con un clic. La baja es inmediata y tu contacto no se volverá a usar.</p>
             <form method="POST" action={`/api/optout/${encodeURIComponent(token)}`}>

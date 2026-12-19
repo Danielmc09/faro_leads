@@ -67,7 +67,7 @@ export function DiagnosticPreview({ sites }: { sites: SitesSummary | null }) {
             <Stat label="Con WhatsApp" value={share(sites?.whatsapp)} />
             <Stat label="Agenda en línea" value={share(sites?.booking)} />
           </dl>
-          <p className="mt-4 text-[13px] text-faro-text-3">Sitios web reales revisados por Faro. Los porcentajes aparecen desde 5 sitios.</p>
+          <p className="mt-4 text-[13px] text-faro-text-3">Sitios web reales revisados por Trazalo. Los porcentajes aparecen desde 5 sitios.</p>
         </div>
 
         <figure className="faro-reveal relative flex min-w-0 flex-1 justify-center py-14 lg:justify-end lg:py-10 lg:pr-6 max-sm:flex-col max-sm:items-center max-sm:gap-3 max-sm:py-0">
@@ -80,7 +80,7 @@ export function DiagnosticPreview({ sites }: { sites: SitesSummary | null }) {
             <p className="text-xs text-faro-text-3">Agente de Dapta</p>
             <p className="mt-0.5 text-sm font-bold text-faro-accent">Lead calificado</p>
           </div>
-          <figcaption className="sr-only">Ejemplo ilustrativo del diagnóstico que recibe una empresa, con eventos que registra Faro.</figcaption>
+          <figcaption className="sr-only">Ejemplo ilustrativo del diagnóstico que recibe una empresa, con eventos que registra Trazalo.</figcaption>
         </figure>
       </div>
     </ScreenSection>

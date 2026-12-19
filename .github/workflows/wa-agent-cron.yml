@@ -1,4 +1,4 @@
-# F45 · Calls Faro's WhatsApp agent jobs. Since F47 the 10-minute schedule runs in Supabase (pg_cron, see
+# F45 · Calls Trazalo's WhatsApp agent jobs. Since F47 the 10-minute schedule runs in Supabase (pg_cron, see
 # scripts/setup-supabase-cron.ts); this workflow is a manual fallback only.
 # Needs the repository secret CRON_SECRET (the same value as in Vercel) and, optionally, the variable FARO_URL.
 name: wa-agent cron

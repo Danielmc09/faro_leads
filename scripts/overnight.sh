@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Loop nocturno de Faro: lanza iteraciones de Claude Code hasta .loop/DONE, máx. iteraciones u hora límite.
+# Loop nocturno de Trazalo: lanza iteraciones de Claude Code hasta .loop/DONE, máx. iteraciones u hora límite.
 # Uso:  cd faro && bash scripts/overnight.sh
 set -u
 

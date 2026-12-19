@@ -10,7 +10,7 @@ import { requireAppAccess } from "@/lib/app-access";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Búsquedas · Faro", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Búsquedas · Trazalo", robots: { index: false, follow: false } };
 
 const STATUS: Record<string, { label: string; tone: string }> = {
   pending: { label: "En cola", tone: "bg-faro-surface-3 text-white" },

@@ -29,7 +29,7 @@ export interface AgentDeps {
   wa: WaCloudAdapter;
   booking: MokubBooking;
   notify: Notifier;
-  /** Closes a conversation into Faro (lead, qualification, cost). Injected to keep the engine testable. */
+  /** Closes a conversation into Trazalo (lead, qualification, cost). Injected to keep the engine testable. */
   close: (db: AppDb, conversationId: string) => Promise<void>;
   now?: () => Date;
   sleep?: (ms: number) => Promise<void>;
@@ -67,7 +67,7 @@ export async function recordInbound(db: AppDb, deps: Pick<AgentDeps, "close" | "
   const agent = await ensureAgent(db, msg.phoneNumberId, deps.llm.model);
   let conv = (await currentConversation(db, agent.id, msg.from, now)) ?? (await reopenTemplateConversation(db, agent.id, msg.from, now));
   if (!conv) {
-    // A stale open conversation is closed into Faro before the new one starts.
+    // A stale open conversation is closed into Trazalo before the new one starts.
     const [stale] = await db
       .select({ id: waConversations.id })
       .from(waConversations)
@@ -413,7 +413,7 @@ export const conversationMessages = (db: AppDb, id: string) => db.select().from(
 export function noticeFields(v: Record<string, unknown>, adId: string | null): NoticeField[] {
   const str = (x: unknown) => (typeof x === "string" && x.trim() ? x.trim() : null);
   const ref = str(v.ref_diagnostico);
-  const origin = adId ? `Anuncio de Meta (meta-${adId})` : ref ? (/^(meta|fb|ig)-/.test(ref) ? `Anuncio o mokub.co (${ref})` : `Diagnóstico de Faro (${ref})`) : "Escribió directo";
+  const origin = adId ? `Anuncio de Meta (meta-${adId})` : ref ? (/^(meta|fb|ig)-/.test(ref) ? `Anuncio o mokub.co (${ref})` : `Diagnóstico de Trazalo (${ref})`) : "Escribió directo";
   return [
     ["Negocio", str(v.nombre_negocio)],
     ["Producto de interés", str(v.producto_interes)],

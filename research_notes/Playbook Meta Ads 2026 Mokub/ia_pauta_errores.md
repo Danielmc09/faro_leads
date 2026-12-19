@@ -1,6 +1,6 @@
 # IA aplicada a la pauta en Meta Ads (2025–2026) y errores frecuentes en cuentas pequeñas
 
-Notas de investigación para el playbook de Mokub/Faro. Fecha de corte: 2 nov 2026. Etiquetas: **[Verificado]** = fuente oficial de Meta o earnings call; **[Práctica]** = practicante, proveedor de software o prensa. Se marca **(ANTIGUO)** lo anterior a nov 2025. Varias páginas (emarketer, jonloomer.com, Help Center de Meta) bloquearon la descarga (403 o cuerpo vacío): esas cifras vienen de resúmenes de búsqueda y se marcan como "no leído en primario".
+Notas de investigación para el playbook de Mokub/Trazalo. Fecha de corte: 2 nov 2026. Etiquetas: **[Verificado]** = fuente oficial de Meta o earnings call; **[Práctica]** = practicante, proveedor de software o prensa. Se marca **(ANTIGUO)** lo anterior a nov 2025. Varias páginas (emarketer, jonloomer.com, Help Center de Meta) bloquearon la descarga (403 o cuerpo vacío): esas cifras vienen de resúmenes de búsqueda y se marcan como "no leído en primario".
 
 ---
 
@@ -32,7 +32,7 @@ Meta va hacia "producto + presupuesto → anuncio completo". El plan lo publicó
 - **[Práctica]** Meta también lanzó un "Meta AI business assistant" dentro de Ads Manager y Business Support Home, que da recomendaciones de campaña y ayuda a resolver problemas de cuenta. — [Retail Dive](https://www.retaildive.com/news/meta-streamlines-ai-use-brands-new-business-agent-creative-tools/802255)
 
 ### Inferences
-- Meta mismo diseñó su MCP con dos guardrails: entidades creadas en **PAUSED** y **reglas de administrador** para limitar cambios de presupuesto. Esto valida la política de Faro (bajar gasto = automático; subir = aprobación humana) y conviene replicarla en Faro aunque se use la Marketing API directa.
+- Meta mismo diseñó su MCP con dos guardrails: entidades creadas en **PAUSED** y **reglas de administrador** para limitar cambios de presupuesto. Esto valida la política de Trazalo (bajar gasto = automático; subir = aprobación humana) y conviene replicarla en Trazalo aunque se use la Marketing API directa.
 - Para Mokub (USD 5–12/día), lo más valioso de "Meta IA" es lo creativo (variaciones, video desde imágenes, traducción). La automatización de segmentación ya la hace Advantage+ por defecto.
 
 ### Gaps
@@ -58,7 +58,7 @@ La evidencia más sólida es para **creatividades generadas o variadas por IA**:
 - **[Práctica]** Usos con valor claro según los practicantes: reportes y detección de anomalías (Meta incluye la herramienta "anomaly signal" en su MCP), análisis comparativo de creatividades y reglas de stop-loss. Ver sección 3. — [mcp.directory](https://mcp.directory/blog/meta-ads-cli-mcp)
 
 ### Inferences
-- Para Faro, el orden de valor probado es: (1) generar muchas variantes creativas y de copy distintas, que "no parezcan IA genérica" y se revisen antes de publicar; (2) reportes y anomalías explicadas en lenguaje simple; (3) reglas de stop-loss. La operación autónoma de presupuesto y estructura es la parte con menos evidencia y más riesgo.
+- Para Trazalo, el orden de valor probado es: (1) generar muchas variantes creativas y de copy distintas, que "no parezcan IA genérica" y se revisen antes de publicar; (2) reportes y anomalías explicadas en lenguaje simple; (3) reglas de stop-loss. La operación autónoma de presupuesto y estructura es la parte con menos evidencia y más riesgo.
 - Usar la vía oficial (MCP/CLI de Meta o una app propia con revisión de la Marketing API) reduce el riesgo de restricción frente a conectores no oficiales.
 
 ### Gaps
@@ -102,7 +102,7 @@ Las reglas de los practicantes combinan **un mínimo de gasto** (para no juzgar 
 - TikTok (aplica igual a Meta): las reglas se evalúan por intervalos, así que la métrica puede pasarse del umbral antes de que la regla actúe. Recomiendan poner el umbral **por debajo** del valor real. — [TikTok Ads Help](https://ads.tiktok.com/resources/help/article/faqs-for-automated-rules)
 
 ### Inferences
-Reglas candidatas para Faro con USD 5–12/día, adaptadas de los ejemplos anteriores. Son una propuesta, no datos:
+Reglas candidatas para Trazalo con USD 5–12/día, adaptadas de los ejemplos anteriores. Son una propuesta, no datos:
 - **Auto (baja gasto):** pausar el anuncio si gasto ≥ 1,5–2× el CPL objetivo y 0 leads en los últimos 3 días.
 - **Auto (baja gasto):** pausar o alertar si la frecuencia es > 3–4 en 7 días y el CTR cae más de un 25 % frente a los días 4–7 previos.
 - **Auto:** tope diario de gasto a nivel de cuenta, más una alerta si el gasto del día supera en un 20 % lo esperado a esa hora.
@@ -131,7 +131,7 @@ El consenso, empezando por el diseño del propio Meta, es: permisos mínimos, cr
 - **[Práctica]** Riesgo de bloqueo: los conectores no oficiales se asociaron (sin confirmación de Meta) a restricciones permanentes de cuenta en 2025. — [mcp.directory](https://mcp.directory/blog/meta-ads-cli-mcp)
 - **[Práctica]** Riesgo de cumplimiento: si Meta exige divulgar la IA en anuncios (no verificado), una creatividad publicada sin revisión puede violar políticas. — [Nutech Digital](https://nutechdigital.com/?p=277678)
 
-### Inferences (diseño propuesto para el copiloto de Faro)
+### Inferences (diseño propuesto para el copiloto de Trazalo)
 - **Lista blanca de acciones automáticas:** pausar un anuncio o conjunto, bajar presupuesto, apagar en un horario y enviar alertas.
 - **Acciones con aprobación humana:** subir presupuesto, activar entidades nuevas (Meta ya las crea en PAUSED), cambiar el evento de optimización u objetivo, publicar creatividades o copy nuevos (revisión de marca y políticas) y cualquier acción con permiso financiero.
 - **Topes duros (hard caps):**
@@ -171,7 +171,7 @@ Con USD 5–12/día es imposible juntar ~50 conversiones por semana por conjunto
 - **"Promocionar publicación" (boost):** da menos control de objetivo y ubicaciones. Es mejor crear la campaña en Ads Manager o vía API con el objetivo correcto. No encontré fuente 2025–26 leída que lo respalde.
 - **Sin tracking:** configurar Pixel y Conversions API, o un evento de conversación de WhatsApp, antes de gastar.
 - **Mala landing:** debe tener una sola llamada a la acción, cargar rápido en móvil y mantener la promesa del anuncio. No hay fuente leída.
-- **Respuesta lenta al lead:** Faro/Dapta debería responder por WhatsApp en minutos.
+- **Respuesta lenta al lead:** Trazalo/Dapta debería responder por WhatsApp en minutos.
 
 ### Gaps
 - No encontré fuentes de 2025–26 leídas en primario sobre boosting, landing pages ni objetivo equivocado en cuentas pequeñas. Las inferencias anteriores sobre esos puntos son buenas prácticas sin cita verificada.

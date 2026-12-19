@@ -2,12 +2,12 @@
 
 **Prioridad:** P0. **Contexto:** el equipo empieza a mandar correos y WhatsApp a prospectos. El objetivo es vender los productos de Mokub o agendar el **diagnóstico gratis de 20 minutos por videollamada**, como en mokub.co.
 
-Hoy el agente "Faro · Calificador de negocios" (`4ec9ad86-d314-45d7-9088-6f85aa2fbf1c`, workspace comti):
-- se presenta como "asistente de Faro, proyecto del 30X Hackathon";
+Hoy el agente "Trazalo · Calificador de negocios" (`4ec9ad86-d314-45d7-9088-6f85aa2fbf1c`, workspace comti):
+- se presenta como "asistente de Trazalo, proyecto del 30X Hackathon";
 - tiene una descripción de empresa de clínicas odontológicas;
 - solo califica y responde "el equipo le escribirá".
 
-Además, la única plantilla aprobada es la de clínicas, a nombre de Faro y del hackathon, y no hay ningún calendario conectado.
+Además, la única plantilla aprobada es la de clínicas, a nombre de Trazalo y del hackathon, y no hay ningún calendario conectado.
 
 **Decisiones del dueño (2026-11-03):**
 1. Se usa **el mismo número** de WhatsApp (línea Faro-hack-30x, la conectada al agente).
@@ -17,7 +17,7 @@ Además, la única plantilla aprobada es la de clínicas, a nombre de Faro y del
 El agente "Diana" no se toca.
 
 ## Fuente de verdad del catálogo
-Los precios y productos salen de **mokub.co/es** y **web.mokub.co**, leídos el 2026-11-03. "Tu oferta" en Faro está desactualizada (por ejemplo, el agente de IA figura en "450usd") y se actualiza con esta misma tabla. Así el copiloto de pauta, el diagnóstico y el agente dicen lo mismo.
+Los precios y productos salen de **mokub.co/es** y **web.mokub.co**, leídos el 2026-11-03. "Tu oferta" en Trazalo está desactualizada (por ejemplo, el agente de IA figura en "450usd") y se actualiza con esta misma tabla. Así el copiloto de pauta, el diagnóstico y el agente dicen lo mismo.
 
 | Producto | Precio (COP) | Notas |
 |---|---|---|
@@ -55,7 +55,7 @@ Es el mismo agente con nueva versión (se conserva el historial y el canal). El 
    - No sabe qué necesita → Diagnóstico gratis.
 4. **Calificar sin frenar:** como máximo 3 preguntas antes de ofrecer horarios (necesidad, tipo de negocio, urgencia). Si la persona pide agendar, se agenda de una vez. El presupuesto no se pregunta, porque los precios son públicos.
 5. **Tres tipos de entrada:**
-   - Viene del diagnóstico de Faro: el mensaje trae "(ref. X)" y el nombre del negocio. Se guarda `ref_diagnostico` y no se pregunta lo que ya se sabe.
+   - Viene del diagnóstico de Trazalo: el mensaje trae "(ref. X)" y el nombre del negocio. Se guarda `ref_diagnostico` y no se pregunta lo que ya se sabe.
    - Responde a una plantilla saliente: se menciona el registro público solo si la conversación lo dice.
    - Llega por un anuncio, mokub.co o el botón de WhatsApp: se agradece y se pregunta qué necesita.
 6. **Reglas:**
@@ -102,7 +102,7 @@ dCal manda al cliente y al equipo el correo con la invitación y el enlace de Me
 ## C. Plantillas de WhatsApp (Claude las crea en el panel de Dapta)
 - Se crean en app.dapta.ai → Agents Studio → Message templates, en la línea Faro-hack-30x.
 - Categoría MARKETING, idioma `es`.
-- Mismas variables que espera Faro (F24): `nombre` en el cuerpo y `slug` en el botón de URL `https://faro-eight-sage.vercel.app/d/{{slug}}`.
+- Mismas variables que espera Trazalo (F24): `nombre` en el cuerpo y `slug` en el botón de URL `https://faro-eight-sage.vercel.app/d/{{slug}}`.
 - Cada una dice quién escribe, por qué tenemos el número y cómo darse de baja.
 - Ninguna empieza ni termina con una variable (regla de Meta).
 
@@ -114,18 +114,18 @@ dCal manda al cliente y al equipo el correo con la invitación y el enlace de Me
    > Hola, {{nombre}}. Le escribe el equipo de Mokub. Su negocio aparece en un registro público y preparamos un diagnóstico gratuito de cómo lo encuentran y le escriben sus clientes. ¿Le gustaría verlo? Si no desea recibir más mensajes, responda BAJA.
    
    Botones: URL "Ver diagnóstico" · "Agendar llamada" · "No me interesa".
-3. `mokub_diagnostico_clinica`, que reemplaza la de Faro y el hackathon para leads con fuente REPS:
+3. `mokub_diagnostico_clinica`, que reemplaza la de Trazalo y el hackathon para leads con fuente REPS:
    > Hola, {{nombre}}. Le escribe el equipo de Mokub. Su clínica aparece en el registro público REPS y preparamos un diagnóstico gratuito de cómo atiende y agenda pacientes nuevos. ¿Le gustaría verlo? Si no desea recibir más mensajes, responda BAJA.
    
    Botones: URL "Ver diagnóstico" · "Agendar llamada" · "No me interesa".
 
-En Faro, `templates.ts` toma los IDs nuevos:
+En Trazalo, `templates.ts` toma los IDs nuevos:
 - `DAPTA_WA_TEMPLATE_EMPRESA`, `DAPTA_WA_TEMPLATE_INDEPENDIENTE` y el nuevo `DAPTA_WA_TEMPLATE_CLINICA`, que reemplaza el ID fijo;
 - el cuerpo guardado en cada mensaje es el aprobado.
 
-Mientras Meta no apruebe una plantilla, Faro no la ofrece (`sendable`). La de Faro y el hackathon deja de usarse en cuanto se apruebe la de Mokub.
+Mientras Meta no apruebe una plantilla, Trazalo no la ofrece (`sendable`). La de Trazalo y el hackathon deja de usarse en cuanto se apruebe la de Mokub.
 
-## D. Faro, para que todo cuadre
+## D. Trazalo, para que todo cuadre
 1. **Página de diagnóstico (`/d/*`):**
    - sin "proyecto del 30X Hackathon";
    - el que escribe es Mokub;
@@ -142,13 +142,13 @@ Cobrar o mandar links de pago desde el agente, llamadas de voz, otro número de 
 
 ## Criterios de aceptación
 1. En las 6 conversaciones de prueba, el agente habla como Mokub, recomienda el producto correcto con su precio real y agenda una reunión que llega con enlace de Meet al correo de prueba.
-2. Una persona que pide "BAJA" no recibe nada más, y Faro la suprime.
-3. Las tres plantillas de Mokub están enviadas a Meta. Faro solo envía las que están `sendable`.
-4. En Faro, una reunión agendada aparece como evento del lead y como `Schedule` en el administrador de eventos de Meta.
+2. Una persona que pide "BAJA" no recibe nada más, y Trazalo la suprime.
+3. Las tres plantillas de Mokub están enviadas a Meta. Trazalo solo envía las que están `sendable`.
+4. En Trazalo, una reunión agendada aparece como evento del lead y como `Schedule` en el administrador de eventos de Meta.
 5. Ningún texto público (agente, plantillas, `/d/*`) menciona el hackathon ni precios distintos a los de mokub.co.
 
 ## Estado (2026-11-03)
 - Plantillas enviadas a Meta, en revisión: `mokub_diagnostico_clinica` (32fd6010-581a-4910-a09a-a787b7982a7a), `mokub_diagnostico_empresa` (e64b38c4-ae9b-4271-a79f-0d77d5927ee6) y `mokub_diagnostico_independiente` (c57945b3-34d2-4b02-9195-ffa61951aaf6). Cuando queden `sendable`, se ponen en Vercel como `DAPTA_WA_TEMPLATE_CLINICA`, `_EMPRESA` e `_INDEPENDIENTE`.
-- Faro (D1, D2 y D4 en código) desplegado en 932167a.
+- Trazalo (D1, D2 y D4 en código) desplegado en 932167a.
 - La versión `mokub-ventas-v1` del agente está en vista previa y espera aprobación para publicarse.
-- Pendientes: dCal + Meet (dueño), Tu oferta en producción (pide sesión en Faro) y el aviso en Contacto para `quiere_comprar`, que todavía no está.
+- Pendientes: dCal + Meet (dueño), Tu oferta en producción (pide sesión en Trazalo) y el aviso en Contacto para `quiere_comprar`, que todavía no está.

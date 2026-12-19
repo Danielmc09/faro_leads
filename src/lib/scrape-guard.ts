@@ -1,6 +1,6 @@
 import { assertSafePushUrl } from "@/lib/ssrf";
 
-/** Thrown for URLs Faro must never scrape: Google Maps (Places API only) and social networks. */
+/** Thrown for URLs Trazalo must never scrape: Google Maps (Places API only) and social networks. */
 export class BlockedUrlError extends Error {
   constructor(message: string) {
     super(message);

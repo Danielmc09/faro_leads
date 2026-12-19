@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Revisor de código independiente para una feature de Faro. Úsalo en el paso 7 de LOOP.md, con contexto limpio, pasándole solo el sub-spec, el diff contra main y las capturas.
+description: Revisor de código independiente para una feature de Trazalo. Úsalo en el paso 7 de LOOP.md, con contexto limpio, pasándole solo el sub-spec, el diff contra main y las capturas.
 tools: Read, Grep, Glob, Bash
 ---
 

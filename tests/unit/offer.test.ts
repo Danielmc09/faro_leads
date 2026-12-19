@@ -214,22 +214,22 @@ describe("first email with the suggested service", () => {
     const prompts: string[] = [];
     const base = createMockAnthropic();
     const spy: AnthropicAdapter = { ...base, completeRaw: (p) => (prompts.push(p), base.completeRaw(p)) };
-    const env2 = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", EMAIL_REPLY_TO: "hola@faro.test", SENDER_ADDRESS: "Bogotá, Colombia", SENDER_LEGAL_NAME: "Faro - proyecto de 30x", SEND_ENABLED: "false" });
+    const env2 = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", EMAIL_REPLY_TO: "hola@faro.test", SENDER_ADDRESS: "Bogotá, Colombia", SENDER_LEGAL_NAME: "Trazalo - proyecto de 30x", SEND_ENABLED: "false" });
     const pitch = recommendService(opp("no-website"), mokub);
     expect(pitch?.service.price).toBe("Desde USD 450");
     const g = await generateMessage(lead, { name: "Clínica Sonrisa Norte", city: "Bogotá" }, { criteria: { sector: "dental" } }, { name: "Mokub", country: "CO" }, { ai: spy, channel: "email", recipient: "info@sonrisa.co", env: env2, pitch, sellerName: "Mokub" });
     expect(prompts[0]).toContain('"sender":"Mokub"');
-    expect(prompts[0]).toContain('Never present "Faro" as the provider');
+    expect(prompts[0]).toContain('Never present "Trazalo" as the provider');
     expect(g.text).toContain("El primer paso: Propuesta gratuita en menos de 24 h. Precio de referencia: Desde USD 450.");
     expect(g.text).toContain("Quién escribe: Mokub.");
     expect(g.text).toContain("Mokub · Bogotá, Colombia");
     expect(g.text).not.toContain("Hackathon");
-    expect(g.text).not.toContain("Faro - proyecto de 30x");
+    expect(g.text).not.toContain("Trazalo - proyecto de 30x");
   });
 
   it("senderSignature keeps a legal name that adds information", () => {
     const env3 = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", SENDER_LEGAL_NAME: "Mokub SAS" });
-    expect(senderSignature(env3)).toBe("Faro · Mokub SAS");
+    expect(senderSignature(env3)).toBe("Trazalo · Mokub SAS");
     expect(senderSignature(env3, "Mokub")).toBe("Mokub");
   });
 

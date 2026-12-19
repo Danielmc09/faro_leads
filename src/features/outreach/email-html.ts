@@ -31,10 +31,10 @@ function kindOf(p: string, index: number, afterOptOut: boolean): Kind {
   return "body";
 }
 
-/** "Quién escribe: Mokub, con Faro (…)" -> "Mokub"; the brand shown at the top of the email. */
+/** "Quién escribe: Mokub, con Trazalo (…)" -> "Mokub"; the brand shown at the top of the email. */
 export function brandFrom(text: string): string {
   const m = /qui[eé]n escribe:\s*([^,.(\n]+)/i.exec(text);
-  return (m?.[1] ?? "Faro").trim().slice(0, 40);
+  return (m?.[1] ?? "Trazalo").trim().slice(0, 40);
 }
 
 /** "Lo que vimos:\n• a\n• b" -> ["a", "b"] */

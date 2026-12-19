@@ -224,7 +224,7 @@ describe("suppression, opt-out and metrics (db)", () => {
 });
 
 describe("computeComplianceMetrics", () => {
-  const body = "Somos Faro, proyecto del 30X Hackathon. Responde a hola@faro.co. Darte de baja: https://faro.co/baja/abc";
+  const body = "Somos Trazalo, proyecto del 30X Hackathon. Responde a hola@faro.co. Darte de baja: https://faro.co/baja/abc";
   const base = { blockedByRule: null, isMock: false, isLegalEntity: true };
   it("computes panel numbers and excludes mocks", () => {
     const m = computeComplianceMetrics({

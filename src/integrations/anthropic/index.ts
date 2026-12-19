@@ -22,7 +22,7 @@ export function getAnthropic(env: Env = getEnv()): AnthropicAdapter {
 
 export const DEFAULT_OUTREACH_MODEL = "claude-haiku-5-5";
 
-/** F42 · Outreach emails: short copy over facts Faro already supplies, so a smaller model is enough. */
+/** F42 · Outreach emails: short copy over facts Trazalo already supplies, so a smaller model is enough. */
 export function getOutreachAnthropic(env: Env = getEnv()): AnthropicAdapter {
   if (resolveMode("anthropic", env) === "mock") return createMockAnthropic();
   return createRealAnthropic({ apiKey: env.ANTHROPIC_API_KEY ?? "", model: env.ANTHROPIC_OUTREACH_MODEL || DEFAULT_OUTREACH_MODEL });

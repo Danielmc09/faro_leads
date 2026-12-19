@@ -1,6 +1,6 @@
-# Faro — Spec maestro (v0.1)
+# Trazalo — Spec maestro (v0.1)
 
-> Nombre de trabajo: **Faro** (provisional; configurable en `NEXT_PUBLIC_PRODUCT_NAME`).
+> Nombre de trabajo: **Trazalo** (provisional; configurable en `NEXT_PUBLIC_PRODUCT_NAME`).
 > Hackathon: 30X Hackathon · Reto Dapta "Más leads, menor costo".
 > Entrega: **domingo 18 oct 2026 antes de las 12:00 m. (Bogotá)**. Sin prórroga.
 > Este documento es la fuente de verdad. Los sub-specs en `specs/` se derivan de aquí y no pueden contradecirlo.
@@ -9,7 +9,7 @@
 
 ## 0. En una frase
 
-**Una pyme describe a su cliente ideal y Faro lo busca en fuentes gratuitas, lo contacta, se lo pasa a Dapta para calificarlo y le dice cuánto le costó cada lead según dónde lo encontró, comparado con la pauta.**
+**Una pyme describe a su cliente ideal y Trazalo lo busca en fuentes gratuitas, lo contacta, se lo pasa a Dapta para calificarlo y le dice cuánto le costó cada lead según dónde lo encontró, comparado con la pauta.**
 
 Pregunta que responde el producto: **"¿Dónde me conviene buscar clientes y cuánto me cuesta cada uno?"**
 
@@ -76,12 +76,12 @@ Deseable:
 
 ## 3. Usuarios y escenarios
 
-- **Usuario de Faro:** una pyme (cliente actual o potencial de Dapta) que quiere conseguir clientes B2B. Ej.: una empresa de software de agendamiento, una agencia de marketing en Miami, un proveedor de insumos dentales.
+- **Usuario de Trazalo:** una pyme (cliente actual o potencial de Dapta) que quiere conseguir clientes B2B. Ej.: una empresa de software de agendamiento, una agencia de marketing en Miami, un proveedor de insumos dentales.
 - **Lead:** una **empresa** (persona jurídica) que encaja con el perfil de cliente ideal de esa pyme.
 
 **ICP principal de demo (envíos reales):** se elige el sábado temprano con la prueba de cobertura (F02). Candidato por defecto: *"Clínicas odontológicas (persona jurídica) en Bogotá con sitio web"*. Debe poder cambiarse sin tocar código.
 
-**ICP secundario de demo (solo búsqueda, sin envíos):** *"Restaurantes o clínicas en Miami para una agencia latina"*. Demuestra que Faro sirve para cualquier pyme y mercado (Dapta crece en EE. UU. y LatAm).
+**ICP secundario de demo (solo búsqueda, sin envíos):** *"Restaurantes o clínicas en Miami para una agencia latina"*. Demuestra que Trazalo sirve para cualquier pyme y mercado (Dapta crece en EE. UU. y LatAm).
 
 ---
 
@@ -219,8 +219,8 @@ Reglas:
 
 ### 9.2 Contacto
 1. El usuario selecciona leads del perfil (filtros por fuente, score y canal disponible).
-2. Faro genera un mensaje personalizado por lead (vista previa editable) que lleva a su **página de diagnóstico** `/d/[slug]?c=<canal>&s=<fuente>`.
-3. Canal elegido automáticamente según lo que tenga el lead: correo genérico > formulario web (asistido: Faro copia el texto, abre el formulario, el usuario envía y marca "enviado", con su tiempo contabilizado) > WhatsApp (si está activo).
+2. Trazalo genera un mensaje personalizado por lead (vista previa editable) que lleva a su **página de diagnóstico** `/d/[slug]?c=<canal>&s=<fuente>`.
+3. Canal elegido automáticamente según lo que tenga el lead: correo genérico > formulario web (asistido: Trazalo copia el texto, abre el formulario, el usuario envía y marca "enviado", con su tiempo contabilizado) > WhatsApp (si está activo).
 4. El scheduler respeta las ventanas y la supresión. Cada mensaje genera `events`.
 
 ### 9.3 Respuesta y calificación
@@ -282,7 +282,7 @@ Calidad UX exigida: estados vacíos, de carga (skeletons) y de error diseñados;
 
 ## 12. Variables de entorno (`.env.example`)
 ```
-NEXT_PUBLIC_PRODUCT_NAME=Faro
+NEXT_PUBLIC_PRODUCT_NAME=Trazalo
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 DATABASE_URL=                      # vacío = PGlite local
 ANTHROPIC_API_KEY=

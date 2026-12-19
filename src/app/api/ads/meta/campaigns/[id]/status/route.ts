@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 const body = z.object({ status: z.enum(["ACTIVE", "PAUSED"]), confirmName: z.string().max(200).default("") });
 
 const REFUSALS = {
-  spend_disabled: "Activar está bloqueado: ADS_SPEND_ENABLED=false. Faro no gasta dinero hasta que el equipo lo habilite.",
+  spend_disabled: "Activar está bloqueado: ADS_SPEND_ENABLED=false. Trazalo no gasta dinero hasta que el equipo lo habilite.",
   confirm_mismatch: "Escribe el nombre exacto de la campaña para confirmar.",
   over_budget: "El presupuesto diario supera ADS_MAX_DAILY_BUDGET_COP.",
   unknown_budget: "No se pudo leer el presupuesto diario de la campaña; actívala desde Meta si es correcta.",

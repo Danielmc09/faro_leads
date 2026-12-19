@@ -63,7 +63,7 @@ describe("F37 · sales agent variables", () => {
 });
 
 describe("F37 · Mokub wording", () => {
-  it("templates speak as Mokub; the old Faro clinic template is never offered (F38)", () => {
+  it("templates speak as Mokub; the old Trazalo clinic template is never offered (F38)", () => {
     const legacy = waTemplates({ DAPTA_WA_TEMPLATE_CLINICA: undefined, DAPTA_WA_TEMPLATE_EMPRESA: "e", DAPTA_WA_TEMPLATE_INDEPENDIENTE: "i" });
     expect(legacy.faro_diagnostico_clinica.daptaId).toBeNull();
     expect(legacy.faro_diagnostico_empresa.body).toContain("Le escribe el equipo de Mokub");

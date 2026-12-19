@@ -8,7 +8,7 @@ import { normalizeName } from "@/features/diagnostic/normalize";
 import { parseTracking, type Tracking } from "@/features/diagnostic/params";
 
 /**
- * F31 · Leads from mokub.co's own form (`POST /api/public/lead`). The visitor gives consent on mokub.co; Faro stores the
+ * F31 · Leads from mokub.co's own form (`POST /api/public/lead`). The visitor gives consent on mokub.co; Trazalo stores the
  * company, one contact (email and/or phone) and a short message, attributed to `meta_ads` when the visit came from Meta.
  */
 

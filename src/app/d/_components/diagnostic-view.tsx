@@ -34,7 +34,7 @@ export interface ViewProps {
   optOutHref: string | null;
   /** Health search: keep the clinic/patient copy (default). False -> "empresa"/"cliente". */
   health?: boolean;
-  /** The team's company that offers the services (signs the page; Faro is the tool). */
+  /** The team's company that offers the services (signs the page; Trazalo is the tool). */
   seller?: string;
   /** Opportunities from the company's own site + the seller's services (shown first when present). */
   opportunities?: Opportunity[] | null;

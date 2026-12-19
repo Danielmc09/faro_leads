@@ -19,7 +19,7 @@ export interface CloseDeps {
 }
 
 /**
- * F44 · Closes a conversation into Faro through the same path as the Dapta webhook (F39): lead found or created,
+ * F44 · Closes a conversation into Trazalo through the same path as the Dapta webhook (F39): lead found or created,
  * qualification, events, then the agent's AI cost on the lead. Idempotent: a closed conversation is left alone.
  */
 export async function closeConversation(db: AppDb, deps: CloseDeps, conversationId: string): Promise<{ leadId: string | null; qualified: boolean } | null> {
@@ -115,7 +115,7 @@ export async function closeConversation(db: AppDb, deps: CloseDeps, conversation
   return { leadId: result.leadId, qualified: result.qualified };
 }
 
-/** Conversations quiet for 24 h (open or with a person) are closed into Faro. Returns how many. */
+/** Conversations quiet for 24 h (open or with a person) are closed into Trazalo. Returns how many. */
 export async function closeIdleConversations(db: AppDb, deps: CloseDeps, now: Date = new Date()): Promise<number> {
   const idle = await db
     .select({ id: waConversations.id })

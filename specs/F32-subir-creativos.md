@@ -1,6 +1,6 @@
-# F32 · Subir imágenes y videos de anuncios desde Faro
+# F32 · Subir imágenes y videos de anuncios desde Trazalo
 
-**Prioridad:** P0. **Contexto:** F28/F29 solo aceptaban la imagen como URL https, así que había que publicarla antes en otro lado, y los videos no estaban soportados. Ahora la imagen o el video se sube en el copiloto y Faro los manda directo a la biblioteca de la cuenta publicitaria de Meta. Faro no guarda archivos.
+**Prioridad:** P0. **Contexto:** F28/F29 solo aceptaban la imagen como URL https, así que había que publicarla antes en otro lado, y los videos no estaban soportados. Ahora la imagen o el video se sube en el copiloto y Trazalo los manda directo a la biblioteca de la cuenta publicitaria de Meta. Trazalo no guarda archivos.
 
 ## Comprobado con la API real (2026-11-02, v25.0)
 - **Imágenes:** `POST /act_{id}/adimages` con el archivo en multipart (`filename`) devuelve `images.<nombre>.hash`.
@@ -26,13 +26,13 @@
    - `GET /api/ads/meta/media/video/{id}`: estado y miniatura.
 3. **Navegador (copiloto):** cada variante tiene "Subir imagen o video".
    - Una imagen de más de 4 MB, o en otro formato, se convierte en el navegador a JPEG de máximo 2048 px antes de subirla.
-   - El video se sube en trozos de 3,5 MB con barra de progreso, y luego Faro consulta su estado hasta que esté listo.
+   - El video se sube en trozos de 3,5 MB con barra de progreso, y luego Trazalo consulta su estado hasta que esté listo.
    - Muestra una vista previa, permite quitar el archivo y deja la URL https como alternativa.
    - No se puede crear la campaña mientras un video siga en proceso.
 4. **Creativo:**
    - imagen: `link_data.image_hash`;
-   - video: `video_data` con `video_id`, `message`, `title`, `link_description`, el CTA con el enlace y `image_hash` de miniatura. Si el equipo no sube una miniatura, Faro baja la preferida de Meta (solo hosts `*.fbcdn.net`) y la sube a la biblioteca de imágenes.
-   - Antes de crear nada, Faro comprueba que todos los videos estén `ready`; si alguno no lo está, no crea la campaña.
+   - video: `video_data` con `video_id`, `message`, `title`, `link_description`, el CTA con el enlace y `image_hash` de miniatura. Si el equipo no sube una miniatura, Trazalo baja la preferida de Meta (solo hosts `*.fbcdn.net`) y la sube a la biblioteca de imágenes.
+   - Antes de crear nada, Trazalo comprueba que todos los videos estén `ready`; si alguno no lo está, no crea la campaña.
 5. **Registro:** `ad_variants` guarda `media_type` (image, video o url) y `media_ref` (hash, ID del video o URL) para que el aprendizaje de F29 compare imagen contra video (migración 0015).
 
 ## No-alcance

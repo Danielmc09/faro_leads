@@ -19,7 +19,7 @@ import { requireAppAccess } from "@/lib/app-access";
 export const dynamic = "force-dynamic";
 /** The first computation (no snapshot yet) and the background refresh (`after`) need room. */
 export const maxDuration = 60;
-export const metadata: Metadata = { title: "Tablero · Faro", robots: { index: false } };
+export const metadata: Metadata = { title: "Tablero · Trazalo", robots: { index: false } };
 
 const CHANNEL_TEXT: Record<DashFilters["channel"], string> = { all: "", email: "Correo", whatsapp: "WhatsApp", meta: "Meta (pauta)" };
 const SEGMENT_TEXT: Record<DashFilters["segment"], string> = { all: "", empresas: "Empresas", independientes: "Independientes" };
@@ -38,7 +38,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const w = resolveWindow(filters);
   const range = snapshotRange(filters);
   const db = (await getReadyDb()) as unknown as AppDb;
-  // F43: prospecting is computed live under the filters; Meta vs. Faro and the receipts keep their stored copies (F31).
+  // F43: prospecting is computed live under the filters; Meta vs. Trazalo and the receipts keep their stored copies (F31).
   const p = await getProspecting(db, filters, w, { sourceLabel });
   const { business, detail } = await getDashboardSnapshots(db, range ?? 30);
   const d = detail.data;
@@ -57,7 +57,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div className="flex flex-col items-start gap-1 sm:items-end">
             <RefreshButton range={range ?? 30} />
             <p className="text-xs text-faro-text-3" data-testid="snapshot-age">
-              Prospección en vivo · Meta vs. Faro actualizado {minutesAgo(business.computedAt)}
+              Prospección en vivo · Meta vs. Trazalo actualizado {minutesAgo(business.computedAt)}
               {business.stale && " (recalculando)"}
             </p>
           </div>
@@ -79,7 +79,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <MetaVsFaro b={business.data} />
             ) : (
               <section className="rounded-card border border-border bg-card p-5 text-sm text-faro-text-2 sm:p-6">
-                <h2 className="font-display text-xl font-semibold text-white">Meta vs. Faro</h2>
+                <h2 className="font-display text-xl font-semibold text-white">Meta vs. Trazalo</h2>
                 <p className="mt-1">La comparación de canales con su veredicto se calcula sobre 7, 30 o 90 días. Elige uno de esos períodos para verla.</p>
               </section>
             ))}

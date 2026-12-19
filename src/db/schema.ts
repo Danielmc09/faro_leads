@@ -66,7 +66,7 @@ export const eventTypeEnum = pgEnum("event_type", [
   "meeting_booked",
   "purchase_intent",
 ]);
-/** `wa_agent` = Faro's own WhatsApp agent (F44); `dapta` = the Dapta agent. */
+/** `wa_agent` = Trazalo's own WhatsApp agent (F44); `dapta` = the Dapta agent. */
 export const qualificationOriginEnum = pgEnum("qualification_origin", ["dapta", "fallback", "wa_agent"]);
 export const costCategoryEnum = pgEnum("cost_category", [
   "data",
@@ -549,7 +549,7 @@ export const metricsSnapshots = pgTable(
   (t) => [uniqueIndex("metrics_snapshots_key_range_uq").on(t.key, t.rangeDays)],
 ).enableRLS(); // Same as `users`: not reachable through Supabase's REST API.
 
-/* ---------- F44 · Faro's own WhatsApp agent (Meta Cloud API) ---------- */
+/* ---------- F44 · Trazalo's own WhatsApp agent (Meta Cloud API) ---------- */
 
 /** One row per WhatsApp business number the agent answers. */
 export const waAgents = pgTable(

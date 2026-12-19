@@ -20,7 +20,7 @@ import { normalizeName } from "@/features/dedupe";
 
 /**
  * F60 · Imports named business contacts revealed in the team's Apollo.io account (US small businesses) as leads.
- * One hunt per sector so Faro's offer segments apply; the hunt carries `country: "US"` (CAN-SPAM, no RNE).
+ * One hunt per sector so Trazalo's offer segments apply; the hunt carries `country: "US"` (CAN-SPAM, no RNE).
  */
 export const apolloContactSchema = z.object({
   sector: z.string().min(1).max(120),

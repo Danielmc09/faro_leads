@@ -1,6 +1,6 @@
-# Demo local de Faro en Docker
+# Demo local de Trazalo en Docker
 
-Guía para mostrar Faro en un computador con Docker, sin instalar Node ni Postgres. Es una demo local: no envía correos, no gasta dinero y no usa Supabase.
+Guía para mostrar Trazalo en un computador con Docker, sin instalar Node ni Postgres. Es una demo local: no envía correos, no gasta dinero y no usa Supabase.
 
 ## Qué necesitas
 
@@ -14,7 +14,7 @@ Guía para mostrar Faro en un computador con Docker, sin instalar Node ni Postgr
 # 1. (Opcional) llave de Claude: copia el ejemplo y pega tu llave en ANTHROPIC_API_KEY
 cp docker.env.example .env.docker
 
-# 2. Construir y arrancar Faro + Postgres (la primera vez tarda unos minutos)
+# 2. Construir y arrancar Trazalo + Postgres (la primera vez tarda unos minutos)
 docker compose up --build -d
 
 # 3. Ver que arrancó (debe decir "migrations applied (postgres)" y "Ready")
@@ -39,7 +39,7 @@ Qué levanta `docker-compose.yml`:
 | Servicio | Qué es | Notas |
 |---|---|---|
 | `db` | Postgres 16 | Usuario, clave y base: `faro`. Datos en el volumen `faro-db`. |
-| `app` | Faro (Next.js en modo producción) | Puerto 3000. Aplica las migraciones al arrancar. |
+| `app` | Trazalo (Next.js en modo producción) | Puerto 3000. Aplica las migraciones al arrancar. |
 
 Candados que deja puestos: `SEND_ENABLED=false`, `EMAIL_MODE=mock`, `WHATSAPP_ENABLED=false`, `ADS_SPEND_ENABLED=false`. Google Places, Apify y Meta Ads quedan en modo simulado.
 
@@ -47,7 +47,7 @@ Candados que deja puestos: `SEND_ENABLED=false`, `EMAIL_MODE=mock`, `WHATSAPP_EN
 
 Antes de empezar: ten abierta en otra pestaña la búsqueda "Constructora · Bogotá" ya terminada (menú **Búsquedas**). Es tu respaldo si falla internet.
 
-**0:00 a 0:45. El problema.** "Conseguir clientes cuesta, y casi nadie sabe cuánto paga por cada contacto. Faro responde: ¿dónde me conviene buscar clientes y cuánto me cuesta cada uno?" Muestra solo la parte de arriba de la portada (`http://localhost:3000`). **No bajes ni pongas el video:** las cifras de abajo ("+20.000 empresas", "USD 0,009") son números fijos del equipo original, no tuyos, aunque la página diga que son reales y se actualizan solos.
+**0:00 a 0:45. El problema.** "Conseguir clientes cuesta, y casi nadie sabe cuánto paga por cada contacto. Trazalo responde: ¿dónde me conviene buscar clientes y cuánto me cuesta cada uno?" Muestra solo la parte de arriba de la portada (`http://localhost:3000`). **No bajes ni pongas el video:** las cifras de abajo ("+20.000 empresas", "USD 0,009") son números fijos del equipo original, no tuyos, aunque la página diga que son reales y se actualizan solos.
 
 **0:45 a 1:45. Describir el cliente ideal.** Entra con la clave `demo` y ve a **Nueva búsqueda**.
 1. Escribe **Constructoras en Bogotá con sitio web** y pulsa **Estructurar perfil**.

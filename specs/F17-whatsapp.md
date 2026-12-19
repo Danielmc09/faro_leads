@@ -3,7 +3,7 @@
 **Prioridad:** P2 · **Rama:** `feat/F17-whatsapp` · **Cubre:** SPEC §2 (WhatsApp bloqueado), §4, §7, §8, §11, §12.
 
 ## Objetivo
-WhatsApp es **opcional**: Faro no envía nada. Genera un CSV de secuencia para importar en Dapta y recibe por webhook los eventos que Dapta/Meta reportan. Todo detrás de `WHATSAPP_ENABLED` (por defecto `false`: rutas 404 `whatsapp_disabled`, la UI/respuesta lo indica).
+WhatsApp es **opcional**: Trazalo no envía nada. Genera un CSV de secuencia para importar en Dapta y recibe por webhook los eventos que Dapta/Meta reportan. Todo detrás de `WHATSAPP_ENABLED` (por defecto `false`: rutas 404 `whatsapp_disabled`, la UI/respuesta lo indica).
 
 ## Interfaces
 - `WhatsappAdapter { mode: "dapta_csv", enabled, isMock, exportCsv(rows) }` en `src/integrations/whatsapp/{types,real,mock,index}.ts`; `getWhatsappAdapter(env)` (mock si `WHATSAPP_ENABLED=false`).

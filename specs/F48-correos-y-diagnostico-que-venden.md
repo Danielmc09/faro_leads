@@ -31,7 +31,7 @@ Hoy funciona al revés: el diagnóstico va enlazado en el primer correo como sus
 3. **La prueba no conecta.** Usamos el caso del Banco de la República para vender un agente de WhatsApp.
 4. **Pone el precio y la lista de servicios en el primer contacto.**
 5. **El texto legal pesa más que la propuesta.** Además dice "único mensaje, sin seguimientos", y los seguimientos traen entre el 42 % y el 59 % de las respuestas y el paso 3 trae el 36 % de las reuniones (Belkins).
-6. **No hay una persona ni una pregunta.** Firma "Mokub · Bogotá" y además "Faro · Bogotá".
+6. **No hay una persona ni una pregunta.** Firma "Mokub · Bogotá" y además "Trazalo · Bogotá".
 7. **El enlace va a `faro-eight-sage.vercel.app`.** Es un dominio compartido que algunas reglas de seguridad marcan en correos no solicitados.
 8. **El asunto es un anuncio.**
 
@@ -39,17 +39,17 @@ Hoy funciona al revés: el diagnóstico va enlazado en el primer correo como sus
 1. **Llega vacía:** muestra "0 oportunidades" y cuatro bloques "Sin dato". Dice lo contrario de lo que promete el correo.
 2. **No hay prueba ni una persona real.**
 3. **Tiene muchas salidas:** WhatsApp aparece tres veces, además de un formulario largo y "No me interesa". Con una sola CTA convierte 13,5 %; con tres o más, 10,5 %.
-4. **El responsable legal dice "Faro - proyecto de 30x"**, lo que incumple el espíritu del Decreto 1377.
+4. **El responsable legal dice "Trazalo - proyecto de 30x"**, lo que incumple el espíritu del Decreto 1377.
 
 ### La infraestructura
-1. **La política de Resend prohíbe el correo frío** ("cold outreach, purchased lists, or scraped contact data"). Puede cerrar la cuenta sin aviso si los rebotes pasan del 4 % o las quejas del 0,08 %. Eso pondría en riesgo también el correo transaccional de Faro.
+1. **La política de Resend prohíbe el correo frío** ("cold outreach, purchased lists, or scraped contact data"). Puede cerrar la cuenta sin aviso si los rebotes pasan del 4 % o las quejas del 0,08 %. Eso pondría en riesgo también el correo transaccional de Trazalo.
 
 ## Cambios
 
 ### A · Bloqueantes de infraestructura (antes de reactivar)
 1. **Sacar el correo frío de Resend.**
    - Resend queda solo para transaccional y opt-in.
-   - El outreach sale de 2–3 buzones de Google Workspace (o M365) en un subdominio dedicado de mokub.co (por ejemplo `hola.mokub.co`), con la API de Gmail y ritmo controlado desde Faro.
+   - El outreach sale de 2–3 buzones de Google Workspace (o M365) en un subdominio dedicado de mokub.co (por ejemplo `hola.mokub.co`), con la API de Gmail y ritmo controlado desde Trazalo.
    - Configuración del dominio: SPF, DKIM de 2048 bits, DMARC `p=none` con `rua`, From alineado y List-Unsubscribe de un clic (RFC 8058), más la frase de baja visible en el cuerpo.
    - Rampa de 3 semanas por buzón: 5–10 → 15 → 20–30 por día.
    - Si algún día se pasa de ~150 al día, se usa un dominio secundario.
@@ -138,7 +138,7 @@ Hoy funciona al revés: el diagnóstico va enlazado en el primer correo como sus
    - Mokub con razón social, NIT, ciudad, correo y WhatsApp;
    - enlace a la política de tratamiento;
    - una línea "Datos públicos de {Negocio} revisados el {fecha}".
-   - Se quita "Faro - proyecto de 30x".
+   - Se quita "Trazalo - proyecto de 30x".
 
 ### F · Medición y reactivación
 1. **Prueba antes de reactivar:**

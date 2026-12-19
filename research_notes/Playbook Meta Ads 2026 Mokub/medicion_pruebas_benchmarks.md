@@ -1,6 +1,6 @@
 # Medición, pruebas/escalado y benchmarks de Meta Ads para generación de leads (estado a nov-2026)
 
-Contexto Mokub: presupuesto de 20.000–50.000 COP/día (USD 5–12) por campaña. Embudo: anuncio → web/página de diagnóstico (con UTMs) → agente de IA en WhatsApp (Dapta) que marca `lead_calificado` true/false → llamada. Faro guarda qué leads fueron calificados.
+Contexto Mokub: presupuesto de 20.000–50.000 COP/día (USD 5–12) por campaña. Embudo: anuncio → web/página de diagnóstico (con UTMs) → agente de IA en WhatsApp (Dapta) que marca `lead_calificado` true/false → llamada. Trazalo guarda qué leads fueron calificados.
 Etiquetas: **[Verificado]** = documentación oficial de Meta. **[Práctica]** = blog de agencia, proveedor o benchmark. **[Cálculo]** = cálculo estadístico propio con fórmulas estándar.
 Fecha de consulta de todas las fuentes: 2 nov 2026.
 
@@ -22,13 +22,13 @@ La optimización por "Conversion Leads" (CAPI para CRM) solo funciona con leads 
 - [Práctica] El `ctwa_clid` viene en el `referral` del primer mensaje entrante, Meta lo valida y no se puede fabricar, y el evento debe estar dentro de los últimos 7 días. Según Zernio, `Lead` se rechaza en business_messaging; hay que usar `LeadSubmitted` — [AWS End User Messaging docs](https://docs.aws.amazon.com/id_id/social-messaging/latest/userguide/conversions-api.html); [Zernio CTWA docs](https://docs.zernio.com/platforms/whatsapp/ctwa)
 
 ### Inferences
-- Con USD 5–12/día, Mokub no llega a 200 leads/mes por campaña, y su embudo no usa Instant Forms. **Conversion Leads no aplica hoy.** Solo aplicaría si probaran una campaña con Instant Form (que Dapta o Faro conectarían por `lead_id`) y juntaran volumen entre campañas.
+- Con USD 5–12/día, Mokub no llega a 200 leads/mes por campaña, y su embudo no usa Instant Forms. **Conversion Leads no aplica hoy.** Solo aplicaría si probaran una campaña con Instant Form (que Dapta o Trazalo conectarían por `lead_id`) y juntaran volumen entre campañas.
 - Ruta recomendada para el embudo actual (web → WhatsApp):
   1. Pixel + CAPI web con eventos `Lead` o `Contact` deduplicados con `event_id` en la página de diagnóstico.
-  2. Faro guarda `fbc` (a partir de `fbclid`), `fbp`, UTMs, email y teléfono al iniciar el diagnóstico o el WhatsApp.
-  3. Cuando Dapta marca `lead_calificado=true`, Faro envía por CAPI un evento personalizado `QualifiedLead` (o el estándar `Lead` con `custom_data.lead_status`) con `action_source: "website"` (o `"system_generated"`), el `event_time` real, `fbc`, `fbp`, `em` y `ph` hasheados y `external_id`.
+  2. Trazalo guarda `fbc` (a partir de `fbclid`), `fbp`, UTMs, email y teléfono al iniciar el diagnóstico o el WhatsApp.
+  3. Cuando Dapta marca `lead_calificado=true`, Trazalo envía por CAPI un evento personalizado `QualifiedLead` (o el estándar `Lead` con `custom_data.lead_status`) con `action_source: "website"` (o `"system_generated"`), el `event_time` real, `fbc`, `fbp`, `em` y `ph` hasheados y `external_id`.
   4. En Events Manager se crea una conversión personalizada sobre ese evento para **reportar el costo por lead calificado** por anuncio.
-- Con anuncios click-to-WhatsApp, Faro/Dapta podrían enviar `QualifiedLead` por CAPI for Business Messaging usando `ctwa_clid`. Hoy debe tratarse como medición, no como objetivo de optimización.
+- Con anuncios click-to-WhatsApp, Trazalo/Dapta podrían enviar `QualifiedLead` por CAPI for Business Messaging usando `ctwa_clid`. Hoy debe tratarse como medición, no como objetivo de optimización.
 - Optimizar directamente por `QualifiedLead` requiere unos 50 eventos/semana por conjunto de anuncios (ver sección 4). Con 10–30 % de calificados y un presupuesto de USD 5–12/día no se alcanza. Lo práctico es optimizar por un evento de más volumen (Lead o inicio de conversación) y **decidir manualmente** con el costo por lead calificado.
 
 ### Gaps
@@ -41,7 +41,7 @@ La optimización por "Conversion Leads" (CAPI para CRM) solo funciona con leads 
 ## 2. Medición: Pixel + CAPI, EMQ, atribución (cambios 2025–2026), UTMs, tasa de calidad y por qué el CPL engaña
 
 ### Takeaway
-Desde el **12 de enero de 2026**, Meta dejó de devolver las ventanas de atribución de 7 y 28 días por vista. Quedan 1d click, 7d click, 28d click, 1d engaged-view y 1d view, y la configuración por defecto es 7d click + 1d view. Para Mokub la métrica de decisión debe ser el **costo por lead calificado** (CPL / tasa de calificación), medido en Faro con UTMs y comparado con lo que reporta Meta.
+Desde el **12 de enero de 2026**, Meta dejó de devolver las ventanas de atribución de 7 y 28 días por vista. Quedan 1d click, 7d click, 28d click, 1d engaged-view y 1d view, y la configuración por defecto es 7d click + 1d view. Para Mokub la métrica de decisión debe ser el **costo por lead calificado** (CPL / tasa de calificación), medido en Trazalo con UTMs y comparado con lo que reporta Meta.
 
 ### Cited Findings
 - [Verificado] Ads Insights API: desde el 12 ene 2026 las ventanas `7d_view` y `28d_view` "will no longer be returned" (dejan de devolverse). Siguen disponibles 1-day click, 7-day click, 28-day click, 1-day engaged view y 1-day view. Los campos únicos (`unique_actions`) y los desgloses horarios quedan limitados a 13 meses de historial, el desglose por frecuencia a 6 meses, y los totales se mantienen 37 meses — [Meta for Developers blog, 16 oct 2025](https://developers.facebook.com/blog/post/2025/10/16/ads-insights-api-metric-availability-updates/)
@@ -53,8 +53,8 @@ Desde el **12 de enero de 2026**, Meta dejó de devolver las ventanas de atribuc
 
 ### Inferences
 - Fórmula de decisión: **CPQL (costo por lead calificado) = Gasto / Leads calificados = CPL / tasa de calificación.** Ejemplo: un anuncio A con CPL de 15.000 COP y 10 % de calificados tiene un CPQL de 150.000 COP; un anuncio B con CPL de 30.000 COP y 40 % de calificados tiene un CPQL de 75.000 COP. B es el doble de eficiente aunque su CPL sea el doble.
-- UTMs: usar `utm_source=meta&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}` con los parámetros dinámicos de Meta, más `fbclid`. Faro debe guardar UTMs y `fbclid` en la sesión del diagnóstico y llevarlos al registro de WhatsApp para atribuir cada lead calificado al anuncio, sin depender de la ventana de Meta. (Los parámetros dinámicos `{{campaign.name}}` son una función conocida de Ads Manager; no se volvió a verificar su documentación.)
-- Con la ventana de 7 días por vista eliminada, conviene comparar siempre "lo que Meta reporta (7d click + 1d view)" con "lo que Faro ve por UTM". Las brechas grandes indican conversiones por vista, problemas de deduplicación o fallas de tracking.
+- UTMs: usar `utm_source=meta&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}` con los parámetros dinámicos de Meta, más `fbclid`. Trazalo debe guardar UTMs y `fbclid` en la sesión del diagnóstico y llevarlos al registro de WhatsApp para atribuir cada lead calificado al anuncio, sin depender de la ventana de Meta. (Los parámetros dinámicos `{{campaign.name}}` son una función conocida de Ads Manager; no se volvió a verificar su documentación.)
+- Con la ventana de 7 días por vista eliminada, conviene comparar siempre "lo que Meta reporta (7d click + 1d view)" con "lo que Trazalo ve por UTM". Las brechas grandes indican conversiones por vista, problemas de deduplicación o fallas de tracking.
 
 ### Gaps
 - No se encontró un documento oficial de Meta de 2025–2026 sobre otros cambios de atribución en Ads Manager, como la redefinición de clics vs. "engaged-view" o modelos incrementales. Sin dato confiable.
@@ -163,7 +163,7 @@ Los benchmarks globales y de EE. UU. de 2025–2026 ubican las campañas de lead
   | CTR | 0,8–1,5 % | — | Benchmarks B2B globales |
   | CPC | USD 0,15–0,60 | — | Derivación propia |
 
-- Para CVR y CPL de Colombia: **sin dato confiable**. Hay que medirlos en las primeras 2–4 semanas y fijar como referencia interna el CPQL de Faro.
+- Para CVR y CPL de Colombia: **sin dato confiable**. Hay que medirlos en las primeras 2–4 semanas y fijar como referencia interna el CPQL de Trazalo.
 - Los benchmarks de EE. UU. de CPL (USD 28 general, USD 80–380 B2B SaaS) no se trasladan a Colombia por la diferencia de CPM de 5–6 veces. Además, el ticket de Mokub (estudio de IA, servicios) se parece más a "servicios profesionales" que a SaaS.
 
 ### Gaps

@@ -104,7 +104,7 @@ describe("budget rules", () => {
     expect(evaluateRules(ctx({ d7: spend(150000, 3), d14: spend(300000, 4) })).proposals.find((x) => x.rule === "R-escalar")).toBeUndefined();
     expect(evaluateRules({ ...good, lastBudgetChange: new Map([[C, new Date(NOW.getTime() - 6 * 86_400_000)]]) }).proposals.find((x) => x.rule === "R-escalar")).toBeUndefined();
   });
-  it("R-activar proposes (with approval) a new paused Faro campaign; ignores campaigns Faro did not create", () => {
+  it("R-activar proposes (with approval) a new paused Trazalo campaign; ignores campaigns Trazalo did not create", () => {
     const paused = { campaigns: [{ id: C, name: "Mokub web", status: "PAUSED", effectiveStatus: "PAUSED", objective: "", dailyBudget: 40000, createdTime: "" }] };
     expect(evaluateRules(ctx(paused)).proposals).toContainEqual(expect.objectContaining({ rule: "R-activar", requiresApproval: true }));
     expect(evaluateRules(ctx({ ...paused, faroCampaignIds: new Set() })).proposals).toHaveLength(0);

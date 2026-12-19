@@ -1,7 +1,7 @@
 # F18 — Landing estilo Dapta + video demo
 
 ## Objetivo
-Landing pública `/` que explica Faro en 30 s: hero con la pregunta del reto, video demo, cómo funciona, pauta vs. fuentes gratuitas con números reales y bloque de cumplimiento. Cubre SPEC §0, §8, §10 vista 1, §14 F18.
+Landing pública `/` que explica Trazalo en 30 s: hero con la pregunta del reto, video demo, cómo funciona, pauta vs. fuentes gratuitas con números reales y bloque de cumplimiento. Cubre SPEC §0, §8, §10 vista 1, §14 F18.
 
 ## Alcance
 - `src/app/page.tsx` (server component) con secciones en `src/components/landing/*`.

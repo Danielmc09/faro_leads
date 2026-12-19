@@ -38,7 +38,7 @@ export function redactToken(text: string, token?: string): string {
   return out;
 }
 
-/** Adds Faro's UTMs to an ad link; the campaign id becomes `utm_campaign` so F13 can attribute leads. */
+/** Adds Trazalo's UTMs to an ad link; the campaign id becomes `utm_campaign` so F13 can attribute leads. */
 export function withUtm(url: string, campaignId: string): string {
   const u = new URL(url);
   u.searchParams.set("utm_source", "meta");

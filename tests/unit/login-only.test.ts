@@ -6,7 +6,7 @@ const env = { APP_ACCESS_KEY: "team-key", NODE_ENV: "production" };
 const req = (cookie?: string, method = "GET", path = "/api/hunts") =>
   new Request(`https://faro.test${path}`, { method, headers: cookie ? { cookie } : {} });
 
-describe("F23 · Faro only with the team key", () => {
+describe("F23 · Trazalo only with the team key", () => {
   it("lets the team key in and nothing else", () => {
     expect(requireAppAccess(req("faro_key=team-key"), env)).toBeNull();
     expect(requireAppAccess(req(), env)?.status).toBe(401);

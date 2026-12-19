@@ -9,7 +9,7 @@ export function ConversationActions({ id, status, canWrite }: { id: string; stat
   const { busy, msg, call } = useAction();
   const [text, setText] = useState("");
   const url = `/api/wa-agent/conversations/${id}`;
-  if (status === "cerrada") return <p className="mt-8 text-sm text-faro-text-3">Conversación cerrada: ya se registró en Faro.</p>;
+  if (status === "cerrada") return <p className="mt-8 text-sm text-faro-text-3">Conversación cerrada: ya se registró en Trazalo.</p>;
 
   return (
     <section className="mt-8 border-t border-white/[0.08] pt-6" aria-label="Acciones">

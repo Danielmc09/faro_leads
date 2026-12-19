@@ -52,7 +52,7 @@ export function LearningsPanel({ learnings }: { learnings: LearningView[] }) {
         <div>
           <h2 id="learn-h" className="flex items-center gap-2 text-lg font-semibold"><Lightbulb className="size-4 text-faro-accent" /> Lo que hemos aprendido</h2>
           <p className="mt-1 max-w-2xl text-sm text-faro-text-2">
-            Cada lunes Faro compara ángulos y formatos de los últimos 28 días. Los de confianza media o alta guían las próximas propuestas del copiloto.
+            Cada lunes Trazalo compara ángulos y formatos de los últimos 28 días. Los de confianza media o alta guían las próximas propuestas del copiloto.
           </p>
         </div>
         <Button type="button" variant="outline" disabled={busy} onClick={run} className="shrink-0">{busy ? "Calculando…" : "Actualizar"}</Button>

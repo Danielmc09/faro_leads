@@ -13,7 +13,7 @@ export function Nav() {
     <div className="relative mx-auto flex max-w-[1240px] items-center gap-4 px-4 py-5 sm:px-6 lg:gap-8">
       <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight text-white">
         <span aria-hidden className="size-3 rounded-full bg-faro-accent shadow-[0_0_0_6px_rgba(255,59,59,0.15)]" />
-        Faro
+        Trazalo
       </Link>
       <nav aria-label="Principal" className="hidden flex-1 items-center gap-7 text-[15px] lg:flex">
         {NAV.map(([href, label]) => (
@@ -59,7 +59,7 @@ export function Hero() {
           ¿Dónde están tus próximos clientes <span className="text-faro-accent">y cuánto te cuestan?</span>
         </h1>
         <p className="faro-rise max-w-[680px] text-lg leading-relaxed text-white/65 [--d:160ms] sm:text-xl">
-          Faro encuentra empresas en fuentes públicas, les escribe con un diagnóstico útil y mide el costo real de cada lead por canal. El agente de Dapta las califica.
+          Trazalo encuentra empresas en fuentes públicas, les escribe con un diagnóstico útil y mide el costo real de cada lead por canal. El agente de Dapta las califica.
         </p>
         <div className="faro-rise flex w-full flex-col items-stretch justify-center gap-3 [--d:240ms] sm:w-auto sm:flex-row sm:items-center">
           <PrimaryLink className="h-14 px-7 text-[17px]">
@@ -90,7 +90,7 @@ export function Hero() {
                 poster="/demo/poster.jpg"
                 width={1280}
                 height={720}
-                aria-label="Demostración de Faro en 30 segundos"
+                aria-label="Demostración de Trazalo en 30 segundos"
                 aria-describedby="demo-caption"
               >
                 <source src="/demo/faro-demo.mp4" type="video/mp4" />

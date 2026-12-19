@@ -309,7 +309,7 @@ export function EmptyState() {
       <div className="relative max-w-xl">
         <h3 className="font-display text-2xl font-bold leading-tight sm:text-3xl">Todavía no hay datos reales para medir</h3>
         <p className="mt-3 text-faro-text-2">
-          El tablero se llena cuando haces una búsqueda y contactas empresas. Empieza así: describe a quién quieres vender, deja que Faro encuentre empresas en fuentes abiertas, contacta y mira cuánto cuesta cada lead calificado.
+          El tablero se llena cuando haces una búsqueda y contactas empresas. Empieza así: describe a quién quieres vender, deja que Trazalo encuentre empresas en fuentes abiertas, contacta y mira cuánto cuesta cada lead calificado.
         </p>
         <ol className="mt-5 space-y-2 text-sm text-faro-text-2">
           <li><span className="text-faro-accent">1.</span> Describe tu cliente ideal.</li>

@@ -97,4 +97,4 @@ Caveats: solapamiento por nombre exacto normalizado (subestima el cruce real de 
 
 - Datos de mapa: © OpenStreetMap contributors, licencia ODbL 1.0 (https://www.openstreetmap.org/copyright).
 - Datos de Colombia: Datos Abiertos Colombia (datos.gov.co), Cámaras de Comercio (RUES) y Ministerio de Salud (REPS), licencia CC BY-SA 4.0.
-- Cliente: User-Agent `Faro-30XHackathon/0.1`, ≤1 consulta cada 2 s a Overpass, caché en disco.
+- Cliente: User-Agent `Trazalo-30XHackathon/0.1`, ≤1 consulta cada 2 s a Overpass, caché en disco.

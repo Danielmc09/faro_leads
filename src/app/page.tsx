@@ -13,8 +13,8 @@ import { MetaPixel } from "@/components/tracking/meta-pixel";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: "Faro — ¿Dónde están tus próximos clientes y cuánto te cuestan?",
-  description: "Faro encuentra empresas en fuentes públicas, les escribe con un diagnóstico útil y mide el costo real de cada lead por canal. El agente de Dapta las califica.",
+  title: "Trazalo — ¿Dónde están tus próximos clientes y cuánto te cuestan?",
+  description: "Trazalo encuentra empresas en fuentes públicas, les escribe con un diagnóstico útil y mide el costo real de cada lead por canal. El agente de Dapta las califica.",
 };
 
 export default async function Home() {

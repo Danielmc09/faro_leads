@@ -1,6 +1,6 @@
 # Playbook de Meta Ads 2026 para Mokub
 
-En 2025 y 2026 Meta cambió la forma en que reparte anuncios. Su motor de preselección (Andromeda) elige qué anuncios llegan a la subasta sobre todo por las señales del propio creativo. Advantage+ (audiencia, ubicaciones y presupuesto de campaña) es ahora la configuración por defecto. La segmentación detallada se volvió una sugerencia, no un límite. Para Mokub, con 20.000–50.000 COP/día por campaña (≈ USD 5–12), eso lleva a una estructura concreta: **1 campaña → 1 conjunto amplio → 3–6 anuncios conceptualmente distintos**. Hay que optimizar por un evento que se repita lo suficiente (visitas a la página de diagnóstico o conversaciones de WhatsApp) y decidir con el **costo por lead calificado (CPQL)** que mide Faro, no con el CPL que reporta Meta. El umbral oficial de ~50 eventos por semana por conjunto no se alcanza con leads B2B a este presupuesto: hay que aceptar "aprendizaje limitado" y no tratarlo como falla. Desde el 29 abr 2026 Meta ofrece conectores oficiales de IA (servidor MCP y Ads CLI). Crean todo en pausa y permiten reglas de administrador que limitan a los agentes, un diseño que coincide con la política de Faro: puede bajar gasto solo y necesita aprobación humana para subirlo. No hay benchmarks confiables de CPL, CVR ni tasa de calificación para B2B en Colombia o LATAM, así que las primeras cuatro semanas sirven para construir la línea base propia.
+En 2025 y 2026 Meta cambió la forma en que reparte anuncios. Su motor de preselección (Andromeda) elige qué anuncios llegan a la subasta sobre todo por las señales del propio creativo. Advantage+ (audiencia, ubicaciones y presupuesto de campaña) es ahora la configuración por defecto. La segmentación detallada se volvió una sugerencia, no un límite. Para Mokub, con 20.000–50.000 COP/día por campaña (≈ USD 5–12), eso lleva a una estructura concreta: **1 campaña → 1 conjunto amplio → 3–6 anuncios conceptualmente distintos**. Hay que optimizar por un evento que se repita lo suficiente (visitas a la página de diagnóstico o conversaciones de WhatsApp) y decidir con el **costo por lead calificado (CPQL)** que mide Trazalo, no con el CPL que reporta Meta. El umbral oficial de ~50 eventos por semana por conjunto no se alcanza con leads B2B a este presupuesto: hay que aceptar "aprendizaje limitado" y no tratarlo como falla. Desde el 29 abr 2026 Meta ofrece conectores oficiales de IA (servidor MCP y Ads CLI). Crean todo en pausa y permiten reglas de administrador que limitan a los agentes, un diseño que coincide con la política de Trazalo: puede bajar gasto solo y necesita aprobación humana para subirlo. No hay benchmarks confiables de CPL, CVR ni tasa de calificación para B2B en Colombia o LATAM, así que las primeras cuatro semanas sirven para construir la línea base propia.
 
 **Convenciones.** **[Verificado]** = documento oficial de Meta o texto legal (si llegó de segunda mano, se indica). **[Práctica]** = consenso de practicantes, proveedores o prensa. **[Inferencia]** = conclusión propia de los investigadores, sin fuente directa. **[Cálculo]** = cálculo propio con fórmulas estándar. "Sin dato confiable" = las notas no tienen una cifra sólida. Fecha de corte: 2 nov 2026. Tasa de referencia ≈ 4.100 COP/USD, implícita en el brief y no verificada.
 
@@ -11,14 +11,14 @@ En 2025 y 2026 Meta cambió la forma en que reparte anuncios. Su motor de presel
 ## 1. Resumen ejecutivo
 
 1. **La diversidad creativa reemplazó a la segmentación como palanca principal.** Meta lo dijo explícitamente en 2025: el foco pasó "de la segmentación de nicho a la diversificación creativa" [Verificado] ([Meta for Business](https://www.facebook.com/business/news/the-creative-advantage-unlocking-the-power-of-diversification-with-meta-andromeda)). Qué hacer: 3–6 anuncios por conjunto que cambien ángulo, formato y primer cuadro, no solo el copy.
-2. **Advantage+ es el default para Leads, y la API ya no crea campañas ASC/AAC.** API v24.0 dejó de crearlas, v25.0 falla al intentarlo y v26.0 bloquea la edición de las legacy [Verificado] ([Meta for Developers](https://developers.facebook.com/docs/marketing-api/advantage-campaigns)). Qué hacer: Faro debe construir sobre `OUTCOME_LEADS` / Advantage+ y nunca sobre ASC.
+2. **Advantage+ es el default para Leads, y la API ya no crea campañas ASC/AAC.** API v24.0 dejó de crearlas, v25.0 falla al intentarlo y v26.0 bloquea la edición de las legacy [Verificado] ([Meta for Developers](https://developers.facebook.com/docs/marketing-api/advantage-campaigns)). Qué hacer: Trazalo debe construir sobre `OUTCOME_LEADS` / Advantage+ y nunca sobre ASC.
 3. **"Aprendizaje limitado" es casi seguro y no es una penalización.** Meta lo describe así explícitamente [Verificado] ([Meta Help](https://en-gb.facebook.com/business/help/269269737396981)). Salir del aprendizaje exige un costo por evento ≤ USD 0,70–1,70 [Cálculo]. Qué hacer: consolidar en un solo conjunto, optimizar un evento alcanzable y juzgar por CPQL.
-4. **La métrica de decisión es CPQL = CPL ÷ tasa de calificación, no el CPL.** Un anuncio con el doble de CPL puede salir a mitad de CPQL [Cálculo]. Qué hacer: Faro atribuye cada `lead_calificado` de Dapta al anuncio con UTMs, `fbclid` o `ctwa_clid`.
-5. **La atribución se acortó el 12 ene 2026.** Desaparecieron las ventanas de 7 y 28 días por vista; el default sigue en 7d clic + 1d vista [Verificado] ([Meta for Developers, 16 oct 2025](https://developers.facebook.com/blog/post/2025/10/16/ads-insights-api-metric-availability-updates/)). Qué hacer: comparar siempre lo que reporta Meta con lo que mide Faro por UTM.
+4. **La métrica de decisión es CPQL = CPL ÷ tasa de calificación, no el CPL.** Un anuncio con el doble de CPL puede salir a mitad de CPQL [Cálculo]. Qué hacer: Trazalo atribuye cada `lead_calificado` de Dapta al anuncio con UTMs, `fbclid` o `ctwa_clid`.
+5. **La atribución se acortó el 12 ene 2026.** Desaparecieron las ventanas de 7 y 28 días por vista; el default sigue en 7d clic + 1d vista [Verificado] ([Meta for Developers, 16 oct 2025](https://developers.facebook.com/blog/post/2025/10/16/ads-insights-api-metric-availability-updates/)). Qué hacer: comparar siempre lo que reporta Meta con lo que mide Trazalo por UTM.
 6. **"Conversion leads" (optimizar por etapas del CRM) no aplica hoy a Mokub.** Exige formularios instantáneos y ≥200 leads/mes [Verificado] ([Meta Developers](https://developers.facebook.com/documentation/ads-commerce/conversions-api/conversion-leads-integration.md)). Qué hacer: enviar `QualifiedLead` por la Conversions API (web o Business Messaging) para **medir**, no para optimizar.
 7. **El costo de WhatsApp cambió dos veces.** Desde el 1 jul 2025 se cobra por mensaje entregado. Desde el 1 oct 2026 se cobran los mensajes de servicio por encima de 1.000 al mes y los de utilidad dentro de la ventana de 24 h [Verificado] ([WhatsApp Pricing](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing.md)). Qué hacer: favorecer que el primer contacto entre por click-to-WhatsApp, cuya ventana gratuita dura "hasta 7 días".
 8. **La segmentación detallada se encogió.** Las exclusiones por intereses desaparecieron el 31 mar 2025 y desde el 15 ene 2026 dejaron de entregar los conjuntos con opciones retiradas [Práctica] ([Social Media Today](https://www.socialmediatoday.com/news/meta-removes-more-detailed-ad-targeting-options-facebook-instagram/757856/)). Qué hacer: audiencia amplia con controles mínimos (país, edad mínima, idioma) y exclusiones solo por públicos personalizados.
-9. **Meta ya ofrece conectores oficiales de IA.** El servidor MCP y el Ads CLI salieron el 29 abr 2026; crean todo en PAUSADO y, desde el 16 jul 2026, admiten reglas de administrador [Verificado] ([Meta for Business](https://www.facebook.com/business/news/meta-ads-ai-connectors)). Qué hacer: Faro debe preferir vías oficiales, crear todo en pausa y replicar los límites de presupuesto en su propio código.
+9. **Meta ya ofrece conectores oficiales de IA.** El servidor MCP y el Ads CLI salieron el 29 abr 2026; crean todo en PAUSADO y, desde el 16 jul 2026, admiten reglas de administrador [Verificado] ([Meta for Business](https://www.facebook.com/business/news/meta-ads-ai-connectors)). Qué hacer: Trazalo debe preferir vías oficiales, crear todo en pausa y replicar los límites de presupuesto en su propio código.
 10. **El riesgo legal más concreto está en WhatsApp, no en el anuncio.** La Ley 1581 exige autorización previa, expresa e informada, y la SIC multó a Movistar con COP 670 millones por mensajes comerciales (incluido WhatsApp) sin autorización [Práctica] ([Vanguardia, 29 oct 2025](https://www.vanguardia.com/colombia/2025/10/29/multa-millonaria-a-movistar-por-bombardear-a-usuarios-con-llamadas-y-mensajes/)). Qué hacer: aviso de privacidad en el primer turno del agente, prueba de la aceptación guardada, y seguimientos proactivos dentro de los horarios de la Ley 2300.
 
 ---
@@ -57,7 +57,7 @@ En la interfaz unificada conviven dos tipos de ajuste. Los **controles de audien
 
 **Explicación.** Hay tres familias de destino, y cada una tiene un problema distinto para Mokub.
 
-La **web** (página de diagnóstico de Faro o mokub.co) usa el objetivo Leads, o Tráfico, con meta de *landing page views*, y los eventos `Lead`/`Contact` por píxel y CAPI. Si se optimiza por clics o LPV, conviene quitar Audience Network por el tráfico de baja calidad [Práctica] ([Jon Loomer, jun 2025](https://www.jonloomer.com/advantage-plus-campaign/)). No se obtuvo la definición oficial de LPV frente a clic en enlace (LPV exige que la página cargue con el píxel).
+La **web** (página de diagnóstico de Trazalo o mokub.co) usa el objetivo Leads, o Tráfico, con meta de *landing page views*, y los eventos `Lead`/`Contact` por píxel y CAPI. Si se optimiza por clics o LPV, conviene quitar Audience Network por el tráfico de baja calidad [Práctica] ([Jon Loomer, jun 2025](https://www.jonloomer.com/advantage-plus-campaign/)). No se obtuvo la definición oficial de LPV frente a clic en enlace (LPV exige que la página cargue con el píxel).
 
 Los **formularios instantáneos** dan volumen barato, pero en B2B SaaS su conversión a SQL es **35–55 % menor** que la de una landing, aunque el CPL sea más bajo [Práctica, agencia sin metodología pública] ([GrowthSpree, 22 may 2026](https://www.growthspreeofficial.com/blogs/meta-ads-benchmarks-2026-b2b-saas-b2b-cpm-cpc-cpl-vertical)). Meta ofrece formularios de "mayor intención" con pantalla de revisión, verificación por SMS, email de trabajo obligatorio y lógica condicional [Verificado, de segunda mano] ([Zapier](https://zapier.com/de/blog/meta-guide-to-better-lead-quality/)). La meta **"Conversion leads"**, que optimiza por leads que avanzan en el CRM, solo es compatible con Lead Ads. Exige **≥200 leads/mes**, una etapa con conversión de 1–40 % dentro de 28 días, carga diaria de datos y, en general, 2–4 semanas de aprendizaje [Verificado] ([Meta Developers](https://developers.facebook.com/documentation/ads-commerce/conversions-api/conversion-leads-integration.md)). Datahash habla de ~250 leads/mes ([Datahash](https://support.datahash.com/portal/en/kb/articles/meta-capi-for-crm)); **la cifra oficial (200) es la que se usa**. En una prueba A/B de Meta con 1.031 anunciantes (28 jul–11 ago 2025), Conversion leads dio en promedio −21 % de costo por lead de calidad. Zapier reporta −15 % con otro corte [Práctica, cita datos de Meta] ([Make](https://www.make.com/en/blog/meta-make-conversions-api-for-crm); [Zapier](https://zapier.com/blog/meta-guide-to-better-lead-quality/)). **Contradicción:** el FAQ de Meta menciona "Instant Forms or Website Forms", pero la página principal dice "solo Instant Forms" ([FAQ](https://developers.facebook.com/documentation/ads-commerce/conversions-api/conversion-leads-integration/faq)).
 
@@ -69,7 +69,7 @@ Los anuncios de llamada y "Ventas" con un evento personalizado de lead calificad
 
 | Fase | Condición de entrada | Objetivo / meta | Qué se mide |
 |---|---|---|---|
-| 0 | Sin datos | (a) Leads/Tráfico → *landing page views* hacia la página de diagnóstico, sin Audience Network; o (b) CTWA → conversaciones (o "Leads" de mensajería si está disponible) | `Lead`, `Contact` y `QualifiedLead` en Faro; CPQL |
+| 0 | Sin datos | (a) Leads/Tráfico → *landing page views* hacia la página de diagnóstico, sin Audience Network; o (b) CTWA → conversaciones (o "Leads" de mensajería si está disponible) | `Lead`, `Contact` y `QualifiedLead` en Trazalo; CPQL |
 | 1 | ≥10–15 leads o chats calificados por semana | Meta *Leads* (evento `Lead` del sitio) o "Leads" de mensajería; aceptar learning limited | CPQL, tasa de calificación |
 | 2 | Cientos de leads/mes con estados de CRM | Conversion leads (si se usan formularios instantáneos) o evento personalizado de lead calificado | Costo por reunión y por propuesta |
 
@@ -145,11 +145,11 @@ Registro de copy: tuteo neutro, "pyme" y "clientes potenciales" en lugar de "lea
 **Recomendación para Mokub.** El flujo de datos mínimo es este [Inferencia]:
 
 1. **Página de diagnóstico.** Píxel + CAPI con `Lead` (envío del diagnóstico) y `Contact` (clic a WhatsApp), deduplicados con `event_id`.
-2. **Faro guarda los identificadores** en la sesión y los pasa al registro de WhatsApp: `fbclid` → `fbc`, `fbp`, UTMs, email y teléfono.
+2. **Trazalo guarda los identificadores** en la sesión y los pasa al registro de WhatsApp: `fbclid` → `fbc`, `fbp`, UTMs, email y teléfono.
 3. **UTMs estándar:** `utm_source=meta&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}`. Los parámetros dinámicos de Meta no se reverificaron en la documentación.
-4. **Cuando Dapta marca `lead_calificado=true`,** Faro envía `QualifiedLead` por CAPI web (`action_source: "website"` o `"system_generated"`, con el `event_time` real, `fbc`, `fbp`, `em` y `ph` hasheados y `external_id`). En CTWA lo envía por CAPI for Business Messaging con `ctwa_clid`.
+4. **Cuando Dapta marca `lead_calificado=true`,** Trazalo envía `QualifiedLead` por CAPI web (`action_source: "website"` o `"system_generated"`, con el `event_time` real, `fbc`, `fbp`, `em` y `ph` hasheados y `external_id`). En CTWA lo envía por CAPI for Business Messaging con `ctwa_clid`.
 5. **En Events Manager,** crear una conversión personalizada sobre `QualifiedLead` para reportar el CPQL por anuncio.
-6. **Semanalmente,** comparar lo que reporta Meta (7d clic + 1d vista) con lo que ve Faro por UTM. Una brecha grande indica conversiones por vista, problemas de deduplicación o tracking roto.
+6. **Semanalmente,** comparar lo que reporta Meta (7d clic + 1d vista) con lo que ve Trazalo por UTM. Una brecha grande indica conversiones por vista, problemas de deduplicación o tracking roto.
 
 La métrica de decisión es **CPQL = gasto ÷ leads calificados = CPL ÷ tasa de calificación** [Cálculo]. Ejemplo:
 
@@ -215,7 +215,7 @@ Con muestras chicas la incertidumbre es enorme. 3 calificados de 10 leads (30 %)
 - **CTR:** 0,8–1,5 %.
 - **CPC:** USD 0,15–0,60, derivado como CPM ÷ 1.000 ÷ CTR.
 
-Los CPL de EE. UU. no se trasladan a Colombia, porque el CPM es 5–6 veces más bajo y el ticket de Mokub se parece más a servicios profesionales que a SaaS. **La línea base real de CPL, tasa de calificación y CPQL hay que medirla en las semanas 1–4** y guardarla en Faro como referencia interna.
+Los CPL de EE. UU. no se trasladan a Colombia, porque el CPM es 5–6 veces más bajo y el ticket de Mokub se parece más a servicios profesionales que a SaaS. **La línea base real de CPL, tasa de calificación y CPQL hay que medirla en las semanas 1–4** y guardarla en Trazalo como referencia interna.
 
 ---
 
@@ -245,7 +245,7 @@ Los CPL de EE. UU. no se trasladan a Colombia, porque el CPM es 5–6 veces más
 3. **Ice breakers que filtren intención:** "Quiero automatizar ventas con IA", "Ver un ejemplo", "Hablar con alguien".
 4. **El agente califica en 2–3 preguntas** (empresa, problema, plazo o presupuesto) y pasa a un humano solo los leads calificados.
 5. **Vigilar el volumen mensual de mensajes de servicio** para no cruzar los 1.000 sin método de pago. Sin él, Meta deja de entregar.
-6. **Si Dapta se cae, se pierde la FEP de ese lead.** Faro debe alertar.
+6. **Si Dapta se cae, se pierde la FEP de ese lead.** Trazalo debe alertar.
 7. **Comparar web frente a CTWA** por CPQL, no por costo por conversación.
 
 ---
@@ -308,13 +308,13 @@ Sobre la apertura a terceros: según Relevant Audience, el MCP se abrió a cualq
 - **TikTok, aplicable también a Meta:** las reglas se evalúan por intervalos, así que el umbral debe ponerse por debajo del valor real ([TikTok Ads Help](https://ads.tiktok.com/resources/help/article/faqs-for-automated-rules)).
 - **Fase de aprendizaje:** un Client Partner de Meta aconseja recordársela al agente, y la fuente sugiere limitar las ediciones de presupuesto o audiencia a **1 cada 24 h** (consejo, no regla) [Práctica] ([mcp.directory](https://mcp.directory/blog/meta-ads-cli-mcp)).
 
-**Recomendación para Mokub/Faro [Inferencia].** El propio diseño de Meta (todo creado en pausa más reglas de administrador) valida la política de Faro. Orden de valor según la evidencia:
+**Recomendación para Mokub/Trazalo [Inferencia].** El propio diseño de Meta (todo creado en pausa más reglas de administrador) valida la política de Trazalo. Orden de valor según la evidencia:
 
 1. Generar conceptos y variantes revisados por humanos que "no parezcan IA genérica".
 2. Reportes y anomalías explicadas en lenguaje simple.
 3. *Stop-loss*.
 
-La operación autónoma de presupuesto y estructura es lo menos probado y lo más riesgoso. Faro debe:
+La operación autónoma de presupuesto y estructura es lo menos probado y lo más riesgoso. Trazalo debe:
 
 - Preferir la Marketing API con una app propia revisada, o el MCP y el CLI oficiales, nunca conectores no oficiales.
 - Pedir el permiso más estrecho posible (sin el nivel financiero para el agente).
@@ -333,7 +333,7 @@ La operación autónoma de presupuesto y estructura es lo menos probado y lo má
 | Ajustar a los 3 días | Cada cambio reinicia el aprendizaje | Máximo 1 edición cada 3–7 días, en lote | [Práctica] ([AdAdvisor](https://adadvisor.ai/blog/how-to-run-facebook-ads-on-a-tight-budget-in-2026)) |
 | Juzgar con pocos datos | Ruido de ±60 % en el CPA con 10 conversiones | Umbrales del capítulo 7 | [Cálculo] |
 | Optimizar por la métrica barata equivocada | Clics y chats sin intención | Evento alcanzable más decisión por CPQL | [Práctica] ([BrightBid](https://brightbid.com/blog/b2b-meta-ads-strategy-2026); [CustomerLabs](https://www.customerlabs.com/blog/why-meta-algorithm-chases-chatters-not-buyers-for-ctwa-ads)) |
-| Tracking deficiente | Conversiones subreportadas, "learning limited" y malas decisiones | Píxel + CAPI deduplicados y comparación con Faro | [Práctica] ([AdManage](https://admanage.ai/blog/facebook-ads-learning-phase-guide)) |
+| Tracking deficiente | Conversiones subreportadas, "learning limited" y malas decisiones | Píxel + CAPI deduplicados y comparación con Trazalo | [Práctica] ([AdManage](https://admanage.ai/blog/facebook-ads-learning-phase-guide)) |
 | Variaciones cosméticas como "pruebas" | Andromeda las trata como el mismo anuncio | Conceptos distintos (capítulo 4) | [Verificado] ([Meta](https://www.facebook.com/business/m/small-business/creative-differentiation)) |
 | Microgestionar el reparto desigual entre anuncios | No es un problema en sí | Crear anuncios nuevos y distintos | [Práctica] ([Jon Loomer](https://www.jonloomer.com/tag/meta-advertising-general/page/2/)) |
 | Responder tarde al lead | Contactar en la primera hora multiplicaba ~7 veces la probabilidad de calificar (estudio de 2011, antiguo) | Agente de Dapta en segundos y humano en minutos para los calificados | [Práctica] ([HBR, mar 2011](https://hbr.org/2011/03/the-short-life-of-online-sales-leads)) |
@@ -354,7 +354,7 @@ Todo este plan es **[Inferencia]** construida a partir de los capítulos anterio
 | Campaña | "MOKUB_AGENTES_CO_DIAG": objetivo **Clientes potenciales** (Advantage+ leads), presupuesto de campaña, categoría especial NONE | "MOKUB_AGENTES_CO_CTWA": objetivo Clientes potenciales (o Engagement → WhatsApp, según lo que exista en Ads Manager) con destino WhatsApp |
 | Presupuesto | **40.000 COP/día** (≈ USD 10) | **25.000 COP/día** (≈ USD 6) |
 | Conjunto | 1 conjunto. Colombia; edad mínima 25 (control); español; Advantage+ audience sin intereses o con 2–3 sugerencias; ubicaciones Advantage+ **sin Audience Network**; excluir los públicos personalizados de clientes y de leads de los últimos 30 días | 1 conjunto con los mismos controles; número de Dapta; secuencia de bienvenida con 3 *ice breakers* |
-| Meta de rendimiento | **Landing page views** hacia la página de diagnóstico de Faro (con UTMs), pasando a **Leads** (evento `Lead`) cuando haya ≥10–15 leads/semana | Conversaciones (o "Leads" de mensajería si está disponible) |
+| Meta de rendimiento | **Landing page views** hacia la página de diagnóstico de Trazalo (con UTMs), pasando a **Leads** (evento `Lead`) cuando haya ≥10–15 leads/semana | Conversaciones (o "Leads" de mensajería si está disponible) |
 | Anuncios | 4–5: los 3 ángulos de abajo más 1–2 variantes de formato del ángulo más fuerte | Los 2 mejores conceptos de la campaña A, adaptados a "Escríbenos por WhatsApp" |
 | Condición para activar | Tracking verificado (checklist) | Dapta guarda `referral`/`ctwa_clid`, vínculo página–WABA aprobado y aviso de privacidad activo |
 
@@ -386,24 +386,24 @@ Revisar cada pieza antes de publicar: nada de "garantizado", "duplica" ni "reemp
 | Capa | Métrica | Fuente | Cuándo se puede juzgar |
 |---|---|---|---|
 | Creativo | CTR de enlace, hook rate (reproducciones de 3 s ÷ impresiones), frecuencia a 7 días | Meta | 3.000–8.000 impresiones por anuncio |
-| Página | LPV → `Lead` (CVR), LPV → clic a WhatsApp | Faro + Meta | ~100 clics por anuncio |
-| Conversación | Chats iniciados, % que responde el filtro, % `lead_calificado` | Dapta/Faro | Acumulado semanal |
-| Negocio | **CPQL**, costo por llamada agendada, llamadas realizadas, propuestas | Faro | Acumulado; decisión bayesiana con ≥20 leads |
-| Salud | EMQ, brecha Meta vs Faro, rechazos, tiempo de respuesta del agente, mensajes de servicio del mes | Events Manager, Dapta | Semanal |
+| Página | LPV → `Lead` (CVR), LPV → clic a WhatsApp | Trazalo + Meta | ~100 clics por anuncio |
+| Conversación | Chats iniciados, % que responde el filtro, % `lead_calificado` | Dapta/Trazalo | Acumulado semanal |
+| Negocio | **CPQL**, costo por llamada agendada, llamadas realizadas, propuestas | Trazalo | Acumulado; decisión bayesiana con ≥20 leads |
+| Salud | EMQ, brecha Meta vs Trazalo, rechazos, tiempo de respuesta del agente, mensajes de servicio del mes | Events Manager, Dapta | Semanal |
 
 ### Cronograma de las primeras 4 semanas
 
 | Semana | Acciones | Decisiones |
 |---|---|---|
-| 0 (preparación, 3–5 días) | Píxel + CAPI con `Lead` y `Contact` deduplicados; Faro guarda UTMs, `fbclid`/`fbc`, `fbp`; endpoint `QualifiedLead`; aviso de privacidad en el agente; públicos de exclusión; límite de gasto de la cuenta; grabar 4–6 videos del fundador y 2 demos | Fijar el **CPQL tope provisional** (sin benchmark, lo fija Mokub según lo que vale una llamada para su ticket) |
-| 1 | Lanzar la campaña A (40.000 COP/día) con 4–5 anuncios. No editar en 7 días salvo *stop-loss* automático | Solo verificar el tracking (la brecha Meta vs Faro debe ser explicable) |
+| 0 (preparación, 3–5 días) | Píxel + CAPI con `Lead` y `Contact` deduplicados; Trazalo guarda UTMs, `fbclid`/`fbc`, `fbp`; endpoint `QualifiedLead`; aviso de privacidad en el agente; públicos de exclusión; límite de gasto de la cuenta; grabar 4–6 videos del fundador y 2 demos | Fijar el **CPQL tope provisional** (sin benchmark, lo fija Mokub según lo que vale una llamada para su ticket) |
+| 1 | Lanzar la campaña A (40.000 COP/día) con 4–5 anuncios. No editar en 7 días salvo *stop-loss* automático | Solo verificar el tracking (la brecha Meta vs Trazalo debe ser explicable) |
 | 2 | Leer CTR y hook rate. Pausar perdedores claros según las reglas. Agregar un lote de 2–3 conceptos nuevos de una vez. Revisar la calidad de los leads con el agente | Recalibrar el CPQL tope con los datos reales. Si hay ≥10–15 leads/semana, proponer el cambio de meta LPV → Leads (aprobación) |
 | 3 | Si se cumplen sus condiciones, proponer la campaña B CTWA (25.000 COP/día, aprobación). Si la A tiene CPQL estable 7 días, proponer +20 % (aprobación) | Elegir entre cambio de meta, campaña B o escalar: **un solo cambio grande por semana** |
 | 4 | Revisión semanal completa. Comparar el CPQL de A y B de forma direccional: con menos de ~78 leads por brazo no hay conclusión formal (capítulo 7) | Definir la línea base interna (CPM, CTR, CVR, CPL, tasa de calificación, CPQL) y el plan del mes 2: continuar, pivotar el destino o abrir la oferta de landing pages |
 
 ---
 
-## 4. Reglas para el copiloto de IA (Faro)
+## 4. Reglas para el copiloto de IA (Trazalo)
 
 **Parámetros.** `CPQL_tope` y `CPL_tope` los fija Mokub (no hay benchmark confiable). Mientras no existan, se usan los provisionales de la semana 0. Todos los umbrales marcados **[Inferido]** son propuestas de los investigadores; los marcados **[Fuente]** vienen de una práctica o un documento citado. Las ventanas se evalúan por días completos, salvo que se indique otra cosa. Cada acción queda en el registro de auditoría con: quién la hizo, el valor antes y después, la métrica y la ventana que la justificaron, y un botón de revertir.
 
@@ -413,20 +413,20 @@ Revisar cada pieza antes de publicar: nada de "garantizado", "duplica" ni "reemp
 - Como máximo un cambio de presupuesto o audiencia por conjunto cada 24 h, con al menos 72 h para juzgar [Fuente: consejo citado en [mcp.directory](https://mcp.directory/blog/meta-ads-cli-mcp)].
 - El agente nunca reactiva lo que pausó un humano.
 - Las entidades nuevas se crean en PAUSED [Fuente: diseño del MCP de Meta].
-- Faro usa el permiso más estrecho posible, sin el nivel financiero.
+- Trazalo usa el permiso más estrecho posible, sin el nivel financiero.
 
 ### 4.1 Acciones automatizables (solo bajan gasto o solo alertan)
 
 | regla | condición medible | acción | umbral mínimo de datos | riesgo |
 |---|---|---|---|---|
 | Stop-loss de anuncio sin leads | Gasto del anuncio ≥ 2× `CPL_tope` y 0 eventos `Lead`/conversaciones en los últimos 3 días, evaluando cada día por separado | Pausar el anuncio y notificar | ≥3 días completos activos y gasto ≥ 2× `CPL_tope` [Fuente: TheOptimizer, 3 días; múltiplo 1,5–2× propuesto en las notas, Inferido] | Pausar un anuncio es un cambio de creativo que puede reiniciar el aprendizaje; falso positivo si hay retraso de atribución |
-| Stop-loss por calidad | Gasto del anuncio ≥ 2× `CPQL_tope` y 0 `lead_calificado` en Faro | Pausar el anuncio y notificar | Gasto ≥ 2× `CPQL_tope` [Inferido] | Calificación tardía del agente; revisar que Dapta no tenga leads pendientes |
+| Stop-loss por calidad | Gasto del anuncio ≥ 2× `CPQL_tope` y 0 `lead_calificado` en Trazalo | Pausar el anuncio y notificar | Gasto ≥ 2× `CPQL_tope` [Inferido] | Calificación tardía del agente; revisar que Dapta no tenga leads pendientes |
 | Creativo perdedor por CTR | CTR de enlace < 50 % del CTR del líder del conjunto **y** límite superior de Wilson al 95 % < CTR del líder | Pausar el anuncio | ≥5.000 impresiones del anuncio [Inferido, sobre el cálculo de ~7.700 impresiones para detectar 1 % vs 1,5 %] | Un CTR bajo puede venir con mejor calificación; no aplicar si el anuncio tiene un CPQL mejor que la mediana |
 | Alerta de fatiga | Frecuencia a 7 días > 3 en frío **y** CTR de enlace ≥20 % menor que sus primeros 7 días; o estado de Meta "Creative fatigue" (costo por resultado ≥ 2×) | Alertar, etiquetar el anuncio "fatiga" y pedir un concepto nuevo (no pausar si no hay reemplazo aprobado) | ≥1.000 impresiones en cada ventana de 7 días [Inferido]; frecuencia 2,5–3 y caída de CTR 20 % [Fuente: Segwise]; 2× [Fuente: Meta, vía tercero] | Ruido de CTR con poco volumen; pausar sin reemplazo deja el conjunto con un solo anuncio |
 | Caída de conversión | CVR (hoy + ayer) < 75 % de la CVR de hace 2–3 días | **Solo notificar**, máximo una vez al día | Gasto > USD 10 (≈ 41.000 COP) en ambos periodos [Fuente: Bïrch] | Pocas conversiones por día; casi siempre es ruido a este presupuesto |
 | Bajar presupuesto por CPQL alto | CPQL de 7 días > 1,5× `CPQL_tope` | Reducir el presupuesto de la campaña 20 % (sin bajar del mínimo operativo de 20.000 COP/día) y notificar | ≥7 días desde el último cambio y gasto ≥ 2× `CPQL_tope` en la ventana [Inferido] | Un recorte >20 % puede reiniciar el aprendizaje [Práctica]; con pocos leads el CPQL es muy volátil |
 | Sobregasto | Gasto del día > 120 % de lo esperado a esa hora; o gasto acumulado del mes ≥ límite fijado | Alertar; si se supera el tope diario de la campaña o el mensual de la cuenta, pausar la campaña | Desde la primera hora del día [Fuente: patrón de las notas, alerta del +20 %] | Meta puede gastar hasta un poco más del diario en días puntuales; no pausar por variaciones normales del día |
-| Tracking roto | 0 eventos `Lead` en Meta en 48 h mientras Faro registra ≥2 leads con UTM de Meta; o EMQ en caída fuerte; o brecha Meta vs Faro > 50 % en 7 días | Alertar con diagnóstico (píxel, CAPI, deduplicación) | ≥2 leads en Faro en la ventana [Inferido] | Las diferencias por ventana de atribución son normales; no confundirlas con una falla |
+| Tracking roto | 0 eventos `Lead` en Meta en 48 h mientras Trazalo registra ≥2 leads con UTM de Meta; o EMQ en caída fuerte; o brecha Meta vs Trazalo > 50 % en 7 días | Alertar con diagnóstico (píxel, CAPI, deduplicación) | ≥2 leads en Trazalo en la ventana [Inferido] | Las diferencias por ventana de atribución son normales; no confundirlas con una falla |
 | Agente de WhatsApp caído o sin atribución | Mensajes entrantes desde CTWA sin respuesta del agente en > 15 min; o leads CTWA sin `referral`/`ctwa_clid` guardado | Alertar; si no responde en > 2 h, pausar la campaña CTWA | 1 evento basta [Inferido]. La ventana gratuita exige responder dentro de 24 h [Fuente: Meta] | Perder la ventana gratuita y el lead; pausar de más si la caída es momentánea |
 | Cupo de mensajes de servicio | Mensajes de servicio del mes ≥ 800 de los 1.000 gratis por número | Alertar (aviso de costo y de método de pago) | Conteo mensual [Fuente: Meta, cobro desde el 1 oct 2026; el 80 % es Inferido] | Sin método de pago, Meta deja de entregar los mensajes que superan el cupo |
 | Rechazo o restricción | Anuncio rechazado, cuenta con restricción o aviso de política | Alertar con el motivo; no reenviar automáticamente | 1 evento | Reenviar sin corregir puede escalar la restricción |
@@ -436,12 +436,12 @@ Revisar cada pieza antes de publicar: nada de "garantizado", "duplica" ni "reemp
 
 ### 4.2 Acciones que requieren aprobación humana (suben gasto o cambian estrategia)
 
-Faro las **propone** con la evidencia y el riesgo, y un humano aprueba.
+Trazalo las **propone** con la evidencia y el riesgo, y un humano aprueba.
 
 | regla | condición medible | acción propuesta | umbral mínimo de datos | riesgo |
 |---|---|---|---|---|
 | Escalado vertical | CPQL de 7 días < `CPQL_tope` y estable (dos ventanas seguidas de 7 días bajo el tope) | Subir el presupuesto de la campaña ≤20 %, como máximo una vez cada 3–7 días, sin pasar de 50.000 COP/día por campaña | ≥7 días desde el último cambio y ≥5 leads calificados en 14 días [Inferido]; tamaño del paso ≤20 % [Fuente: Práctica]; +15 % con piso de rendimiento [Fuente: Bïrch] | Reinicio del aprendizaje; el CPQL con pocos leads tiene un error de ±60 % |
-| Activar entidades nuevas | Toda campaña, conjunto o anuncio creado por Faro (queda en PAUSED) | Activar | Checklist de políticas y tracking completo | Gasto en piezas no revisadas; rechazo por política |
+| Activar entidades nuevas | Toda campaña, conjunto o anuncio creado por Trazalo (queda en PAUSED) | Activar | Checklist de políticas y tracking completo | Gasto en piezas no revisadas; rechazo por política |
 | Publicar creativo o copy nuevo | Concepto nuevo, generado por IA o por humanos | Subir en lote semanal al conjunto | Revisión de marca, políticas y precio | Atributos personales, promesas irreales, IA que se nota o que altera precios |
 | Cambiar la meta de optimización | ≥10–15 leads (o chats calificados) por semana durante 2 semanas | LPV → Leads, o conversaciones → Leads de mensajería | 2 semanas consecutivas sobre el umbral [Inferido, de la escalera del capítulo 3] | Reinicio total del aprendizaje y alza temporal del CPL |
 | Nueva campaña o canal (por ejemplo, CTWA) | Condiciones técnicas cumplidas (`referral` guardado, vínculo página–WABA, aviso de privacidad) | Crear la campaña B con 20.000–25.000 COP/día | La campaña A con ≥2 semanas de datos [Inferido] | Divide la señal; sube el gasto total |
@@ -460,8 +460,8 @@ Faro las **propone** con la evidencia y el riesgo, y un humano aprueba.
 ### Lanzamiento (antes de gastar el primer peso)
 
 - [ ] Página vinculada al número de WhatsApp de Dapta; solicitud entre portafolios aprobada por el dueño del WABA.
-- [ ] Píxel instalado en mokub.co y en la página de diagnóstico de Faro; CAPI enviando `Lead` y `Contact` con `event_id` compartido (deduplicación verificada en Events Manager).
-- [ ] Faro captura UTMs, `fbclid` → `fbc`, `fbp`, email y teléfono (E.164, +57) y los lleva al registro del lead en WhatsApp.
+- [ ] Píxel instalado en mokub.co y en la página de diagnóstico de Trazalo; CAPI enviando `Lead` y `Contact` con `event_id` compartido (deduplicación verificada en Events Manager).
+- [ ] Trazalo captura UTMs, `fbclid` → `fbc`, `fbp`, email y teléfono (E.164, +57) y los lleva al registro del lead en WhatsApp.
 - [ ] Endpoint de `QualifiedLead` probado (web o Business Messaging) y conversión personalizada creada en Events Manager.
 - [ ] Dapta guarda `referral` (`source_id`, `ctwa_clid`) del primer mensaje, solo si se usa CTWA.
 - [ ] Agente de Dapta con 2–3 preguntas de calificación, aviso de privacidad en el primer turno, prueba de la aceptación guardada y palabra "BAJA" funcional.
@@ -473,7 +473,7 @@ Faro las **propone** con la evidencia y el riesgo, y un humano aprueba.
 - [ ] 4–5 anuncios de ángulos distintos, revisados contra la lista de frases prohibidas; landing coherente con el anuncio y el precio.
 - [ ] Mejoras de texto generativas desactivadas; mejoras de formato revisadas en vista previa.
 - [ ] UTMs dinámicas en todos los anuncios.
-- [ ] Límite de gasto de la cuenta, topes duros de Faro, permisos mínimos y registro de auditoría activos.
+- [ ] Límite de gasto de la cuenta, topes duros de Trazalo, permisos mínimos y registro de auditoría activos.
 - [ ] `CPL_tope` y `CPQL_tope` provisionales definidos.
 - [ ] Alguien abrió en un navegador las páginas del Help Center sobre fase de aprendizaje, cambios significativos y fatiga, y confirmó la redacción.
 
@@ -481,13 +481,13 @@ Faro las **propone** con la evidencia y el riesgo, y un humano aprueba.
 
 - [ ] Gasto vs plan; alertas y acciones automáticas de la semana (registro de auditoría).
 - [ ] Por anuncio: impresiones, CTR de enlace, hook rate, frecuencia a 7 días, CPL y leads calificados. ¿Cuáles ya superan el umbral mínimo de datos?
-- [ ] CPQL de la semana y acumulado, por campaña y por anuncio (Faro), y costo por llamada agendada.
-- [ ] Brecha entre lo que reporta Meta y lo que mide Faro por UTM; EMQ; eventos rechazados.
+- [ ] CPQL de la semana y acumulado, por campaña y por anuncio (Trazalo), y costo por llamada agendada.
+- [ ] Brecha entre lo que reporta Meta y lo que mide Trazalo por UTM; EMQ; eventos rechazados.
 - [ ] Estado de entrega: aprendizaje, aprendizaje limitado, "creative limited/fatigue", "contenido limitado".
 - [ ] Calidad conversacional: % de chats que completan el filtro, motivos de no calificación, tiempo de respuesta, mensajes de servicio del mes.
 - [ ] Rechazos de anuncios y avisos de política.
 - [ ] Lote de 2–3 conceptos nuevos listo para la semana siguiente.
-- [ ] Propuestas de Faro que esperan aprobación (presupuesto, meta, nuevas campañas): aprobar o rechazar con su motivo.
+- [ ] Propuestas de Trazalo que esperan aprobación (presupuesto, meta, nuevas campañas): aprobar o rechazar con su motivo.
 - [ ] Revisar los contactos proactivos de la semana contra la Ley 2300 (horarios, frecuencia, canal).
 - [ ] Actualizar la línea base interna (CPM, CTR, CVR, CPL, tasa de calificación, CPQL).
 

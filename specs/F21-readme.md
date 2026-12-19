@@ -1,10 +1,10 @@
 # F21 — README del repo público
 
 ## Objetivo
-Que un tercero entienda Faro, sus fuentes y sus supuestos de costo, y lo corra en local en 5 minutos. Cubre SPEC §14 F21 (P0).
+Que un tercero entienda Trazalo, sus fuentes y sus supuestos de costo, y lo corra en local en 5 minutos. Cubre SPEC §14 F21 (P0).
 
 ## Alcance
-- `README.md` en español: qué es Faro y cómo cubre el reto (requisito → feature → estado), arquitectura (stack, diagrama Mermaid, adapters y `*_MODE`, modelo de datos), fuentes y licencias con atribuciones, modelo de costo y tarifas, cumplimiento, cómo correr, capturas, resultados de cobertura, estructura del repo, cómo se construyó y limitaciones.
+- `README.md` en español: qué es Trazalo y cómo cubre el reto (requisito → feature → estado), arquitectura (stack, diagrama Mermaid, adapters y `*_MODE`, modelo de datos), fuentes y licencias con atribuciones, modelo de costo y tarifas, cumplimiento, cómo correr, capturas, resultados de cobertura, estructura del repo, cómo se construyó y limitaciones.
 - Cada comando del README se verifica desde cero en un worktree limpio (sin `.pglite`).
 - NIT de F13: `GET /api/metrics/receipt/[leadId]` y `/api/metrics/matrix` usan `requireAppAccess`; `/api/metrics/public` sigue pública.
 

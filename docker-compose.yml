@@ -1,4 +1,4 @@
-# Local demo: Faro + Postgres, panel behind the simple key "demo". Never use this file for a public deploy.
+# Local demo: Trazalo + Postgres, panel behind the simple key "demo". Never use this file for a public deploy.
 services:
   db:
     image: postgres:16-alpine

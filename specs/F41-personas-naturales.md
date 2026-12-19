@@ -1,6 +1,6 @@
 # F41 · Escribirles también a personas naturales y a correos personales
 
-**Prioridad:** P0. **Contexto:** durante el 30X Hackathon, Faro solo escribía de forma automática a personas jurídicas con un buzón genérico (info@, contacto@…), como lo pedía el reto (SPEC §8). El hackathon terminó y el dueño decidió escribirles también a personas naturales: comerciantes inscritos en RUES, contratistas de SECOP y prestadores de REPS. Hoy hay unas 2.600 con correo, casi todas con un correo personal (gmail, hotmail). La tanda diaria solo encuentra 350 candidatos.
+**Prioridad:** P0. **Contexto:** durante el 30X Hackathon, Trazalo solo escribía de forma automática a personas jurídicas con un buzón genérico (info@, contacto@…), como lo pedía el reto (SPEC §8). El hackathon terminó y el dueño decidió escribirles también a personas naturales: comerciantes inscritos en RUES, contratistas de SECOP y prestadores de REPS. Hoy hay unas 2.600 con correo, casi todas con un correo personal (gmail, hotmail). La tanda diaria solo encuentra 350 candidatos.
 
 **Decisión del dueño (2026-11-03), con el riesgo explicado:** la Ley 1581 pide autorización para tratar datos personales con fines comerciales, salvo los datos públicos, y la SIC sanciona el uso de bases sin autorización. El dueño asume ese riesgo.
 

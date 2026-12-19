@@ -5,7 +5,7 @@ import { NewProfile } from "@/features/hunts/ui/new-profile";
 import { requireAppAccess } from "@/lib/app-access";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Nuevo perfil · Faro", robots: { index: false } };
+export const metadata: Metadata = { title: "Nuevo perfil · Trazalo", robots: { index: false } };
 
 export default async function NewProfilePage() {
   const jar = await cookies();

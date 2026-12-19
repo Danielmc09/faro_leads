@@ -6,7 +6,7 @@ import { getEnv } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
-/** WhatsApp sequence CSV for Dapta. 404 unless WHATSAPP_ENABLED=true. Nothing is sent from Faro. */
+/** WhatsApp sequence CSV for Dapta. 404 unless WHATSAPP_ENABLED=true. Nothing is sent from Trazalo. */
 export async function GET(req: Request) {
   const denied = requireAppAccess(req);
   if (denied) return denied;
@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   return new Response(out.csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="faro-whatsapp-secuencia.csv"',
+      "Content-Disposition": 'attachment; filename="trazalo-whatsapp-secuencia.csv"',
       "X-Rows": String(out.rows),
       "X-Skipped": String(sel.skipped.length),
       "X-Next-Allowed-At": sel.nextAllowedAt?.toISOString() ?? "",

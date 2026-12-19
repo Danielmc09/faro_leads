@@ -1,6 +1,6 @@
 # F40 · La oferta de cada búsqueda usa los precios de "Tu oferta"
 
-**Prioridad:** P0. **Contexto:** al crear una búsqueda, Faro guarda en `icp_profiles.offer` una copia de los servicios elegidos (F26). Esa copia gana sobre "Tu oferta" en el correo, el diagnóstico `/d` y los datos que van a Dapta. Todas las búsquedas de producción se crearon con el catálogo viejo ("450usd", "Desde USD 3.000", "Desde USD 450"). El 3 de noviembre se cargaron en "Tu oferta" los 8 servicios de mokub.co en pesos, pero ningún correo nuevo los usaría: saldrían los precios viejos en USD.
+**Prioridad:** P0. **Contexto:** al crear una búsqueda, Trazalo guarda en `icp_profiles.offer` una copia de los servicios elegidos (F26). Esa copia gana sobre "Tu oferta" en el correo, el diagnóstico `/d` y los datos que van a Dapta. Todas las búsquedas de producción se crearon con el catálogo viejo ("450usd", "Desde USD 3.000", "Desde USD 450"). El 3 de noviembre se cargaron en "Tu oferta" los 8 servicios de mokub.co en pesos, pero ningún correo nuevo los usaría: saldrían los precios viejos en USD.
 
 ## Alcance
 1. **Elegir sigue siendo de la búsqueda; el texto y el precio, del catálogo.** `loadEffectiveOffer` cambia a esto:

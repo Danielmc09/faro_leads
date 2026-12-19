@@ -118,14 +118,14 @@ async function messageByProvider(db: AppDb, data: Record<string, unknown>) {
   return (await db.select().from(messages).where(eq(messages.id, ev.messageId)).limit(1))[0];
 }
 
-/** F59 · Delivery failure notice (bounce) sent back to the team mailbox when Faro sends by SMTP. */
+/** F59 · Delivery failure notice (bounce) sent back to the team mailbox when Trazalo sends by SMTP. */
 const BOUNCE_FROM = /^(mailer-daemon|postmaster|mail-daemon|mailerdaemon)@/i;
 const BOUNCE_SUBJECT = /undeliver|delivery status notification|delivery failure|failure notice|returned mail|mail delivery (failed|system)|could not be delivered|no se pudo entregar|no entregado|error de entrega/i;
 export function isBounceNotice(from: string | null, subject: string): boolean {
   return (!!from && BOUNCE_FROM.test(from)) || BOUNCE_SUBJECT.test(subject);
 }
 
-/** The original message quoted inside a bounce notice: Faro's own Message-ID (`<uuid@domain>`) is the provider id. */
+/** The original message quoted inside a bounce notice: Trazalo's own Message-ID (`<uuid@domain>`) is the provider id. */
 async function messageInBounce(db: AppDb, text: string) {
   const ids = new Set<string>();
   for (const m of text.slice(0, 60_000).matchAll(/<([^<>\s@]{6,100})@[^<>\s]+>/g)) if (m[1]) ids.add(m[1]);

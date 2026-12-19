@@ -6,7 +6,7 @@ import { withDb } from "@/lib/with-db";
 
 export const dynamic = "force-dynamic";
 
-/** F29 · Per-ad performance (Meta + Faro leads + Dapta qualification) for the last `?days=` (default 30, max 90). */
+/** F29 · Per-ad performance (Meta + Trazalo leads + Dapta qualification) for the last `?days=` (default 30, max 90). */
 export async function GET(req: Request) {
   const denied = requireAppAccess(req);
   if (denied) return denied;

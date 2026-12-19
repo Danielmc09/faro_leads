@@ -6,7 +6,7 @@ import { isGenericEmail, isLegalEntity } from "@/features/compliance/email";
 import { normalizeName } from "@/features/diagnostic/normalize";
 
 /**
- * F39 · Someone wrote to the WhatsApp agent without being in Faro (an ad, mokub.co, word of mouth). The lead is
+ * F39 · Someone wrote to the WhatsApp agent without being in Trazalo (an ad, mokub.co, word of mouth). The lead is
  * created from the conversation so its qualification, booked call and purchase intent are not lost. Slugs start with
  * `wa-`: these contacts gave no advertising consent, so nothing about them goes to Meta's Conversions API.
  */

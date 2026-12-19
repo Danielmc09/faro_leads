@@ -73,7 +73,7 @@ export interface GenerateOptions {
   recorder?: CallRecorder;
   /** Service recommended for this lead and the finding behind it (features/offer/match). Absent -> legacy copy. */
   pitch?: Recommendation | null;
-  /** The team's company that provides the services and signs the email ("Mokub"); Faro is the sending tool. */
+  /** The team's company that provides the services and signs the email ("Mokub"); Trazalo is the sending tool. */
   sellerName?: string | null;
   /** Concrete findings + matching services (F25), shown as fixed lists under the pitch. */
   improvements?: { fact: string; help: string | null }[];

@@ -3,12 +3,12 @@
 **Prioridad:** P0. **Reemplaza en la pantalla:** el login con clave de equipo (F23).
 
 ## Objetivo
-Entrar a `/app` con **correo y contraseña**. Las cuentas viven en la tabla `users` de la base de Faro (Postgres de Supabase). No hay registro ni recuperación por correo. La contraseña la define el dueño y Faro nunca la ve en claro: solo guarda su hash.
+Entrar a `/app` con **correo y contraseña**. Las cuentas viven en la tabla `users` de la base de Trazalo (Postgres de Supabase). No hay registro ni recuperación por correo. La contraseña la define el dueño y Trazalo nunca la ve en claro: solo guarda su hash.
 
 ## Alcance
 - **Tabla `users`** (migración 0012): `id`, `email` (minúsculas, único), `password_hash` (`scrypt$N$r$p$salt$hash`), `created_at`, `updated_at`, `last_login_at`.
   - Tiene **RLS activado y sin políticas**: la API REST de Supabase no puede leerla.
-  - La conexión de Faro, como dueña de la tabla, sí puede.
+  - La conexión de Trazalo, como dueña de la tabla, sí puede.
 - **`npm run auth:set-password`** (el único camino para crear o cambiar una cuenta):
   - pide el correo (por defecto `anayajoen@gmail.com`) y la contraseña dos veces sin mostrarla;
   - exige al menos 12 caracteres;

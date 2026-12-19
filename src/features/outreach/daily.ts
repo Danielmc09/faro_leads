@@ -169,9 +169,9 @@ async function alertTeam(deps: OutreachDeps, env: Env, s: DailyRunSummary, prev:
   const empty = s.skipped === "no_candidates" && prev?.skipped !== "no_candidates";
   if (!empty && !s.lastError) return;
   const what = empty ? "No quedan empresas con correo por contactar: hace falta correr búsquedas nuevas." : `${s.sent} enviados, ${s.aiFallback ?? 0} con plantilla porque la IA falló, ${s.failed} con error. Último error: ${s.lastError}`;
-  const text = `Envío diario de Faro\n\n${what}\n\nDetalle: ${env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "")}/app/settings/envio`;
+  const text = `Envío diario de Trazalo\n\n${what}\n\nDetalle: ${env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "")}/app/settings/envio`;
   try {
-    await deps.email.send({ to, from: env.EMAIL_FROM, subject: empty ? "[Faro] Se acabaron las empresas por contactar" : "[Faro] El envío diario tuvo errores", text, html: textToAlertHtml(text), idempotencyKey: `faro-daily-${s.at}` });
+    await deps.email.send({ to, from: env.EMAIL_FROM, subject: empty ? "[Trazalo] Se acabaron las empresas por contactar" : "[Trazalo] El envío diario tuvo errores", text, html: textToAlertHtml(text), idempotencyKey: `faro-daily-${s.at}` });
   } catch (e) {
     console.warn("[daily] alert failed", e instanceof Error ? e.message : e);
   }

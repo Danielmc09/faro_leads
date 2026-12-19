@@ -3,7 +3,7 @@
 **Prioridad:** P1.
 
 ## Objetivo
-Cada día hábil Faro envía solo hasta 30 correos (configurable) a los leads del perfil con correo genérico de empresa, empezando por los de mayor puntaje. Cada correo es HTML premium y muestra al cliente **lo que encontramos** (mejoras concretas de su diagnóstico), **cómo le ayudamos** (servicios de la oferta que encajan con cada mejora), la oferta de entrada y el enlace a su diagnóstico.
+Cada día hábil Trazalo envía solo hasta 30 correos (configurable) a los leads del perfil con correo genérico de empresa, empezando por los de mayor puntaje. Cada correo es HTML premium y muestra al cliente **lo que encontramos** (mejoras concretas de su diagnóstico), **cómo le ayudamos** (servicios de la oferta que encajan con cada mejora), la oferta de entrada y el enlace a su diagnóstico.
 
 ## Programación
 - `vercel.json` → `crons: [{ path: "/api/cron/daily-outreach", schedule: "0 14 * * 1-6" }]` (9:00 Bogotá, L–S; domingo nunca).

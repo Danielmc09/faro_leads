@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Faro mark: a beam sweeping from a point. Text wordmark, no third-party branding. */
+/** Trazalo mark: a beam sweeping from a point. Text wordmark, no third-party branding. */
 export function FaroMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={cn("size-6", className)} aria-hidden fill="none">
@@ -15,7 +15,7 @@ export function FaroWordmark({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2 text-[18px] font-semibold text-white", className)} style={{ fontFamily: "var(--font-poppins)", letterSpacing: "-0.02em" }}>
       <FaroMark />
-      Faro
+      Trazalo
     </span>
   );
 }

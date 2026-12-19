@@ -65,7 +65,7 @@ export function DailyOutreachForm(props: {
         <p className="text-xs uppercase tracking-[0.25em] text-faro-text-3">Envío diario automático</p>
         <h2 className="mt-2 text-2xl font-bold tracking-tight">Correos del día</h2>
         <p className="mt-1 text-sm text-faro-text-2">
-          Cada día hábil a las 9:00 (Bogotá) Faro escribe a los leads mejor puntuados con correo que aún no contactamos (empresas e independientes). Cada correo muestra lo que vimos en su
+          Cada día hábil a las 9:00 (Bogotá) Trazalo escribe a los leads mejor puntuados con correo que aún no contactamos (empresas e independientes). Cada correo muestra lo que vimos en su
           presencia digital y el servicio que le ayuda. Un solo mensaje por empresa.
         </p>
       </div>

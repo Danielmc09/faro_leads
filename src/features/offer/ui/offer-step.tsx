@@ -51,7 +51,7 @@ function DecisionButtons({ state, onChange, label }: { state: Decision; onChange
 
 /**
  * Step 2 of a new search: which of the team's services this search brings, the value angles Claude proposes for
- * the segment (accept / dismiss) and a preview of how Faro uses them.
+ * the segment (accept / dismiss) and a preview of how Trazalo uses them.
  */
 export function OfferStep({
   criteria,
@@ -128,7 +128,7 @@ export function OfferStep({
             ¿Qué valor les llevas?
           </h2>
           <p className="mt-1.5 max-w-[520px] text-[15px] leading-normal text-white/60">
-            Elige los servicios de esta búsqueda. Con ellos Faro escribe el correo, conecta cada hallazgo del diagnóstico con tu servicio y le da contexto al agente de Dapta.
+            Elige los servicios de esta búsqueda. Con ellos Trazalo escribe el correo, conecta cada hallazgo del diagnóstico con tu servicio y le da contexto al agente de Dapta.
           </p>
         </div>
         {catalog.services.length > 0 && (

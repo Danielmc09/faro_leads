@@ -1,4 +1,4 @@
-# F44 · Agente de WhatsApp propio en Faro (API de WhatsApp de Meta + Claude)
+# F44 · Agente de WhatsApp propio en Trazalo (API de WhatsApp de Meta + Claude)
 
 **Prioridad:** P1. **Estado:** se construye en paralelo y no sale a producción hasta pasar la evaluación y el periodo de sombra (ver "Transición"). El agente de Dapta "Mokub · Ventas" (F37, F39) sigue atendiendo el número real mientras tanto.
 
@@ -82,7 +82,7 @@ Con un agente propio, las reglas de formato se aplican en el código, no solo en
 - **Baja:** "BAJA", "STOP" o "no me interesa" → despedida fija, `pidio_baja`, supresión del teléfono (F09) y cierre. No responde más a ese número.
 - **Ventana de 24 h:** fuera de la ventana el agente no envía texto libre. Escribirle primero a alguien sigue siendo con plantillas aprobadas, como hoy.
 
-### 4. Integración con Faro (reemplaza el webhook de Dapta para este canal)
+### 4. Integración con Trazalo (reemplaza el webhook de Dapta para este canal)
 - Al primer mensaje se busca o crea el lead con `findOrCreateAgentLead` (F39), con la misma atribución por `ref. meta-<id>` y por la marca click-to-WhatsApp. El `referral` del mensaje de Cloud API (`source_type: ad`, `source_id`) ahora sí se lee directo.
 - Al cerrar (por `terminar()` o por 24 h de inactividad, con un cron) se hace lo mismo que con el webhook de Dapta:
   - se arma el resumen y la calificación con el modelo (una llamada, con salida estructurada);
@@ -102,12 +102,12 @@ Con un agente propio, las reglas de formato se aplican en el código, no solo en
   - alguien quiere comprar;
   - se pide una persona;
   - una herramienta falla dos veces.
-- Sigue el diseño de Faro (tokens `faro-*`, modo Operate).
+- Sigue el diseño de Trazalo (tokens `faro-*`, modo Operate).
 
 ### 6. Evaluación (antes de cualquier cambio en producción)
 - **Juego de 30 conversaciones** en `tests/eval/wa-agent/`:
   - las 26 de Dapta, sin datos personales;
-  - escenarios: anuncio con referencia, diagnóstico de Faro, plantilla respondida, sin referencia, persona sin negocio, baja, pide precio en dólares, pide hablar con una persona, pregunta difícil, pide una hora no disponible, cambia de día.
+  - escenarios: anuncio con referencia, diagnóstico de Trazalo, plantilla respondida, sin referencia, persona sin negocio, baja, pide precio en dólares, pide hablar con una persona, pregunta difícil, pide una hora no disponible, cambia de día.
 - Un **contacto simulado** (Haiku) sigue el guion de cada escenario. Las herramientas de Mokub van con un mock de horarios fijos.
 - **Chequeos automáticos:**
   - no inventa precios ni horas;
@@ -128,13 +128,13 @@ Con un agente propio, las reglas de formato se aplican en el código, no solo en
 
 ## Transición
 1. **Construcción, con el número de prueba de Meta.**
-   - La app de Meta de Faro necesita el producto WhatsApp. Meta da un número de prueba gratis que puede escribirles hasta a 5 números verificados.
+   - La app de Meta de Trazalo necesita el producto WhatsApp. Meta da un número de prueba gratis que puede escribirles hasta a 5 números verificados.
    - El número real (+57 301 473 4934) no se toca.
 2. **Evaluación** (punto 6) aprobada.
 3. **Sombra, una semana:** el equipo prueba con sus celulares contra el número de prueba los escenarios de la pauta. Se revisa cada conversación en la bandeja.
-4. **Corte.** El número real pasa del agente de Dapta a Faro:
+4. **Corte.** El número real pasa del agente de Dapta a Trazalo:
    - **Pendiente del dueño:** confirmar si la cuenta de WhatsApp Business (WABA) de ese número es de su Business Manager (conexión hecha por registro integrado) o de Dapta.
-     - Si es suya: se suscribe la app de Faro a la WABA y se apaga el canal en Dapta.
+     - Si es suya: se suscribe la app de Trazalo a la WABA y se apaga el canal en Dapta.
      - Si no: hay que migrar el número, con unos minutos sin servicio.
    - Se elige una hora de poco tráfico y se puede volver atrás reactivando el canal en Dapta.
 5. **Puente de créditos:** si los créditos de Dapta se acaban antes del corte, se paga **un mes** de Pro (USD 99) y se cancela después del corte. No se apura el corte por los créditos.
@@ -156,7 +156,7 @@ Con un agente propio, las reglas de formato se aplican en el código, no solo en
 8. El número real sigue en Dapta hasta el paso 4 de la transición.
 
 ## Pendientes del dueño
-1. Agregar el producto WhatsApp a la app de Meta de Faro y generar el número de prueba. Se le guía paso a paso; los permisos los aprueba el dueño.
+1. Agregar el producto WhatsApp a la app de Meta de Trazalo y generar el número de prueba. Se le guía paso a paso; los permisos los aprueba el dueño.
 2. Confirmar de quién es la WABA del número real.
 3. Poner las variables de entorno en Vercel.
 4. Aprobar el gasto de la evaluación: unos pocos dólares por corrida, se confirma antes de correr.

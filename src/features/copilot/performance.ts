@@ -52,7 +52,7 @@ type Row = {
 const num = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
 
 /**
- * Per-ad performance since `since` (yyyy-mm-dd, Bogotá): Meta insights (ad_insights) joined with what only Faro
+ * Per-ad performance since `since` (yyyy-mm-dd, Bogotá): Meta insights (ad_insights) joined with what only Trazalo
  * knows — leads whose events carry `utm_content=<ad id>` and their real Dapta qualifications. Demo/mock never count.
  */
 export async function adPerformance(db: AppDb, since: string, until = "9999-12-31"): Promise<AdPerformance[]> {

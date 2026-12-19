@@ -39,7 +39,7 @@ describe("helpers", () => {
     expect(currencyOffset("COP")).toBe(1);
     expect(currencyOffset("usd")).toBe(100);
   });
-  it("adds Faro UTMs carrying the campaign id", () => {
+  it("adds Trazalo UTMs carrying the campaign id", () => {
     const u = new URL(withUtm("https://www.mokub.co/?ref=x", "123456"));
     expect(Object.fromEntries(u.searchParams)).toEqual({ ref: "x", utm_source: "meta", utm_medium: "paid_social", utm_campaign: "123456" });
   });

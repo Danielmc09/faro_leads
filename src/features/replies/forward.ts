@@ -3,8 +3,8 @@ import type { EmailAdapter } from "@/integrations/email/types";
 import type { ForwardInput } from "./service";
 
 const OUTCOME: Record<string, string> = {
-  reply: "Respuesta registrada en Faro",
-  unsubscribe: "Pidió la baja: Faro ya lo suprimió",
+  reply: "Respuesta registrada en Trazalo",
+  unsubscribe: "Pidió la baja: Trazalo ya lo suprimió",
 };
 
 /** "Mokub <equipo@mokub.co>" -> "equipo@mokub.co" */
@@ -23,7 +23,7 @@ export function createReplyForwarder(opts: { email: EmailAdapter; from: string; 
     if ((f.to ?? []).some((t) => own.has(bare(t)))) return;
     const who = f.company ?? sender;
     const status = OUTCOME[f.outcome] ?? "No se pudo asociar a un lead";
-    const subject = `[Faro] ${who}: ${f.subject || "(sin asunto)"}`.replace(/[\r\n]+/g, " ").slice(0, 200);
+    const subject = `[Trazalo] ${who}: ${f.subject || "(sin asunto)"}`.replace(/[\r\n]+/g, " ").slice(0, 200);
     const intro = `${who} respondió (${sender}). ${status}. Responde a este correo y le llega directamente al cliente.`;
     const dashboard = `${opts.appUrl.replace(/\/+$/, "")}/app/dashboard`;
     const text = `${intro}\nTablero: ${dashboard}\n\n---------- Mensaje original ----------\n${f.text || "(sin texto)"}`;

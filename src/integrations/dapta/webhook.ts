@@ -109,7 +109,7 @@ export type WebhookOutcome =
 export type AgentOrigin = "dapta" | "wa_agent";
 
 /**
- * Applies one agent result. Idempotent by `conversation_id`. F44: Faro's own WhatsApp agent closes its conversations
+ * Applies one agent result. Idempotent by `conversation_id`. F44: Trazalo's own WhatsApp agent closes its conversations
  * through here too (`origin: "wa_agent"`), so both agents store the same lead, qualification and events.
  */
 export async function processDaptaWebhook(

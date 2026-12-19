@@ -2,7 +2,7 @@ import { csvCell, phoneCell } from "@/integrations/dapta/csv";
 import { MAX_CSV_BYTES, type CsvResult } from "@/integrations/dapta/types";
 import { E164, WHATSAPP_CSV_HEADER, WHATSAPP_TEMPLATE, type WhatsappAdapter, type WhatsappRow } from "./types";
 
-/** Builds the Dapta WhatsApp-sequence CSV (formula-safe, E.164 only, <= 5 MB). Nothing is sent from Faro. */
+/** Builds the Dapta WhatsApp-sequence CSV (formula-safe, E.164 only, <= 5 MB). Nothing is sent from Trazalo. */
 export function buildWhatsappCsv(rows: WhatsappRow[], maxBytes: number = MAX_CSV_BYTES): CsvResult {
   const lines = [WHATSAPP_CSV_HEADER.map(csvCell).join(",")];
   let bytes = Buffer.byteLength(lines[0]!) + 2;

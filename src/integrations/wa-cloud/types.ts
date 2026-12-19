@@ -1,4 +1,4 @@
-/** F44 · Meta WhatsApp Cloud API, the slice Faro's agent uses. */
+/** F44 · Meta WhatsApp Cloud API, the slice Trazalo's agent uses. */
 export interface WaSendResult {
   /** Meta message id (wamid). */
   wamid: string;

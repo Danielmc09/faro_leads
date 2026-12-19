@@ -16,7 +16,7 @@ import { createTestDb } from "../helpers/test-db";
 
 const SAT_10 = new Date("2026-10-24T15:00:00Z");
 const SUN_10 = new Date("2026-10-25T15:00:00Z");
-const env = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", EMAIL_FROM: "Faro <hola@faro.test>", EMAIL_REPLY_TO: "hola@faro.test", SENDER_ADDRESS: "Calle 1", SEND_ENABLED: "false" } as never);
+const env = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", EMAIL_FROM: "Trazalo <hola@faro.test>", EMAIL_REPLY_TO: "hola@faro.test", SENDER_ADDRESS: "Calle 1", SEND_ENABLED: "false" } as never);
 
 describe("F25 · email with improvements", () => {
   it("renders findings and services as cards, escaped", () => {
@@ -136,13 +136,13 @@ describe("F25 · daily run", () => {
     const broken = { model: "claude-x", isMock: true, completeRaw: async () => { throw new Error("401 invalid x-api-key"); } };
     const sent: { to: string; subject: string }[] = [];
     const email = { isMock: true, send: async (m: { to: string; subject: string }) => (sent.push({ to: m.to, subject: m.subject }), { id: `m${sent.length}` }) };
-    const live = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", EMAIL_FROM: "Faro <hola@faro.test>", EMAIL_REPLY_TO: "hola@faro.test", SENDER_ADDRESS: "Calle 1", SENDER_LEGAL_NAME: "Mokub", SEND_ENABLED: "true" } as never);
+    const live = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", EMAIL_FROM: "Trazalo <hola@faro.test>", EMAIL_REPLY_TO: "hola@faro.test", SENDER_ADDRESS: "Calle 1", SENDER_LEGAL_NAME: "Mokub", SEND_ENABLED: "true" } as never);
     const r = await runDailyOutreach(db, { ai: broken, email, env: live } as never, { now: SAT_10, trigger: "cron", concurrency: 1 });
     expect(r).toMatchObject({ enqueued: 3, blocked: 0, failed: 0, aiFallback: 1, general: 2 });
     expect(r.lastError).toContain("401");
     const rows = await db.select().from(messages);
     expect(new Set(rows.map((m) => m.leadId))).toEqual(new Set([cold, personal, found]));
-    expect(sent.at(-1)).toEqual({ to: "hola@faro.test", subject: "[Faro] El envío diario tuvo errores" });
+    expect(sent.at(-1)).toEqual({ to: "hola@faro.test", subject: "[Trazalo] El envío diario tuvo errores" });
     expect(sent).toHaveLength(4);
   }, 30_000);
 });

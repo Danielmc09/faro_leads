@@ -19,7 +19,7 @@ Tabla `rne_checks`, con un registro por valor: `kind` (email o phone), `value` (
 ## Flujo (consulta masiva)
 1. Configuración → Envío → "Descargar datos por consultar" (`GET /api/rne/pending?format=csv`). Una columna `dato`; los teléfonos van sin `+57`.
 2. Se sube el archivo en la CRC: RNE Ley 2300 → Consulta masiva.
-3. Se sube el resultado en Faro (`POST /api/rne/import`). El lector es tolerante con el separador y las columnas por canal (SI/NO). Si no reconoce la columna de exclusión, no guarda nada y muestra las columnas leídas para adaptarlo.
+3. Se sube el resultado en Trazalo (`POST /api/rne/import`). El lector es tolerante con el separador y las columnas por canal (SI/NO). Si no reconoce la columna de exclusión, no guarda nada y muestra las columnas leídas para adaptarlo.
 
 ## Pendiente
 Integrar la API (Web Service) de la CRC cuando el registro de la empresa esté aprobado y tengamos el manual técnico; la URL del manual citada en el concepto da 404.

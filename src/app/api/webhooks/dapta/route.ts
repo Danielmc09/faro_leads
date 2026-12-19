@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ ok: false, error: "invalid_json" }, { status: 400 });
   }
-  // Faro's own format first (Flow Studio / http_push); otherwise Dapta's native post-conversation analysis.
+  // Trazalo's own format first (Flow Studio / http_push); otherwise Dapta's native post-conversation analysis.
   let parsed = daptaWebhookSchema.safeParse(body);
   if (!parsed.success) parsed = daptaWebhookSchema.safeParse(normalizeDaptaNative(body));
   if (!parsed.success) {

@@ -1,20 +1,20 @@
 # F45 · Reemplazar lo que falta de Dapta y apagarlo
 
 **Prioridad:** P1. **Depende de:** F44 (agente propio, ya desplegado en mock).
-**Objetivo:** que Faro haga todo lo que hoy hace Dapta (escribir primero con plantillas, hacer seguimiento, atender el diagnóstico /d y el número real) y que se pueda cancelar el plan de Dapta sin perder nada.
+**Objetivo:** que Trazalo haga todo lo que hoy hace Dapta (escribir primero con plantillas, hacer seguimiento, atender el diagnóstico /d y el número real) y que se pueda cancelar el plan de Dapta sin perder nada.
 
 ## Qué hace Dapta hoy y qué queda tras F44
 
 | Función de Dapta | Dónde se usa | Estado |
 |---|---|---|
 | Responder por WhatsApp con IA, agendar y calificar | Agente "Mokub · Ventas" en el número +57 301 473 4934 | **Construido en F44**, falta conectarlo (fase E) |
-| Análisis al cerrar la conversación (webhook a Faro) | `/api/webhooks/dapta` | **Construido en F44** (cierre propio, mismo camino) |
+| Análisis al cerrar la conversación (webhook a Trazalo) | `/api/webhooks/dapta` | **Construido en F44** (cierre propio, mismo camino) |
 | Bandeja para que una persona responda | Inbox de Dapta | **Construido en F44** (`/app/conversaciones`) |
 | Agenda en el calendario de mokub.co | Herramientas `consultar_horarios` y `agendar_diagnostico` | **Construido en F44** (mismos endpoints); falta probarlo contra mokub.co real |
 | Escribir primero con plantillas aprobadas | Flujo de Flow Studio (F24, `WHATSAPP_SEND_MODE=dapta_flow`) y plantillas `mokub_diagnostico_*` en Dapta | **Falta** (fase A) |
 | Seguimiento cuando la persona deja de responder | `followup_enabled` del agente | **Falta** (fase B) |
 | Chat en la página de diagnóstico | Widget de Dapta en `/d/[slug]` (`DAPTA_WIDGET_SNIPPET`) | **Falta** (fase D) |
-| Ejecutar tareas cada pocos minutos | Lo hace Dapta por dentro | **Falta** (fase C): hoy Faro solo tiene crons diarios |
+| Ejecutar tareas cada pocos minutos | Lo hace Dapta por dentro | **Falta** (fase C): hoy Trazalo solo tiene crons diarios |
 
 ## Fase A · Plantillas por la API de WhatsApp de Meta
 1. **Sender nuevo** `cloudApiTemplateSender` en `integrations/wa-cloud` con `sendTemplate(to, name, language, params)`:
@@ -27,7 +27,7 @@
    - `GET /{WA_BUSINESS_ACCOUNT_ID}/message_templates?name=…` devuelve `APPROVED`, `PENDING` o `REJECTED`;
    - Contacto solo ofrece las aprobadas y muestra el estado de las demás;
    - se guarda en caché 1 h en `app_settings`.
-4. **Si las plantillas no existen en la WABA de Faro**, se crean con `npm run wa:templates`:
+4. **Si las plantillas no existen en la WABA de Trazalo**, se crean con `npm run wa:templates`:
    - el script crea las 3 con los textos de `templates.ts`, los botones "Ver diagnóstico" (URL `/d/{{slug}}`), "Agendar llamada" y "No me interesa", y los ejemplos que Meta pide;
    - categoría `MARKETING`;
    - pide confirmación antes de enviar a revisión.
@@ -74,12 +74,12 @@
    - variables en Vercel: `WA_AGENT_MODE=real`, `WA_PHONE_NUMBER_ID`, `WA_BUSINESS_ACCOUNT_ID`, `WA_ACCESS_TOKEN`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN`, `MOKUB_AGENT_KEY` (la misma clave que hoy usa Dapta), `OWNER_EMAIL`.
    - El dueño aprueba cada permiso en Meta; Claude guía y no ve los secretos.
 2. **Prueba real de punta a punta** con el celular del equipo:
-   - pregunta, horas reales, reserva en el calendario de mokub.co con Meet y correo, cierre en Faro;
+   - pregunta, horas reales, reserva en el calendario de mokub.co con Meet y correo, cierre en Trazalo;
    - se cancela la reunión de prueba después.
 3. **Semana de sombra** (F44) revisando cada conversación en la bandeja.
 4. **Corte del número real.**
    - **Pendiente del dueño:** confirmar en business.facebook.com si la WABA del +57 301 473 4934 está en el portafolio de Mokub.
-     - Si está ahí: se suscribe la app de Faro a esa WABA y se desconecta el canal en Dapta.
+     - Si está ahí: se suscribe la app de Trazalo a esa WABA y se desconecta el canal en Dapta.
      - Si es de Dapta: se migra el número, con unos minutos sin servicio y en horario de poco tráfico.
    - **Vuelta atrás:** reactivar el canal en Dapta.
 5. **Apagado:**
@@ -103,7 +103,7 @@ Chat web propio, transcripción de audios, una segunda plantilla de seguimiento,
    - Dos ejecuciones del cron al mismo tiempo dejan un solo seguimiento.
 4. `/api/cron/wa-agent` sin `CRON_SECRET` responde 401.
 5. `/d/[slug]` ya no carga ningún script de `dapta.ai`, y el botón de WhatsApp lleva la referencia del lead.
-6. Con el número de prueba conectado: una conversación real agenda en el calendario de mokub.co y queda en Faro como lead calificado con `meeting_booked`.
+6. Con el número de prueba conectado: una conversación real agenda en el calendario de mokub.co y queda en Trazalo como lead calificado con `meeting_booked`.
 7. Hasta el corte, nada cambia para el número real ni para el agente de Dapta.
 
 ## Pendientes del dueño

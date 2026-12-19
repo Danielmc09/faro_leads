@@ -40,7 +40,7 @@ export default async function ConversationsPage() {
       <div className="mx-auto max-w-3xl">
         <h1 className="text-3xl font-bold tracking-tight">Conversaciones</h1>
         <p className="mt-2 text-sm text-faro-text-2">
-          WhatsApp del agente propio de Faro.{" "}
+          WhatsApp del agente propio de Trazalo.{" "}
           {real ? "Conectado a la API de WhatsApp de Meta." : "Modo de prueba: no se envía nada a WhatsApp."}
           {waiting > 0 && <span className="text-faro-warn"> {waiting === 1 ? "Una conversación espera" : `${waiting} conversaciones esperan`} a una persona.</span>}
         </p>

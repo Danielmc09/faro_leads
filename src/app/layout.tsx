@@ -6,7 +6,7 @@ const poppins = Poppins({ subsets: ["latin"], weight: ["600", "700"], variable: 
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Faro",
+  title: "Trazalo",
   description: "Encuentra tus próximos clientes y mide cuánto cuesta cada uno.",
 };
 

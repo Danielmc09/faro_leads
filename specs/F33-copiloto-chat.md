@@ -26,7 +26,7 @@
 Guardar conversaciones, voz, generación de imágenes, y que el chat ejecute acciones en Meta.
 
 ## Criterios de aceptación
-1. Una frase con servicio, presupuesto y público arma el brief y propone variantes sin tocar el formulario. A una frase incompleta, Faro responde con una pregunta concreta.
+1. Una frase con servicio, presupuesto y público arma el brief y propone variantes sin tocar el formulario. A una frase incompleta, Trazalo responde con una pregunta concreta.
 2. "Haz la 2 más corta" cambia solo el anuncio 2, revisado por las reglas. Un cambio que rompe una regla se descarta o queda marcado.
 3. El chat nunca cambia nada en Meta, y un servicio inventado o un dominio no permitido nunca llegan al brief.
 4. Las rutas piden sesión, y todo funciona en modo mock.

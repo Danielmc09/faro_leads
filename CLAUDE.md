@@ -1,4 +1,4 @@
-# CLAUDE.md — Faro (30X Hackathon · Reto Dapta)
+# CLAUDE.md — Trazalo (30X Hackathon · Reto Dapta)
 
 Lee primero, en este orden: `SPEC.md` (qué construir), `LOOP.md` (cómo trabajar), `specs/STATUS.md` (dónde vamos), `HANDOFF.md`.
 

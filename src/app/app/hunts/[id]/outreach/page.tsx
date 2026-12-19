@@ -14,7 +14,7 @@ import { OutreachClient, type QueueItem } from "./outreach-client";
 import { WhatsappPanel } from "./whatsapp-panel";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Contacto · Faro", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Contacto · Trazalo", robots: { index: false, follow: false } };
 
 const SECTOR_TITLE: Record<string, string> = { dental: "Clínicas dentales", restaurant: "Restaurantes" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

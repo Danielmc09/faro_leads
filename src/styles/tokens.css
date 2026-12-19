@@ -1,4 +1,4 @@
-/* Faro design tokens (Dapta-style, SPEC §10). Dark by default. */
+/* Trazalo design tokens (Dapta-style, SPEC §10). Dark by default. */
 :root {
   --faro-bg: #000000;
   --faro-surface-1: #0f0f0f;
@@ -18,7 +18,7 @@
   --faro-radius-button: 10px;
   --faro-radius-card: 16px;
 
-  /* shadcn semantic tokens mapped to Faro */
+  /* shadcn semantic tokens mapped to Trazalo */
   --background: var(--faro-bg);
   --foreground: var(--faro-text);
   --card: var(--faro-surface-1);

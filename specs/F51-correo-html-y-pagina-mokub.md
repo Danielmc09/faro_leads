@@ -2,7 +2,7 @@
 
 ## Por qué
 Al revisar el lote v2 (2026-11-07) salieron cuatro problemas:
-1. La página /d sigue con los colores de Faro (violeta y lima, fondo oscuro) y no con los de Mokub. Además su jerarquía y su CTA son débiles.
+1. La página /d sigue con los colores de Trazalo (violeta y lima, fondo oscuro) y no con los de Mokub. Además su jerarquía y su CTA son débiles.
 2. El bloque final tiene dos botones "Hablar por WhatsApp", uno al lado del otro, más el del hero.
 3. El correo sale como texto plano, sin logo ni diseño.
 4. El enlace de baja ocupa tres líneas y se sale del ancho del correo.
@@ -38,7 +38,7 @@ Al revisar el lote v2 (2026-11-07) salieron cuatro problemas:
   - Sin fuentes web en el correo.
 
 ### 3. Página /d con marca Mokub (`app/d/_components/diagnostic-view.tsx`)
-- **Tema propio** (`.mokub-page`): fondo claro con el hero en noche, como mokub.co. Los tokens de Faro no cambian en el resto de la app.
+- **Tema propio** (`.mokub-page`): fondo claro con el hero en noche, como mokub.co. Los tokens de Trazalo no cambian en el resto de la app.
 - **Cabecera:**
   - logo y "Mokub";
   - "No me interesa" como enlace discreto.

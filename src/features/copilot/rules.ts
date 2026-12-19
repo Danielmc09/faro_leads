@@ -4,7 +4,7 @@ import type { AdPerformance } from "./performance";
 /**
  * F29-B · Deterministic rules from the playbook (docs/research/meta-ads-playbook-2026.md §4).
  * Pure functions: same inputs, same proposals. The model never decides thresholds.
- * Only campaigns created by Faro are evaluated; everything else in the account is left alone.
+ * Only campaigns created by Trazalo are evaluated; everything else in the account is left alone.
  */
 
 export type ProposalAction = "pause_ad" | "lower_budget" | "raise_budget" | "activate_campaign" | "alert";

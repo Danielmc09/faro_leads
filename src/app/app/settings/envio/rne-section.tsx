@@ -20,7 +20,7 @@ export function RneSection(props: { pendingEmails: number; pendingPhones: number
     const url = URL.createObjectURL(await r.blob());
     const a = document.createElement("a");
     a.href = url;
-    a.download = `faro-rne-${kind === "email" ? "correos" : "celulares"}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `trazalo-rne-${kind === "email" ? "correos" : "celulares"}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -47,7 +47,7 @@ export function RneSection(props: { pendingEmails: number; pendingPhones: number
         <p className="text-xs uppercase tracking-[0.25em] text-faro-text-3">Ley 2300 · Registro de Números Excluidos</p>
         <h2 className="mt-2 text-2xl font-bold tracking-tight">Independientes y celulares personales</h2>
         <p className="mt-1 text-sm text-faro-text-2">
-          Antes de escribirle a una persona natural (correo o WhatsApp) hay que consultar el RNE de la CRC. Faro solo le escribe automáticamente a quien pasó la consulta en las últimas 24 horas (el registro cambia a diario), y nunca a quien está inscrito.
+          Antes de escribirle a una persona natural (correo o WhatsApp) hay que consultar el RNE de la CRC. Trazalo solo le escribe automáticamente a quien pasó la consulta en las últimas 24 horas (el registro cambia a diario), y nunca a quien está inscrito.
         </p>
       </div>
       <div className="grid grid-cols-3 gap-3 text-sm">

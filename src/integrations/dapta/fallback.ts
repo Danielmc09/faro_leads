@@ -28,7 +28,7 @@ export async function recordFallbackQualification(db: AppDb, leadId: string, sig
     qualified: r.qualified,
     score: r.score,
     bant: {},
-    summary: "Calificación de respaldo (heurística de Faro, no es Dapta).",
+    summary: "Calificación de respaldo (heurística de Trazalo, no es Dapta).",
     isDemo: lead.isDemo,
     isMock: true,
   });

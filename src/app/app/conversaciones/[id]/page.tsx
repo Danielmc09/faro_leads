@@ -63,7 +63,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
           {c.leadId && (
             <>
               {" · "}
-              <span className="text-faro-text-3">lead en Faro</span>
+              <span className="text-faro-text-3">lead en Trazalo</span>
             </>
           )}
         </p>

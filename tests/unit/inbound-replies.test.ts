@@ -89,12 +89,12 @@ describe("F27 · forwarder", () => {
     await fwd({ emailId: "e3", from: "r.s1@respuestas.mokub.co", subject: "loop", text: "x", html: null, company: null, outcome: "reply" });
     await fwd({ emailId: "e4", from: "cliente@x.co", subject: "Re", text: "x", html: null, company: null, outcome: "reply", to: ["Equipo <equipo@mokub.co>"] });
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ to: "equipo@mokub.co", replyTo: "gerencia@gmail.com", subject: "[Faro] Clinica Sonrisas SAS: Re: hola", idempotencyKey: "faro-fwd-e1" });
+    expect(sent[0]).toMatchObject({ to: "equipo@mokub.co", replyTo: "gerencia@gmail.com", subject: "[Trazalo] Clinica Sonrisas SAS: Re: hola", idempotencyKey: "faro-fwd-e1" });
     expect(sent[0]!.html).toContain("Hablemos &lt;b&gt;ya&lt;/b&gt;");
   });
 });
 
-describe("F27b · replies to equipo@ copied to Faro", () => {
+describe("F27b · replies to equipo@ copied to Trazalo", () => {
   let conn: Awaited<ReturnType<typeof createTestDb>>;
   let db: AppDb;
   let leadId: string;
