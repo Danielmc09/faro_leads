@@ -24,6 +24,14 @@ export const SECTOR_MAPPINGS: SectorMapping[] = [
     osmTags: ["amenity=restaurant"],
     placesTypes: ["restaurant"],
   },
+  {
+    // 4111 residential and 4112 non-residential buildings (public works, 42xx, left out on purpose).
+    sector: "constructora",
+    keywords: ["constructor", "construccion"],
+    ciiu: ["4111", "4112"],
+    osmTags: ["office=construction_company", "craft=builder"],
+    placesTypes: ["general_contractor"],
+  },
 ];
 
 export interface CityInfo {

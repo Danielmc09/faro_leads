@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { planSources } from "@/features/hunts/batch";
 import { handleIcpParse } from "@/features/icp/api";
 import { enrichCriteria, ICP_EXAMPLES, IcpCriteria, mockIcpCriteria, parseIcp } from "@/features/icp";
 import { createMockAnthropic, type AnthropicAdapter, type CallRecord } from "@/integrations/anthropic";
@@ -18,6 +19,14 @@ describe("ICP presets", () => {
     expect(c.sector).toBe("dental");
     expect(c.signals).toContain("agenda en linea");
     expect(mockIcpCriteria("ferreterias").sector).toBe("general");
+  });
+
+  it("maps builders in Bogota to searchable sources without an AI key", () => {
+    const c = mockIcpCriteria("Constructoras en Bogotá con sitio web");
+    expect(c).toMatchObject({ sector: "constructora", city: "Bogota", ciiu: ["4111", "4112"] });
+    const plan = planSources(c);
+    expect([plan.osm, plan.rues, plan.secop].every((p) => p.applicable)).toBe(true);
+    expect(mockIcpCriteria("empresas de construcción en Cali").sector).toBe("constructora");
   });
 
   it("enrichCriteria fills empty fields and uses verified CIIU for known sectors", () => {

@@ -1,0 +1,40 @@
+# Local demo: Faro + Postgres, panel behind the simple key "demo". Never use this file for a public deploy.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: faro
+      POSTGRES_PASSWORD: faro
+      POSTGRES_DB: faro
+    volumes:
+      - faro-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U faro -d faro"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    # Optional keys (e.g. ANTHROPIC_API_KEY): copy docker.env.example to .env.docker (git-ignored).
+    env_file:
+      - path: .env.docker
+        required: false
+    environment:
+      DATABASE_URL: postgres://faro:faro@db:5432/faro
+      APP_ACCESS_KEY: demo
+      OPTOUT_SECRET: local-demo-optout-secret-not-for-production
+      SEND_ENABLED: "false"
+      EMAIL_MODE: mock
+      WHATSAPP_ENABLED: "false"
+      ADS_SPEND_ENABLED: "false"
+      OVERPASS_MODE: real
+      SOCRATA_MODE: real
+
+volumes:
+  faro-db:
