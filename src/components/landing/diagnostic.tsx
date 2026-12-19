@@ -52,7 +52,7 @@ export function DiagnosticPreview({ sites }: { sites: SitesSummary | null }) {
   const share = (s: SitesSummary["whatsapp"] | undefined) => (s && s.pct !== null ? <CountUp to={Math.round(s.pct * 100)} suffix=" %" /> : null);
   return (
     <ScreenSection id="diagnostico" labelledBy="diag-title">
-      <div aria-hidden className="absolute -right-[10%] top-0 h-full w-[70%] bg-[radial-gradient(50%_50%_at_50%_50%,rgba(124,58,237,0.28)_0%,rgba(0,0,0,0)_70%)]" />
+      <div aria-hidden className="absolute -right-[10%] top-0 h-full w-[70%] bg-[radial-gradient(50%_50%_at_50%_50%,rgba(190,18,18,0.28)_0%,rgba(0,0,0,0)_70%)]" />
       <div className="relative mx-auto flex w-full max-w-[1240px] flex-col gap-16 px-4 py-24 sm:px-6 lg:flex-row lg:items-center lg:gap-[72px] max-sm:gap-10 max-sm:py-16">
         <div className="faro-reveal min-w-0 flex-1">
           <Eyebrow>Lo que recibe cada empresa</Eyebrow>

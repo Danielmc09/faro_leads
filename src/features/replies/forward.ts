@@ -28,7 +28,7 @@ export function createReplyForwarder(opts: { email: EmailAdapter; from: string; 
     const dashboard = `${opts.appUrl.replace(/\/+$/, "")}/app/dashboard`;
     const text = `${intro}\nTablero: ${dashboard}\n\n---------- Mensaje original ----------\n${f.text || "(sin texto)"}`;
     const banner =
-      `<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f5fadf;border-left:4px solid #cbe850;padding:12px 14px;margin:0 0 16px;border-radius:8px;font-size:14px;color:#1f1f22">` +
+      `<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#fdecec;border-left:4px solid #ff3b3b;padding:12px 14px;margin:0 0 16px;border-radius:8px;font-size:14px;color:#1f1f22">` +
       `<strong>${escapeHtml(who)}</strong> respondió (${escapeHtml(sender)}). ${escapeHtml(status)}.<br>Responde a este correo y le llega directamente al cliente. <a href="${escapeHtml(dashboard)}">Ver tablero</a></div>`;
     const original = f.html ?? `<pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(f.text || "(sin texto)")}</pre>`;
     await opts.email.send({

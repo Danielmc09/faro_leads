@@ -12,7 +12,7 @@ export function Nav() {
   return (
     <div className="relative mx-auto flex max-w-[1240px] items-center gap-4 px-4 py-5 sm:px-6 lg:gap-8">
       <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight text-white">
-        <span aria-hidden className="size-3 rounded-full bg-faro-accent shadow-[0_0_0_6px_rgba(203,232,80,0.15)]" />
+        <span aria-hidden className="size-3 rounded-full bg-faro-accent shadow-[0_0_0_6px_rgba(255,59,59,0.15)]" />
         Faro
       </Link>
       <nav aria-label="Principal" className="hidden flex-1 items-center gap-7 text-[15px] lg:flex">
@@ -45,7 +45,7 @@ export function Hero() {
       <div
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-[-260px] -z-10 h-[900px] w-[1400px] -translate-x-1/2"
-        style={{ background: "radial-gradient(50% 50% at 50% 50%, rgba(124,58,237,0.38) 0%, rgba(0,0,0,0) 70%)" }}
+        style={{ background: "radial-gradient(50% 50% at 50% 50%, rgba(190,18,18,0.38) 0%, rgba(0,0,0,0) 70%)" }}
       />
       <Nav />
       <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-7 px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-[72px]">

@@ -143,7 +143,7 @@ export function FunnelSection({ p }: { p: ProspectingData }) {
 const SERIES: { key: keyof Omit<TrendBucket, "key">; label: string; color: string }[] = [
   { key: "sent", label: "Primeros mensajes", color: "rgba(255,255,255,0.28)" },
   { key: "opened", label: "Abrieron la propuesta", color: "var(--faro-accent)" },
-  { key: "replied", label: "Respondieron", color: "#a78bfa" },
+  { key: "replied", label: "Respondieron", color: "#d4d4d8" },
   { key: "meetings", label: "Reuniones", color: "#f5b544" },
 ];
 

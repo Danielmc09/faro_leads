@@ -26,9 +26,9 @@ export const STATUS_LABEL: Record<PointStatus, string> = {
 /** Dot colours shared by map legend, list and filters (SPEC §10 view 3). */
 export const STATUS_COLOR: Record<PointStatus, string> = {
   found: "#8a8a8f",
-  fit: "#cbe850",
+  fit: "#ff3b3b",
   contacted: "#ffffff",
-  qualified: "#cbe850",
+  qualified: "#ff3b3b",
 };
 
 /** Stored criteria keep their ASCII ids (scoring matches on them); the UI shows them with Spanish accents. */

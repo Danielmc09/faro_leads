@@ -138,7 +138,7 @@ function SendCard({ send, collapsed }: { send: AppShellData["send"]; collapsed: 
       data-testid="send-status"
     >
       <span className={cn("flex items-center gap-2 text-[13px] font-bold", send.enabled ? "text-faro-accent" : "text-white")}>
-        <span aria-hidden className={cn("size-[7px] shrink-0 rounded-full", send.open ? "bg-faro-accent shadow-[0_0_0_4px_rgba(203,232,80,0.18)]" : "bg-faro-text-3")} />
+        <span aria-hidden className={cn("size-[7px] shrink-0 rounded-full", send.open ? "bg-faro-accent shadow-[0_0_0_4px_rgba(255,59,59,0.18)]" : "bg-faro-text-3")} />
         <span className={cn(collapsed && "lg:sr-only")}>{title}</span>
       </span>
       <span className={cn("mt-1.5 block text-xs leading-snug text-faro-text-3", collapsed && "lg:sr-only")}>{windowText}</span>
@@ -281,7 +281,7 @@ export function AppShell({ data, children }: { data: AppShellData; children: Rea
             aria-label={collapsed ? "Faro, ir al tablero" : undefined}
             className={cn("flex items-center gap-2.5 rounded-sm font-display text-[19px] font-semibold tracking-[-0.02em] text-white", FOCUS)}
           >
-            <span aria-hidden className="size-[11px] rounded-full bg-faro-accent shadow-[0_0_0_5px_rgba(203,232,80,0.14)]" />
+            <span aria-hidden className="size-[11px] rounded-full bg-faro-accent shadow-[0_0_0_5px_rgba(255,59,59,0.14)]" />
             <span className={cn(collapsed && "lg:hidden")}>Faro</span>
           </Link>
           <button

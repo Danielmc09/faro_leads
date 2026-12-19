@@ -44,7 +44,7 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
 
 /* Landing: radar beam + pulsing dots (CSS only, compositor-friendly). */
 .faro-beam {
-  background: conic-gradient(from 0deg, rgba(203, 232, 80, 0.28) 0deg, rgba(203, 232, 80, 0) 70deg, transparent 360deg);
+  background: conic-gradient(from 0deg, rgba(255, 59, 59, 0.28) 0deg, rgba(255, 59, 59, 0) 70deg, transparent 360deg);
   animation: faro-sweep 9s linear infinite;
 }
 .faro-pulse { animation: faro-pulse 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }

@@ -142,7 +142,7 @@ export function SendWindowForm({ initial, origin, now }: { initial: SendWindowSe
         </a>
       </div>
       {msg && (
-        <p role="status" className={`text-sm ${msg.kind === "ok" ? "text-faro-accent" : "text-[var(--faro-danger)]"}`}>
+        <p role="status" className={`text-sm ${msg.kind === "ok" ? "text-white" : "text-[var(--faro-danger)]"}`}>
           {msg.text}
         </p>
       )}

@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 /* F31 · Business dashboard sections. Pure server components: they only render the stored snapshot. */
 
 const GROUP_LABEL: Record<Group, string> = { meta: "Meta (pauta)", faro: "Faro (prospección)" };
-/** Faro is the brand accent; Meta a violet from the same palette (legible on the dark surfaces). */
-export const GROUP_COLOR: Record<Group, string> = { meta: "#a78bfa", faro: "var(--faro-accent)" };
+/** Faro is the brand accent; Meta a light grey (legible on the dark surfaces). */
+export const GROUP_COLOR: Record<Group, string> = { meta: "#d4d4d8", faro: "var(--faro-accent)" };
 const fmtInterval = (i: Interval | null) => (i ? `IC 95 %: ${fmtPct(i.low)} a ${fmtPct(i.high)}` : "sin muestra");
 const fmtDay = (iso: string) => new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short" }).format(new Date(iso));
 const fmtWeek = (week: string) => new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", day: "numeric", month: "short" }).format(new Date(`${week}T12:00:00Z`));

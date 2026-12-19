@@ -20,7 +20,7 @@ export default async function BajaPage({
 
   return (
     <main className="relative isolate flex min-h-dvh flex-col justify-between overflow-hidden px-5 py-8 sm:px-8">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px]" style={{ background: "var(--faro-glow-violet)" }} />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px]" style={{ background: "var(--faro-glow-brand)" }} />
       <header className="flex items-center gap-2 text-sm font-semibold tracking-tight">
         <span aria-hidden className="size-2.5 rounded-full bg-faro-accent" />
         <span className="font-display">Faro</span>

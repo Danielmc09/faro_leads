@@ -175,7 +175,7 @@ export function AdsPanel({ links, rows, defaultCampaign }: { links: Link[]; rows
       <div role="status" aria-live="polite">
         {msg && (
           <div className={`rounded-card border p-4 text-sm ${msg.kind === "ok" ? "border-[var(--faro-border-active)]" : "border-[var(--faro-danger)]"}`}>
-            <p className={msg.kind === "ok" ? "text-faro-accent" : "text-[var(--faro-danger)]"}>{msg.text}</p>
+            <p className={msg.kind === "ok" ? "text-white" : "text-[var(--faro-danger)]"}>{msg.text}</p>
             {msg.lines?.length ? (
               <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-faro-text-2">
                 {msg.lines.map((l) => <li key={l}>{l}</li>)}

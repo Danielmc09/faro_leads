@@ -263,7 +263,7 @@ export function ServicesEditor({ initial, note: initialNote, company: initialCom
           {busy === "save" ? "Guardando…" : "Guardar servicios"}
         </button>
         {msg && (
-          <p role="status" className={`text-[13.5px] ${msg.kind === "ok" ? "text-faro-accent" : msg.kind === "error" ? "text-[var(--faro-danger)]" : "text-white/80"}`}>
+          <p role="status" className={`text-[13.5px] ${msg.kind === "ok" ? "text-white" : msg.kind === "error" ? "text-[var(--faro-danger)]" : "text-white/80"}`}>
             {msg.text}
           </p>
         )}

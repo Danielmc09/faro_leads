@@ -1,7 +1,7 @@
 import { describeSendWindow, type SendWindowSetting } from "@/features/compliance/windows";
 import { Eyebrow, ScreenSection } from "./ui";
 
-const ICON = { width: 28, height: 28, viewBox: "0 0 24 24", fill: "none", stroke: "#cbe850", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const ICON = { width: 28, height: 28, viewBox: "0 0 24 24", fill: "none", stroke: "#ff3b3b", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 const Icons = {
   building: (

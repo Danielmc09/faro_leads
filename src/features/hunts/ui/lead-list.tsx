@@ -17,7 +17,7 @@ export function StatusDot({ status, className }: { status: StreamPoint["status"]
       className={cn("relative inline-block size-2.5 shrink-0 rounded-full", className)}
       style={{
         background: STATUS_COLOR[status],
-        boxShadow: status === "contacted" ? "0 0 0 3px rgba(255,255,255,0.18)" : status === "qualified" ? "0 0 0 3px rgba(203,232,80,0.28)" : undefined,
+        boxShadow: status === "contacted" ? "0 0 0 3px rgba(255,255,255,0.18)" : status === "qualified" ? "0 0 0 3px rgba(255,59,59,0.28)" : undefined,
         opacity: status === "found" ? 0.75 : 1,
       }}
     />

@@ -4,17 +4,17 @@
   --faro-surface-1: #0f0f0f;
   --faro-surface-2: #1a1a1c;
   --faro-surface-3: #343437;
-  --faro-accent: #cbe850;
+  --faro-accent: #ff3b3b;
   --faro-accent-ink: #1a1a1c;
   --faro-text: #ffffff;
   --faro-text-2: rgba(255, 255, 255, 0.6);
   --faro-text-3: #9b9999;
   --faro-border: rgba(255, 255, 255, 0.14);
-  --faro-border-active: #cbe850;
-  --faro-danger: #ff6b6b;
+  --faro-border-active: #ff3b3b;
+  --faro-danger: #ff9f43;
   --faro-warn: #f5b544;
-  --faro-gradient-brand: linear-gradient(90deg, #cbe850 0%, #000000 100%);
-  --faro-glow-violet: radial-gradient(60% 60% at 50% 0%, rgba(124, 58, 237, 0.35) 0%, rgba(0, 0, 0, 0) 70%);
+  --faro-gradient-brand: linear-gradient(90deg, #ff3b3b 0%, #000000 100%);
+  --faro-glow-brand: radial-gradient(60% 60% at 50% 0%, rgba(190, 18, 18, 0.35) 0%, rgba(0, 0, 0, 0) 70%);
   --faro-radius-button: 10px;
   --faro-radius-card: 16px;
 

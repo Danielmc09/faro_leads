@@ -15,13 +15,13 @@ const METRICS: { id: Metric; label: string }[] = [
 ];
 const CONTACTS = ["email", "web_form", "whatsapp", "dapta_widget"] as const;
 
-/** Five discrete lime steps. Text flips to dark ink only on the brightest step (AA on both sides). */
+/** Five discrete accent steps. Text flips to dark ink only on the brightest step (AA on both sides). */
 const STEPS = [
-  { bg: "rgba(203,232,80,0.10)", fg: "#fff" },
-  { bg: "rgba(203,232,80,0.22)", fg: "#fff" },
-  { bg: "rgba(203,232,80,0.34)", fg: "#fff" },
-  { bg: "rgba(203,232,80,0.46)", fg: "#fff" },
-  { bg: "rgba(203,232,80,0.88)", fg: "#1a1a1c" },
+  { bg: "rgba(255,59,59,0.10)", fg: "#fff" },
+  { bg: "rgba(255,59,59,0.22)", fg: "#fff" },
+  { bg: "rgba(255,59,59,0.34)", fg: "#fff" },
+  { bg: "rgba(255,59,59,0.46)", fg: "#fff" },
+  { bg: "rgba(255,59,59,0.88)", fg: "#1a1a1c" },
 ];
 
 function value(r: MetricsRow, m: Metric): number | null {

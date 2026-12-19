@@ -58,7 +58,7 @@ export function HowItWorks({ stats }: { stats: LandingStats }) {
         </div>
 
         <figure aria-labelledby="funnel-caption" className="faro-reveal relative min-w-0 flex-1">
-          <div aria-hidden className="m-glow absolute -inset-[60px] bg-[radial-gradient(50%_50%_at_50%_50%,rgba(203,232,80,0.12)_0%,rgba(0,0,0,0)_70%)]" />
+          <div aria-hidden className="m-glow absolute -inset-[60px] bg-[radial-gradient(50%_50%_at_50%_50%,rgba(255,59,59,0.12)_0%,rgba(0,0,0,0)_70%)]" />
           <div className="relative flex flex-col items-center gap-3.5">
             {FUNNEL.map((f, i) => (
               <div key={f.key} className={cn("m-funnel flex items-baseline justify-between gap-4 rounded-[20px] border", f.w, f.box)} style={{ ["--d" as string]: `${400 + i * 160}ms` }}>

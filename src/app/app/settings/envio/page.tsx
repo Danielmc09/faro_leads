@@ -52,7 +52,7 @@ export default async function SendWindowSettingsPage() {
 
   return (
     <main className="relative isolate min-h-dvh px-4 py-10 sm:py-14">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px]" style={{ background: "var(--faro-glow-violet)" }} />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px]" style={{ background: "var(--faro-glow-brand)" }} />
       <div className="mx-auto max-w-2xl">
         <p className="text-xs uppercase tracking-[0.25em] text-faro-text-3">Configuración · Envío</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">¿Cuándo salen los mensajes?</h1>

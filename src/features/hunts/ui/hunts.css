@@ -92,8 +92,8 @@
 
 /* ---------- live dot / pulses ---------- */
 @keyframes faro-live {
-  0% { box-shadow: 0 0 0 0 rgba(203, 232, 80, 0.55); }
-  100% { box-shadow: 0 0 0 9px rgba(203, 232, 80, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(255, 59, 59, 0.55); }
+  100% { box-shadow: 0 0 0 9px rgba(255, 59, 59, 0); }
 }
 .faro-live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--faro-accent); animation: faro-live 1.6s ease-out infinite; }
 
@@ -136,7 +136,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(203, 232, 80, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 59, 59, 0.55), transparent);
   animation: faro-beam 1.6s cubic-bezier(0.45, 0, 0.2, 1) infinite;
 }
 

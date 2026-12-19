@@ -41,7 +41,7 @@ export function Flash({ msg, className = "" }: { msg: Msg; className?: string })
     <div role="status" aria-live="polite" className={className}>
       {msg && (
         <div className={`rounded-button border px-3 py-2.5 text-sm ${msg.kind === "ok" ? "border-[var(--faro-border-active)]" : "border-[var(--faro-danger)]"}`}>
-          <p className={`break-words ${msg.kind === "ok" ? "text-faro-accent" : "text-[var(--faro-danger)]"}`}>{msg.text}</p>
+          <p className={`break-words ${msg.kind === "ok" ? "text-white" : "text-[var(--faro-danger)]"}`}>{msg.text}</p>
           {msg.lines?.length ? (
             <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-xs text-faro-text-2">
               {msg.lines.map((l) => <li key={l}>{l}</li>)}

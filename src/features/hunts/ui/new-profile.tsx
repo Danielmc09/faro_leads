@@ -261,7 +261,7 @@ export function NewProfile() {
 
   return (
     <main className="relative min-h-dvh overflow-x-hidden bg-black text-white">
-      <div aria-hidden className="pointer-events-none absolute top-[-280px] left-1/2 h-[700px] w-[1100px] max-w-[200vw] -translate-x-1/2" style={{ background: "radial-gradient(50% 50% at 50% 50%, rgba(124,58,237,0.3) 0%, rgba(0,0,0,0) 70%)" }} />
+      <div aria-hidden className="pointer-events-none absolute top-[-280px] left-1/2 h-[700px] w-[1100px] max-w-[200vw] -translate-x-1/2" style={{ background: "radial-gradient(50% 50% at 50% 50%, rgba(190,18,18,0.3) 0%, rgba(0,0,0,0) 70%)" }} />
       <div className="relative mx-auto flex w-full max-w-[880px] flex-col gap-7 px-4 pt-12 pb-44 sm:px-6 md:pt-[72px]">
         <section className="flex flex-col items-center gap-3.5 text-center">
           <h1 className="faro-rise max-w-[18ch] font-display text-[34px] leading-[1.06] font-bold text-balance md:text-[54px]" style={{ letterSpacing: "-0.035em" }}>
@@ -278,7 +278,7 @@ export function NewProfile() {
               e.preventDefault();
               void structure(prompt);
             }}
-            className="rounded-[20px] border border-faro-accent/40 bg-faro-surface-1 p-2 shadow-[0_0_0_6px_rgba(203,232,80,0.06)] transition-[border-color,box-shadow] focus-within:border-faro-accent focus-within:shadow-[0_0_0_6px_rgba(203,232,80,0.12)]"
+            className="rounded-[20px] border border-faro-accent/40 bg-faro-surface-1 p-2 shadow-[0_0_0_6px_rgba(255,59,59,0.06)] transition-[border-color,box-shadow] focus-within:border-faro-accent focus-within:shadow-[0_0_0_6px_rgba(255,59,59,0.12)]"
           >
             <label htmlFor="prompt" className="sr-only">
               Describe a tu cliente ideal
@@ -446,11 +446,11 @@ export function NewProfile() {
                   : "Se buscará en lotes y verás el avance en vivo"}</p>
             </div>
             <label className="flex cursor-pointer items-center gap-2 text-[13px] text-white/80" data-testid="auto-enrich">
-              <input type="checkbox" checked={autoEnrich} onChange={(e) => setAutoEnrich(e.target.checked)} className="size-4 accent-[#cbe850]" />
+              <input type="checkbox" checked={autoEnrich} onChange={(e) => setAutoEnrich(e.target.checked)} className="size-4 accent-[#ff3b3b]" />
               Al terminar, buscar sitios web y redes de las empresas (gratis)
             </label>
             <label className="flex cursor-pointer items-center gap-2 text-[13px] text-white/80" data-testid="include-independents" title="Personas naturales con negocio inscrito (RUES, REPS, SECOP). Se listan y puntúan, pero nunca se les escribe automáticamente.">
-              <input type="checkbox" checked={includeIndependents} onChange={(e) => setIncludeIndependents(e.target.checked)} className="size-4 accent-[#cbe850]" />
+              <input type="checkbox" checked={includeIndependents} onChange={(e) => setIncludeIndependents(e.target.checked)} className="size-4 accent-[#ff3b3b]" />
               Incluir independientes (personas naturales con negocio)
             </label>
             {error && (

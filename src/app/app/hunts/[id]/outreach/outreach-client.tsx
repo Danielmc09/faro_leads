@@ -150,7 +150,7 @@ function InboxView({ subject, from, to, text }: { subject: string; from: string 
           <span className="rounded-[4px] bg-[#e8eaed] px-1.5 py-0.5 text-[11px] text-[#444746]">Recibidos</span>
         </div>
         <div className="mt-3.5 flex items-start gap-3">
-          <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#1a1a1c] text-[15px] font-bold text-[#cbe850]">
+          <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#1a1a1c] text-[15px] font-bold text-[#ff3b3b]">
             {sender.name.charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0 flex-1 text-[13px] leading-tight">

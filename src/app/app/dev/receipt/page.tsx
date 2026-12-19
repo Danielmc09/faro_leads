@@ -29,7 +29,7 @@ export default async function ReceiptDevPage({ searchParams }: { searchParams: P
 
   return (
     <main className="relative isolate min-h-dvh px-4 py-10 sm:py-16">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px]" style={{ background: "var(--faro-glow-violet)" }} />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px]" style={{ background: "var(--faro-glow-brand)" }} />
       <div className="mx-auto mb-8 max-w-md text-center">
         <p className="text-xs uppercase tracking-[0.25em] text-faro-text-3">Interno · F13</p>
         <h1 className="mt-2 text-2xl font-bold">Recibo de lead</h1>

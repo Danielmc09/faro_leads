@@ -62,7 +62,7 @@ function SourceBars({ rows }: { rows: PublicMetrics["bySource"] }) {
 export function PaidVsFree({ stats, bySource = [] }: { stats: LandingStats; bySource?: PublicMetrics["bySource"] }) {
   return (
     <ScreenSection id="pauta" labelledBy="pauta-title" className="bg-[#050505]">
-      <div aria-hidden className="absolute -left-[10%] top-[10%] h-[80%] w-[70%] bg-[radial-gradient(50%_50%_at_50%_50%,rgba(203,232,80,0.14)_0%,rgba(0,0,0,0)_70%)]" />
+      <div aria-hidden className="absolute -left-[10%] top-[10%] h-[80%] w-[70%] bg-[radial-gradient(50%_50%_at_50%_50%,rgba(255,59,59,0.14)_0%,rgba(0,0,0,0)_70%)]" />
       <div className="relative mx-auto w-full max-w-[1240px] px-4 py-24 sm:px-6 max-sm:py-16">
         <div className="faro-reveal">
           <Eyebrow>Pauta vs. fuentes gratuitas</Eyebrow>

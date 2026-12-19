@@ -28,7 +28,7 @@ const FALLBACK_STYLE: StyleSpecification = {
 
 const BOGOTA: [number, number] = [-74.08, 4.66];
 const FONT = ["Montserrat Medium", "Open Sans Bold", "Noto Sans Regular"];
-const LIME = "#cbe850";
+const ACCENT = "#ff3b3b";
 const FOUND = "#8a8a8f";
 const IS_FIT: ExpressionSpecification = ["in", ["get", "status"], ["literal", ["fit", "contacted", "qualified"]]];
 const isStatus = (s: string): ExpressionSpecification => ["==", ["get", "status"], s];
@@ -43,10 +43,10 @@ const clusterLayer: LayerProps = {
   source: "leads",
   filter: ["has", "point_count"],
   paint: {
-    "circle-color": ["interpolate", ["linear"], ["/", ["get", "fit"], ["max", ["get", "point_count"], 1]], 0, "#3a3a3e", 0.55, "#8d9a43", 1, LIME],
+    "circle-color": ["interpolate", ["linear"], ["/", ["get", "fit"], ["max", ["get", "point_count"], 1]], 0, "#3a3a3e", 0.55, "#9a3a3c", 1, ACCENT],
     "circle-radius": ["step", ["get", "point_count"], 15, 10, 19, 50, 25, 200, 33, 800, 42],
     "circle-stroke-width": 5,
-    "circle-stroke-color": "rgba(203,232,80,0.14)",
+    "circle-stroke-color": "rgba(255,59,59,0.14)",
     "circle-opacity": 0.95,
   },
 };
@@ -65,7 +65,7 @@ const haloLayer: LayerProps = {
   type: "circle",
   source: "leads",
   filter: ["all", ["!", ["has", "point_count"]], ["in", ["get", "status"], ["literal", ["contacted", "qualified"]]]],
-  paint: { "circle-color": ["match", ["get", "status"], "contacted", "#ffffff", LIME], "circle-radius": zoomR(8, 13, 20), "circle-opacity": 0.16, "circle-blur": 0.7 },
+  paint: { "circle-color": ["match", ["get", "status"], "contacted", "#ffffff", ACCENT], "circle-radius": zoomR(8, 13, 20), "circle-opacity": 0.16, "circle-blur": 0.7 },
 };
 const pointLayer: LayerProps = {
   id: "pt",
@@ -74,11 +74,11 @@ const pointLayer: LayerProps = {
   filter: ["!", ["has", "point_count"]],
   layout: { "circle-sort-key": ["match", ["get", "status"], "qualified", 3, "contacted", 2, "fit", 1, 0] },
   paint: {
-    "circle-color": ["match", ["get", "status"], "qualified", LIME, "contacted", "#ffffff", "fit", LIME, FOUND],
+    "circle-color": ["match", ["get", "status"], "qualified", ACCENT, "contacted", "#ffffff", "fit", ACCENT, FOUND],
     "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, radiusAt(2.2, 3, 3.6), 13, radiusAt(4, 5.5, 6), 17, radiusAt(7, 9, 10)],
     "circle-opacity": ["*", ["match", ["get", "status"], "found", 0.7, 1], ["case", ["boolean", ["get", "approx"], false], 0.55, 1]],
     "circle-stroke-width": ["match", ["get", "status"], "qualified", 1.6, "contacted", 1.2, 0],
-    "circle-stroke-color": ["match", ["get", "status"], "qualified", "#ffffff", "contacted", "rgba(203,232,80,0.9)", "transparent"],
+    "circle-stroke-color": ["match", ["get", "status"], "qualified", "#ffffff", "contacted", "rgba(255,59,59,0.9)", "transparent"],
   },
 };
 const pulseLayer: LayerProps = {
@@ -86,14 +86,14 @@ const pulseLayer: LayerProps = {
   type: "circle",
   source: "leads",
   filter: ["all", ["!", ["has", "point_count"]], isStatus("qualified")],
-  paint: { "circle-color": LIME, "circle-radius": 10, "circle-opacity": 0, "circle-pitch-alignment": "map" },
+  paint: { "circle-color": ACCENT, "circle-radius": 10, "circle-opacity": 0, "circle-pitch-alignment": "map" },
 };
 const ringLayer = (c: number): LayerProps => ({
   id: `arr-${c}`,
   type: "circle",
   source: "arrivals",
   filter: ["==", ["get", "cohort"], c],
-  paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 4, "circle-stroke-width": 1.5, "circle-stroke-color": LIME, "circle-stroke-opacity": 0, "circle-opacity": 0 },
+  paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 4, "circle-stroke-width": 1.5, "circle-stroke-color": ACCENT, "circle-stroke-opacity": 0, "circle-opacity": 0 },
 });
 
 export interface FlyRequest {
@@ -290,7 +290,7 @@ export default function MapView({ points, arrival, selectedId, onSelect, fly, pa
           <Layer {...pointLayer} />
           <Layer {...pulseLayer} />
           <Layer {...clusterCountLayer} />
-          <Layer id="pt-selected" type="circle" filter={["all", ["!", ["has", "point_count"]], selectedFilter]} paint={{ "circle-color": "rgba(0,0,0,0)", "circle-radius": 13, "circle-stroke-width": 2, "circle-stroke-color": LIME }} />
+          <Layer id="pt-selected" type="circle" filter={["all", ["!", ["has", "point_count"]], selectedFilter]} paint={{ "circle-color": "rgba(0,0,0,0)", "circle-radius": 13, "circle-stroke-width": 2, "circle-stroke-color": ACCENT }} />
         </Source>
         <Source id="arrivals" type="geojson" data={rings.length ? arrivals : EMPTY}>
           <Layer {...ringLayer(0)} />

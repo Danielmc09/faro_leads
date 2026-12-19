@@ -63,7 +63,7 @@ export function TotalsFunnel({ bucket, id }: { bucket: MetricsBucket; id: string
               <span className="text-sm text-white/75">{s.label}</span>
               <span className="text-right font-bold tabular-nums sm:order-3">{fmtInt(v)}</span>
               <div className="col-span-2 h-5 sm:order-2 sm:col-span-1 sm:h-7">
-                <div className="h-full rounded-lg" style={{ width: `${Math.min(100, w)}%`, background: i === 0 ? "var(--faro-surface-3)" : `rgba(203,232,80,${s.alpha})` }} />
+                <div className="h-full rounded-lg" style={{ width: `${Math.min(100, w)}%`, background: i === 0 ? "var(--faro-surface-3)" : `rgba(255,59,59,${s.alpha})` }} />
               </div>
             </li>
           );
@@ -74,7 +74,7 @@ export function TotalsFunnel({ bucket, id }: { bucket: MetricsBucket; id: string
   );
 }
 
-/** Highlights the first recommended source name in lime inside the sentence. */
+/** Highlights the first recommended source name in accent inside the sentence. */
 function RecText({ rec }: { rec: Recommendation }) {
   const label = rec.sources[0] ? sourceLabel(rec.sources[0]) : null;
   const at = label ? rec.text.indexOf(label) : -1;
@@ -166,7 +166,7 @@ export function Funnel({ bucket, by = "source" }: { bucket: MetricsBucket; by?: 
       <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-faro-text-2" aria-label="Etapas del embudo">
         {FUNNEL_STAGES.map((s) => (
           <li key={s.key} className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm" style={{ background: `rgba(203,232,80,${s.alpha})` }} aria-hidden />
+            <span className="h-2.5 w-2.5 rounded-sm" style={{ background: `rgba(255,59,59,${s.alpha})` }} aria-hidden />
             {s.label}
           </li>
         ))}
@@ -179,7 +179,7 @@ export function Funnel({ bucket, by = "source" }: { bucket: MetricsBucket; by?: 
               {FUNNEL_STAGES.map((s) => (
                 <div key={s.key} className="flex items-center gap-3" data-stage={s.key}>
                   <div className="h-3.5 flex-1">
-                    <div className="h-full rounded-r-[4px]" style={{ width: `${Math.min(100, (r[s.key] / max) * 100)}%`, minWidth: r[s.key] > 0 ? 3 : 0, background: `rgba(203,232,80,${s.alpha})` }} />
+                    <div className="h-full rounded-r-[4px]" style={{ width: `${Math.min(100, (r[s.key] / max) * 100)}%`, minWidth: r[s.key] > 0 ? 3 : 0, background: `rgba(255,59,59,${s.alpha})` }} />
                   </div>
                   <span className="w-28 shrink-0 text-right text-xs tabular-nums text-faro-text-2 sm:w-52">
                     <span className="text-white">{fmtInt(r[s.key])}</span> <span className="hidden sm:inline">{s.label.toLowerCase()}</span>
@@ -240,7 +240,7 @@ export function PaidVsFree({ bucket }: { bucket: MetricsBucket }) {
   );
 }
 
-const CPL_COLOR = "#CBE850";
+const CPL_COLOR = "#ff3b3b";
 const CPLC_COLOR = "#A99BFF";
 
 export function CplBars({ bucket }: { bucket: MetricsBucket }) {
@@ -305,7 +305,7 @@ export function CompliancePanel({ m }: { m: ComplianceMetrics }) {
 export function EmptyState() {
   return (
     <div className="relative overflow-hidden rounded-card border border-dashed border-border bg-card p-8 sm:p-12">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 opacity-70" style={{ background: "var(--faro-glow-violet)" }} />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 opacity-70" style={{ background: "var(--faro-glow-brand)" }} />
       <div className="relative max-w-xl">
         <h3 className="font-display text-2xl font-bold leading-tight sm:text-3xl">Todavía no hay datos reales para medir</h3>
         <p className="mt-3 text-faro-text-2">

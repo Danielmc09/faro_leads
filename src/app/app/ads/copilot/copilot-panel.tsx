@@ -428,7 +428,7 @@ export function CopilotPanel({
 
   const flash = msg && (
     <div role="alert" className={cn("rounded-button border p-3 text-sm", msg.kind === "ok" ? "border-[var(--faro-border-active)]" : "border-[var(--faro-danger)]")}>
-      <p className={cn("break-words", msg.kind === "ok" ? "text-faro-accent" : "text-[var(--faro-danger)]")}>{msg.text}</p>
+      <p className={cn("break-words", msg.kind === "ok" ? "text-white" : "text-[var(--faro-danger)]")}>{msg.text}</p>
       {msg.lines?.length ? (
         <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-xs text-faro-text-2">
           {msg.lines.map((l) => <li key={l}>{l}</li>)}
@@ -677,7 +677,7 @@ function AdCard({
           </p>
         </div>
         <label className="flex min-h-9 shrink-0 cursor-pointer items-center gap-2 text-xs text-faro-text-2">
-          <input type="checkbox" className="size-4 accent-[#cbe850]" checked={d.include} onChange={(e) => onChange({ include: e.target.checked })} />
+          <input type="checkbox" className="size-4 accent-[#ff3b3b]" checked={d.include} onChange={(e) => onChange({ include: e.target.checked })} />
           Incluir
         </label>
       </div>
