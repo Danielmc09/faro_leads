@@ -41,7 +41,7 @@ const site = (signals: Record<string, unknown>, extra: Partial<SourceInput> = {}
 describe("buildFindings (website presence)", () => {
   it("one card per website fact with status, why and one recommendation", () => {
     const facts = siteFactsFrom(
-      [src("reps"), site({ onlineBooking: false, hasContactForm: false, copyrightYear: 2019, socialNetworks: ["instagram"] })],
+      [src("reps"), site({ onlineBooking: false, mentionsWhatsapp: false, hasContactForm: false, copyrightYear: 2019, socialNetworks: ["instagram"] })],
       [{ type: "whatsapp", sourceChannel: "osm" }],
     );
     const f = buildFindings(company, facts, NOW);
@@ -74,9 +74,9 @@ describe("buildFindings (website presence)", () => {
     ]);
   });
 
-  it("no data, no card: unknown signals produce no booking/form/year/social card", () => {
+  it("no data, no card: unknown signals produce no card at all", () => {
     const f = buildFindings(company, siteFactsFrom([site({})], []), NOW);
-    expect(f.map((x) => x.id)).toEqual(["whatsapp"]);
+    expect(f.map((x) => x.id)).toEqual([]);
   });
 
   it("without an enriched site shows one honest card; a known but unread site is 'sin revisar'", () => {
@@ -114,7 +114,7 @@ describe("registryNote", () => {
 
 describe("computeBenchmark", () => {
   const peer = (p: Partial<PeerSite> = {}): PeerSite => ({ onlineBooking: false, whatsapp: false, form: false, copyrightYear: null, ...p });
-  const you = siteFactsFrom([site({ onlineBooking: true, copyrightYear: 2026 })], []);
+  const you = siteFactsFrom([site({ onlineBooking: true, mentionsWhatsapp: false, copyrightYear: 2026 })], []);
 
   it("returns shares only from n >= 5 and per-metric n (updated counts peers with a year)", () => {
     const peers = [

@@ -19,7 +19,7 @@ describe("F48 · who gets a cold email", () => {
   });
 
   it("needs a sector offer, a generic mailbox and a real finding", () => {
-    const base = { sector: "Clínicas odontológicas", company, sources: reviewed({ onlineBooking: false }), contacts: generic };
+    const base = { sector: "Clínicas odontológicas", company, sources: reviewed({ onlineBooking: false, mentionsWhatsapp: false }), contacts: generic };
     expect(outreachEligibility(base)).toMatchObject({ ok: true, finding: "whatsapp" });
     expect(outreachEligibility({ ...base, sector: "Bioimpresión 3D" })).toEqual({ ok: false, reason: "sector_sin_oferta" });
     expect(outreachEligibility({ ...base, contacts: [{ type: "email", sourceChannel: "rues", isGeneric: false }] })).toEqual({ ok: false, reason: "correo_no_generico" });

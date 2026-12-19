@@ -85,7 +85,7 @@ export async function peerSites(db: AppDb, huntId: string, excludeCompanyId: str
     const mine = cps.filter((c) => c.companyId === r.companyId);
     return {
       onlineBooking: sig.onlineBooking === true,
-      whatsapp: mine.some((c) => c.type === "whatsapp"),
+      whatsapp: mine.some((c) => c.type === "whatsapp") || sig.mentionsWhatsapp === true,
       form: sig.hasContactForm === true || mine.some((c) => c.type === "web_form"),
       copyrightYear: typeof sig.copyrightYear === "number" ? sig.copyrightYear : null,
       city: resolveHuntCity(r, cities),

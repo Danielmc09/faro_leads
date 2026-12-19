@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { companies, leads } from "@/db/schema";
 import type { AppDb } from "@/db/types";
 import { createHunt, runBatch } from "@/features/hunts/service";
-import { labelFits, legalNamesInText, nitsInText, splitLabel } from "@/features/hunts/web-discovery";
+import { brandLabel, labelFits, presentsSector, legalNamesInText, nitsInText, splitLabel } from "@/features/hunts/web-discovery";
 import { ICP_EXAMPLES } from "@/features/icp/presets";
 import type { SocrataAdapter, SocrataRow } from "@/integrations/socrata";
 import type { WebSearchAdapter } from "@/integrations/web-search";
@@ -27,6 +27,18 @@ describe("reading who owns a site", () => {
   });
 });
 
+describe("leaving out sites that are not companies of the sector", () => {
+  it("a directory's subdomain is not the company", () => {
+    expect(brandLabel("https://santa-marta.infoisinfo.com.co")).toBe("infoisinfo");
+    expect(brandLabel("https://www.bridgecargo.com.co")).toBe("bridgecargo");
+    expect(brandLabel("https://rhenus.group")).toBe("rhenus");
+  });
+  it("the home page must present itself as of the sector", () => {
+    expect(presentsSector("Infobae Colombia: noticias de última hora", "Operadores logísticos y forwarders")).toBe(false);
+    expect(presentsSector("Magnum Logística | Transporte", "Operadores logísticos y forwarders")).toBe(true);
+  });
+});
+
 describe("web discovery source", () => {
   const rues: SocrataRow[] = [
     { razon_social: "VELOZCARGA ANDINA S.A.S", nit: "900123456", cod_ciiu_act_econ_pri: "8299", organizacion_juridica: "SOCIEDADES POR ACCIONES SIMPLIFICADAS SAS", camara_comercio: "BOGOTA" },
@@ -36,7 +48,7 @@ describe("web discovery source", () => {
     fetchImpl: (async (u: string | URL | Request) => {
       const url = String(u);
       if (url.endsWith("robots.txt")) return new Response("", { status: 404 });
-      return new Response(url.includes("velozcarga") ? "<html><body>Velozcarga Andina, Bogotá, Colombia. NIT 900.123.456-1</body></html>" : "<html><body>Directorio de empresas. NIT 800.999.888-1</body></html>", { status: 200, headers: { "content-type": "text/html" } });
+      return new Response(url.includes("velozcarga") ? "<html><body>Velozcarga Andina, operador logístico, Bogotá, Colombia. NIT 900.123.456-1</body></html>" : "<html><body>Directorio de empresas. NIT 800.999.888-1</body></html>", { status: 200, headers: { "content-type": "text/html" } });
     }) as unknown as typeof fetch,
     resolve: async () => ["93.184.216.34"],
     minIntervalMs: 0,

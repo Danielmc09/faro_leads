@@ -87,6 +87,20 @@ export function labelFits(label: string, name: string): boolean {
   return nameTokens(name).some((t) => t.length >= 4 && label.includes(t)) || label.includes(words.join("")) || (initials.length >= 3 && label.startsWith(initials));
 }
 
+/** The brand label of a site: "santa-marta.directorio.com.co" -> "directorio" (a subdomain is never the company). */
+export function brandLabel(site: string): string {
+  const parts = new URL(site).hostname.replace(/^www\./, "").split(".");
+  const tld = parts.length > 2 && /^(com|net|org|edu|gov|co)$/.test(parts[parts.length - 2]!) ? 2 : 1;
+  return (parts[parts.length - 1 - tld] ?? parts[0]!).replace(/[^a-z0-9]/g, "");
+}
+
+/** Does the company present itself as of the sector? Its title and description, not a news item further down. */
+export function presentsSector(head: string, sector: string): boolean {
+  const h = fold(head).toLowerCase();
+  const stems = fold(sector).toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 5 && !/^(empresa|operador|servicio|compan|colombia)/.test(w)).map((w) => w.slice(0, 6));
+  return stems.length === 0 || stems.some((w) => h.includes(w));
+}
+
 const SUFFIX = /(sas|ltda|sa|colombia|col|intl|bog)$/;
 
 /** Splits a domain into words the page uses: "speedylogisticssas" + "Speedy Logistics" -> "speedy logistics". */
@@ -107,12 +121,14 @@ export function splitLabel(label: string, text: string): string | null {
 }
 
 /** The registered company behind a site, or null. Its NIT decides, then its legal name, then the name in its domain. */
-export async function companyOfSite(site: string, result: WebResult, deps: { fetch: WebsiteFetchAdapter; socrata: SocrataAdapter; ciiu?: readonly string[] }): Promise<SourceCompany | null> {
+export async function companyOfSite(site: string, result: WebResult, deps: { fetch: WebsiteFetchAdapter; socrata: SocrataAdapter; ciiu?: readonly string[]; sector?: string }): Promise<SourceCompany | null> {
   const page = await deps.fetch.fetchSite(site);
   const text = `${result.title} ${result.snippet}\n${page.extraction.websiteText}\n${page.extraction.footerText ?? ""}`;
-  const label = new URL(site).hostname.split(".")[0]!.replace(/[^a-z0-9]/g, "");
+  const label = brandLabel(site);
   const phones = page.extraction.contacts.filter((c) => c.type === "phone" || c.type === "whatsapp").map((c) => c.value);
-  const fits = (c: SourceCompany) => labelFits(label, c.name);
+  // Another activity code is fine only when the home page itself says it is of the sector (a news site is not).
+  const ofSector = presentsSector(page.extraction.websiteText.slice(0, 400), deps.sector ?? "");
+  const fits = (c: SourceCompany) => labelFits(label, c.name) && (ofSector || !!deps.ciiu?.includes(c.raw.ciiu ?? ""));
   // The longest registered name wins ("Omni Logistics Colombia" over "Logistics Colombia").
   const longest = (list: SourceCompany[]) => [...list].sort((a, b) => searchName(b.name).length - searchName(a.name).length)[0] ?? null;
 
@@ -127,7 +143,7 @@ export async function companyOfSite(site: string, result: WebResult, deps: { fet
   // No legal data on the page: the domain must be the start of exactly one registered name the page also says.
   const brand = splitLabel(label, text);
   if (!brand || brand.replace(/ /g, "").length < 5) return null;
-  const found = (await lookup(deps.socrata, { brand })).filter((c) => pageNamesCompany(text, c.name, { phones }));
+  const found = (await lookup(deps.socrata, { brand })).filter((c) => fits(c) && pageNamesCompany(text, c.name, { phones }));
   if (found.length === 1) return found[0]!;
   const sector = found.filter((c) => deps.ciiu?.includes(c.raw.ciiu ?? ""));
   return sector.length === 1 ? sector[0]! : null;
@@ -169,8 +185,8 @@ export async function discoverBatch(db: AppDb, huntId: string, c: IcpCriteria, c
   const worker = async () => {
     while (next < todo.length) {
       const site = todo[next++]!;
-      const hit = await companyOfSite(site, bySite.get(site)!, { fetch: deps.fetch, socrata, ciiu: c.ciiu }).catch(() => null);
-      if (!hit) continue;
+      const hit = await companyOfSite(site, bySite.get(site)!, { fetch: deps.fetch, socrata, ciiu: c.ciiu, sector: c.sector }).catch(() => null);
+      if (!hit || /\bEN LIQUIDACION\b/i.test(fold(hit.name))) continue;
       // Two records of one company: the official registry (NIT, activity) and the page where it was found.
       out.push(
         { ...hit, license: SOCRATA_LICENSE },

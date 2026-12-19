@@ -14,7 +14,7 @@ describe("F53 · new segments", () => {
 
   it("only findings that fit the segment open the email", () => {
     // Reviewed site with WhatsApp and a form but no online booking: the only gap is "booking".
-    const sources = [{ sourceChannel: "website", sourceUrl: "https://planta.co", license: null, isMock: false, raw: { fetchedPages: 2, signals: { onlineBooking: false } } }];
+    const sources = [{ sourceChannel: "website", sourceUrl: "https://planta.co", license: null, isMock: false, raw: { fetchedPages: 2, signals: { onlineBooking: false, mentionsWhatsapp: false } } }];
     const contacts = [
       { type: "email", sourceChannel: "rues", isGeneric: true },
       { type: "whatsapp", sourceChannel: "website", isGeneric: true },

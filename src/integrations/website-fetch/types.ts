@@ -26,6 +26,8 @@ export interface SiteSignals {
   /** Platform names only (facebook, instagram...), never profile URLs. */
   socialNetworks: string[];
   copyrightYear: number | null;
+  /** WhatsApp appears anywhere in the code of the page (links with odd numbers, widgets): then we never say it is missing. */
+  mentionsWhatsapp?: boolean;
 }
 
 export interface SiteExtraction {

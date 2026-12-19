@@ -48,7 +48,7 @@ export async function seedDiagnosticDemo(db: AppDb): Promise<{ created: boolean 
       raw: {
         demo: true,
         fetchedPages: 3,
-        signals: { onlineBooking: false, noAppointmentForm: false, hasContactForm: true, copyrightYear: 2022, socialNetworks: ["instagram", "facebook"] },
+        signals: { onlineBooking: false, mentionsWhatsapp: false, noAppointmentForm: false, hasContactForm: true, copyrightYear: 2022, socialNetworks: ["instagram", "facebook"] },
       },
       sourceUrl: "https://sonrisa-norte.example",
       isMock: true,

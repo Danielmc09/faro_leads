@@ -1,3 +1,5 @@
+import { nameTokens } from "@/features/enrichment/discover";
+
 export interface SourceInput {
   sourceChannel: string;
   sourceUrl: string | null;
@@ -35,6 +37,8 @@ export interface SiteFacts {
     url: string | null;
     isMock: boolean;
     signals: SiteSignals;
+    /** Text read from the site, to check it is still the company's. */
+    text?: string;
   } | null;
   whatsappOnSite: boolean;
   webFormOnSite: boolean;
@@ -46,6 +50,8 @@ export interface SiteSignals {
   hasContactForm?: boolean;
   copyrightYear?: number | null;
   socialNetworks?: string[];
+  /** Absent in sites read before this check existed: then nothing is claimed about WhatsApp. */
+  mentionsWhatsapp?: boolean;
 }
 
 /** Why we wrote: the public registry where the company appears, with its license. */
@@ -116,10 +122,21 @@ export function siteFactsFrom(sources: SourceInput[], contacts: { type: string; 
   const site = sources.find(isEnrichedSite);
   const fromSite = contacts.filter((c) => c.sourceChannel === "website");
   return {
-    site: site ? { url: safeHttpUrl(site.sourceUrl), isMock: site.isMock, signals: signalsOf(site.raw)! } : null,
-    whatsappOnSite: !!site && fromSite.some((c) => c.type === "whatsapp"),
+    site: site ? { url: safeHttpUrl(site.sourceUrl), isMock: site.isMock, signals: signalsOf(site.raw)!, text: typeof site.raw.websiteText === "string" ? site.raw.websiteText : undefined } : null,
+    whatsappOnSite: !!site && (fromSite.some((c) => c.type === "whatsapp") || signalsOf(site.raw)?.mentionsWhatsapp === true),
     webFormOnSite: !!site && fromSite.some((c) => c.type === "web_form"),
   };
+}
+
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Expired domains get bought (a builder's site is now a casino): the page must say the company's name or its domain. */
+function isStillTheirs(company: CompanyInput, site: NonNullable<SiteFacts["site"]>): boolean {
+  if (!site.text?.trim() || site.isMock) return true;
+  const text = plain(site.text);
+  const host = safeHttpUrl(company.website) ? new URL(company.website!).hostname.replace(/^www\./, "").split(".")[0]! : "";
+  const marks = [plain(host), ...nameTokens(company.name)].filter((m) => m.length >= 3);
+  return marks.length === 0 || marks.some((m) => text.includes(m));
 }
 
 /**
@@ -127,7 +144,7 @@ export function siteFactsFrom(sources: SourceInput[], contacts: { type: string; 
  * Without an enriched site there is a single honest card (no website found, or not reviewed yet).
  */
 export function buildFindings(company: CompanyInput, facts: SiteFacts, now: Date = new Date()): Finding[] {
-  const site = facts.site;
+  const site = facts.site && isStillTheirs(company, facts.site) ? facts.site : null;
   if (!site) {
     const known = safeHttpUrl(company.website);
     if (known) {
@@ -182,25 +199,28 @@ export function buildFindings(company: CompanyInput, facts: SiteFacts, now: Date
     });
   }
 
-  out.push(
-    facts.whatsappOnSite
-      ? {
-          id: "whatsapp",
-          status: "ok",
-          title: "Su sitio tiene un enlace a WhatsApp",
-          why: "En Colombia WhatsApp es el canal donde los pacientes prefieren escribir. Un clic desde el sitio abre la conversación sin copiar números.",
-          recommendation: "Responda en minutos con un mensaje automático de bienvenida y horarios disponibles para no perder al paciente mientras espera.",
-          ...base,
-        }
-      : {
-          id: "whatsapp",
-          status: "opportunity",
-          title: "No encontramos un botón de WhatsApp en su sitio",
-          why: "En Colombia WhatsApp es el canal donde los pacientes prefieren escribir. Si tienen que copiar un número o llamar, muchos no lo hacen.",
-          recommendation: "Agregue un botón flotante de WhatsApp con un mensaje ya escrito, por ejemplo «Hola, quiero pedir una cita».",
-          ...base,
-        },
-  );
+  // Only say it is missing when the code of the page was searched for it.
+  if (facts.whatsappOnSite || s.mentionsWhatsapp === false) {
+    out.push(
+      facts.whatsappOnSite
+        ? {
+            id: "whatsapp",
+            status: "ok",
+            title: "Su sitio tiene un enlace a WhatsApp",
+            why: "En Colombia WhatsApp es el canal donde los pacientes prefieren escribir. Un clic desde el sitio abre la conversación sin copiar números.",
+            recommendation: "Responda en minutos con un mensaje automático de bienvenida y horarios disponibles para no perder al paciente mientras espera.",
+            ...base,
+          }
+        : {
+            id: "whatsapp",
+            status: "opportunity",
+            title: "No encontramos un botón de WhatsApp en su sitio",
+            why: "En Colombia WhatsApp es el canal donde los pacientes prefieren escribir. Si tienen que copiar un número o llamar, muchos no lo hacen.",
+            recommendation: "Agregue un botón flotante de WhatsApp con un mensaje ya escrito, por ejemplo «Hola, quiero pedir una cita».",
+            ...base,
+          },
+    );
+  }
 
   const hasForm = s.hasContactForm === true || facts.webFormOnSite;
   if (hasForm || s.hasContactForm === false) {

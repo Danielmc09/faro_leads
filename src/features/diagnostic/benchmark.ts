@@ -62,7 +62,7 @@ export function computeBenchmark(
   const youVal: Record<BenchmarkKey, boolean | null> = s
     ? {
         booking: s.onlineBooking === true,
-        whatsapp: you.whatsappOnSite,
+        whatsapp: you.whatsappOnSite || (s.mentionsWhatsapp === false ? false : null),
         form: s.hasContactForm === true || you.webFormOnSite,
         updated: isRecentYear(s.copyrightYear, now),
       }

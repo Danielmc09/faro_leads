@@ -9,6 +9,7 @@ export interface PageExtraction {
   hasContactForm: boolean;
   hasAppointmentForm: boolean;
   onlineBooking: boolean;
+  mentionsWhatsapp: boolean;
   socialNetworks: string[];
   copyrightYear: number | null;
 }
@@ -208,6 +209,7 @@ export function extractPage(rawHtml: string, pageUrl: string, opts: ExtractOptio
     hasContactForm,
     hasAppointmentForm,
     onlineBooking: BOOKING_RE.test(decoded),
+    mentionsWhatsapp: /wa\.me|wa\.link|whats-?app|joinchat/i.test(rawHtml),
     socialNetworks: [...social],
     copyrightYear: year,
   };
@@ -229,6 +231,7 @@ export function mergeExtractions(pages: PageExtraction[]): SiteExtraction {
   const signals: SiteSignals = {
     hasContactForm,
     onlineBooking,
+    mentionsWhatsapp: pages.some((p) => p.mentionsWhatsapp),
     noAppointmentForm: !onlineBooking && !pages.some((p) => p.hasAppointmentForm || p.hasContactForm),
     socialNetworks: [...new Set(pages.flatMap((p) => p.socialNetworks))],
     copyrightYear: pages.reduce<number | null>((a, p) => (p.copyrightYear ? Math.max(a ?? 0, p.copyrightYear) : a), null),
