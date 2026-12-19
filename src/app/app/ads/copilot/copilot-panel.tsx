@@ -110,7 +110,7 @@ export function CopilotPanel({
   const allowed = useMemo(() => allowedPriceNumbers(prices), [prices]);
   const [busy, setBusy] = useState<"brief" | "propose" | "create" | null>(null);
   const [msg, setMsg] = useState<Msg>(null);
-  const [brief, setBrief] = useState<BriefState>({ serviceId: services[0]?.id ?? "", url: "https://www.mokub.co/", dailyBudget: "40000", geo: "bogota", audience: "", notes: "", count: "4" });
+  const [brief, setBrief] = useState<BriefState>({ serviceId: services[0]?.id ?? "", url: "", dailyBudget: "40000", geo: "bogota", audience: "", notes: "", count: "4" });
   /** Brief text gathered so far while Trazalo is asking for missing data. */
   const [pendingBrief, setPendingBrief] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -135,7 +135,7 @@ export function CopilotPanel({
     const [a, b, c] = [services[0]?.name, services[1]?.name ?? services[0]?.name, services[2]?.name ?? services[0]?.name];
     return [
       a && `${a} para dueños de pymes de servicios en Bogotá, 40 mil al día`,
-      b && `${b} para clínicas y consultorios en Colombia, 60 mil al día, a web.mokub.co`,
+      b && `${b} para constructoras e inmobiliarias en Colombia, 60 mil al día`,
       c && `${c} para restaurantes en Bogotá que atienden por WhatsApp, 30 mil al día`,
     ].filter((x): x is string => !!x);
   }, [services]);
@@ -175,7 +175,7 @@ export function CopilotPanel({
         setBriefOpen(false);
         setBriefDirty(false);
         const svc = services.find((s) => s.id === b.serviceId);
-        setName((n) => n || `Mokub · ${svc?.name ?? "campaña"} · ${b.geo === "bogota" ? "Bogotá" : "CO"}`.slice(0, 100));
+        setName((n) => n || `Quolix · ${svc?.name ?? "campaña"} · ${b.geo === "bogota" ? "Bogotá" : "CO"}`.slice(0, 100));
       }
     } catch {
       setMsg({ kind: "error", text: "No hay conexión con el servidor." });
@@ -353,7 +353,7 @@ export function CopilotPanel({
             ? "Pide un cambio («haz la 2 más corta») o pregunta"
             : pendingBrief
               ? "Responde aquí…"
-              : "Ej.: diagnóstico de agentes de IA para clínicas en Bogotá, 40 mil al día, a web.mokub.co"
+              : "Ej.: asistente de WhatsApp para constructoras en Bogotá, 40 mil al día"
         }
         className={cn(field, "min-h-11 flex-1 resize-none py-2.5", big && "min-h-[104px] text-base")}
       />
@@ -687,7 +687,7 @@ function AdCard({
         <div className="flex items-center gap-2.5 px-3 pt-3">
           <span aria-hidden className="grid size-8 place-items-center rounded-full bg-faro-accent text-xs font-bold text-faro-accent-ink">M</span>
           <span className="leading-tight">
-            <span className="block text-sm font-semibold">Mokub</span>
+            <span className="block text-sm font-semibold">Quolix</span>
             <span className="block text-[11px] text-faro-text-3">Publicidad</span>
           </span>
         </div>

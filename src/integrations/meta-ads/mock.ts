@@ -12,7 +12,7 @@ let campaignSeq = 2 + (Date.now() % 1e11);
 /** Deterministic, in-memory Meta Ads. Everything it returns is flagged mock and never reaches `ad_spend`. */
 export function createMockMetaAds(): MetaAdsAdapter {
   const campaigns: MetaCampaign[] = [
-    { id: "900000000000001", name: "DEMO · Mokub sitio web", status: "PAUSED", effectiveStatus: "PAUSED", objective: "OUTCOME_TRAFFIC", dailyBudget: 20000, createdTime: "2026-11-01T12:00:00-0500" },
+    { id: "900000000000001", name: "DEMO · Quolix sitio web", status: "PAUSED", effectiveStatus: "PAUSED", objective: "OUTCOME_TRAFFIC", dailyBudget: 20000, createdTime: "2026-11-01T12:00:00-0500" },
   ];
   const adStatus = new Map<string, string>([
     ["9000000000000011", "ACTIVE"],

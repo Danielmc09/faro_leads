@@ -1,11 +1,11 @@
 import { localize } from "./vocab";
-export const DEFAULT_WHATSAPP_NUMBER = "573014734934";
 
-const digitsOf = (number: string | undefined) => (number ?? "").replace(/\D/g, "") || DEFAULT_WHATSAPP_NUMBER;
+const digitsOf = (number: string | undefined) => (number ?? "").replace(/\D/g, "");
 
-/** wa.me link with a prefilled message naming the company and the page reference (slug). */
-export function whatsappHref(number: string | undefined, company: string | undefined, slug: string, health = true): string {
+/** Null when no WhatsApp number is configured. wa.me link with a prefilled message naming the company and the page reference (slug). */
+export function whatsappHref(number: string | undefined, company: string | undefined, slug: string, health = true): string | null {
   const digits = digitsOf(number);
+  if (!digits) return null;
   const ref = slug.startsWith("icp:") ? slug.slice(4) : slug;
   const text = company
     ? `Hola, vi el diagnóstico de ${company} (ref. ${ref}) y quiero agendar el diagnóstico gratis.`

@@ -14,14 +14,14 @@ beforeAll(async () => {
 });
 afterAll(() => t.close());
 
-const env = parseEnv({ META_COP_PER_USD: "4000", NEXT_PUBLIC_APP_URL: "https://faro.example.com" });
+const env = parseEnv({ META_ADS_ALLOWED_DOMAINS: "mokub.co,www.mokub.co,web.mokub.co", META_COP_PER_USD: "4000", NEXT_PUBLIC_APP_URL: "https://faro.example.com" });
 const NOW = new Date("2026-11-03T15:00:00Z");
 
 /** A "real" adapter double (isMock false) returning fixed insights. */
 function realDouble(rows: MetaInsightRow[], currency = "COP"): MetaAdsAdapter {
   return {
     isMock: false,
-    getAccount: async () => ({ id: "act_1", name: "Mokub Ads", currency, timezone: "America/Bogota", status: 1, pageId: "9", isMock: false }),
+    getAccount: async () => ({ id: "act_1", name: "Quolix Ads", currency, timezone: "America/Bogota", status: 1, pageId: "9", isMock: false }),
     listCampaigns: async () => [],
     getInsights: async () => rows,
     getAdInsights: async () => [],
@@ -69,8 +69,8 @@ describe("syncMetaAds", () => {
       );
     }
     const rows: MetaInsightRow[] = [
-      { campaignId: campaign, campaignName: "Mokub web", date: "2026-11-02", spend: 20000, impressions: 1000, clicks: 30, conversations: 1 },
-      { campaignId: campaign, campaignName: "Mokub web", date: "2026-11-03", spend: 12000, impressions: 800, clicks: 22, conversations: 0 },
+      { campaignId: campaign, campaignName: "Quolix web", date: "2026-11-02", spend: 20000, impressions: 1000, clicks: 30, conversations: 1 },
+      { campaignId: campaign, campaignName: "Quolix web", date: "2026-11-03", spend: 12000, impressions: 800, clicks: 22, conversations: 0 },
     ];
     const first = await syncMetaAds(t.db, realDouble(rows), env, { now: NOW, days: 7 });
     expect(first).toMatchObject({ mode: "real", saved: 2, currency: "COP", fx: 4000, since: "2026-10-28", until: "2026-11-03" });
@@ -78,7 +78,7 @@ describe("syncMetaAds", () => {
 
     const spend = await t.db.select().from(s.adSpend).where(eq(s.adSpend.campaign, campaign));
     expect(spend).toHaveLength(2);
-    expect(spend.find((r) => r.date === "2026-11-02")).toMatchObject({ usd: 5, spendLocal: 20000, fx: 4000, currency: "COP", source: "meta_api", conversations: 1, campaignName: "Mokub web", isDemo: false });
+    expect(spend.find((r) => r.date === "2026-11-02")).toMatchObject({ usd: 5, spendLocal: 20000, fx: 4000, currency: "COP", source: "meta_api", conversations: 1, campaignName: "Quolix web", isDemo: false });
 
     const costs = await t.db.select().from(s.costEntries).where(and(eq(s.costEntries.category, "ads"), eq(s.costEntries.isDemo, false)));
     expect(costs).toHaveLength(2);
@@ -107,7 +107,7 @@ describe("guardrails", () => {
 
   it("validates campaign input and caps the budget", () => {
     const schema = campaignInputSchema(env);
-    const ok = { name: "Mokub", url: "https://www.mokub.co/", dailyBudget: "20000", primaryText: "t", headline: "h" };
+    const ok = { name: "Quolix", url: "https://www.mokub.co/", dailyBudget: "20000", primaryText: "t", headline: "h" };
     expect(schema.safeParse(ok).success).toBe(true);
     expect(schema.safeParse({ ...ok, dailyBudget: "60000" }).success).toBe(false);
     expect(schema.safeParse({ ...ok, url: "https://evil.com" }).success).toBe(false);
@@ -116,13 +116,13 @@ describe("guardrails", () => {
   });
 
   it("refuses activation unless spend is enabled, the name matches and the budget is within the cap", () => {
-    const c = { id: "1", name: "Mokub web", status: "PAUSED", effectiveStatus: "PAUSED", objective: "OUTCOME_TRAFFIC", dailyBudget: 20000, createdTime: "" };
-    expect(activationRefusal(env, c, "Mokub web")).toBe("spend_disabled");
+    const c = { id: "1", name: "Quolix web", status: "PAUSED", effectiveStatus: "PAUSED", objective: "OUTCOME_TRAFFIC", dailyBudget: 20000, createdTime: "" };
+    expect(activationRefusal(env, c, "Quolix web")).toBe("spend_disabled");
     const on = parseEnv({ ADS_SPEND_ENABLED: "true" });
     expect(activationRefusal(on, c, "mokub web")).toBe("confirm_mismatch");
-    expect(activationRefusal(on, { ...c, dailyBudget: 90000 }, "Mokub web")).toBe("over_budget");
-    expect(activationRefusal(on, { ...c, dailyBudget: null }, "Mokub web")).toBe("unknown_budget");
-    expect(activationRefusal(on, c, "Mokub web")).toBeNull();
+    expect(activationRefusal(on, { ...c, dailyBudget: 90000 }, "Quolix web")).toBe("over_budget");
+    expect(activationRefusal(on, { ...c, dailyBudget: null }, "Quolix web")).toBe("unknown_budget");
+    expect(activationRefusal(on, c, "Quolix web")).toBeNull();
   });
 
   it("computes Bogotá dates", () => {

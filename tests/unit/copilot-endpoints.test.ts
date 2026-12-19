@@ -10,6 +10,7 @@ beforeAll(async () => {
   conn = await createTestDb();
   vi.stubEnv("APP_ACCESS_KEY", "k-test");
   vi.stubEnv("META_ADS_MODE", "mock");
+  vi.stubEnv("META_ADS_ALLOWED_DOMAINS", "www.mokub.co");
   vi.stubEnv("ANTHROPIC_MODE", "mock");
 });
 afterAll(async () => {
@@ -19,7 +20,7 @@ afterAll(async () => {
 
 const H = { "x-app-key": "k-test", "content-type": "application/json" };
 const post = (url: string, body: unknown, headers: Record<string, string> = H) => new Request(`http://x${url}`, { method: "POST", headers, body: JSON.stringify(body) });
-const brief = { serviceId: "agentes-ia", url: "https://www.mokub.co/", dailyBudget: 40000, audience: "Pymes de servicios en Bogotá", count: 3 };
+const brief = { serviceId: "asistente-ventas", url: "https://www.mokub.co/", dailyBudget: 40000, audience: "Pymes de servicios en Bogotá", count: 3 };
 
 describe("F29 copilot endpoints", () => {
   it("require the app key", async () => {
@@ -44,11 +45,11 @@ describe("F29 copilot endpoints", () => {
     expect(data.variants).toHaveLength(3);
 
     const variants = data.variants.map((v: Record<string, unknown>) => ({ ...v, issues: undefined }));
-    const created = await campaigns.POST(post("/c", { name: "Mokub prueba IA", brief, variants }));
+    const created = await campaigns.POST(post("/c", { name: "Quolix prueba IA", brief, variants }));
     expect(created.status).toBe(200);
     expect((await created.json()).created.ads).toHaveLength(3);
 
-    const blocked = await campaigns.POST(post("/c", { name: "Mokub prueba IA", brief, variants: [{ ...variants[0], primaryText: "Resultados garantizados en tu pyme desde la primera semana." }] }));
+    const blocked = await campaigns.POST(post("/c", { name: "Quolix prueba IA", brief, variants: [{ ...variants[0], primaryText: "Resultados garantizados en tu pyme desde la primera semana." }] }));
     expect(blocked.status).toBe(400);
     expect((await blocked.json()).error).toBe("lint");
   });

@@ -15,11 +15,11 @@ beforeAll(async () => {
 });
 afterAll(() => t.close());
 
-const env = parseEnv({ META_COP_PER_USD: "4000", NEXT_PUBLIC_APP_URL: "https://faro.example.com" });
+const env = parseEnv({ META_ADS_ALLOWED_DOMAINS: "mokub.co,www.mokub.co,web.mokub.co", META_COP_PER_USD: "4000", NEXT_PUBLIC_APP_URL: "https://faro.example.com" });
 const prices = defaultCatalog().services.flatMap((x) => [x.price, x.entryOffer]);
-const variant = (angle: string, extra: Record<string, unknown> = {}) => ({ angle, format_hint: "estatico", hook: "Hook de prueba", primaryText: "Atendemos tus consultas por WhatsApp sin perder clientes. Proyectos desde USD 3.000.", headline: "Agentes de IA", cta: "LEARN_MORE", hypothesis: "Probar el dolor operativo", ...extra });
+const variant = (angle: string, extra: Record<string, unknown> = {}) => ({ angle, format_hint: "estatico", hook: "Hook de prueba", primaryText: "Atendemos tus consultas por WhatsApp sin perder clientes. Plan base de USD 45 al mes.", headline: "Agentes de IA", cta: "LEARN_MORE", hypothesis: "Probar el dolor operativo", ...extra });
 const body = (variants: unknown[]) =>
-  CreateBody.parse({ name: "Mokub prueba", brief: { serviceId: "agentes-ia", url: "https://www.mokub.co/", dailyBudget: 40000, audience: "Pymes en Bogotá" }, variants });
+  CreateBody.parse({ name: "Quolix prueba", brief: { serviceId: "asistente-ventas", url: "https://www.mokub.co/", dailyBudget: 40000, audience: "Pymes en Bogotá" }, variants });
 
 describe("wilson", () => {
   it("gives a sensible 95% interval and null for n=0", () => {
@@ -68,7 +68,7 @@ describe("adPerformance", () => {
     const real: MetaAdsAdapter = {
       ...createMockMetaAds(),
       isMock: false,
-      getAccount: async () => ({ id: "act_1", name: "Mokub Ads", currency: "COP", timezone: "America/Bogota", status: 1, pageId: "9", isMock: false }),
+      getAccount: async () => ({ id: "act_1", name: "Quolix Ads", currency: "COP", timezone: "America/Bogota", status: 1, pageId: "9", isMock: false }),
       getInsights: async () => [],
       getAdInsights: async () => [
         { adId: adA, adName: "A", campaignId: campaign, date: "2026-11-02", spend: 30000, impressions: 4000, clicks: 70, linkClicks: 60, frequency: 1.3, conversations: 0 },

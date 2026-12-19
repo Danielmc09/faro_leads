@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { renderEmailHtml, brandFrom } from "@/features/outreach/email-html";
+import { brandFrom, coldEmailHtml, isColdEmailText, renderEmailHtml } from "@/features/outreach/email-html";
 import { ReplyDialog } from "./reply-dialog";
 
 type Channel = "email" | "web_form" | "whatsapp" | "dapta_widget";
@@ -130,7 +130,7 @@ const inputCls =
 const btn =
   "inline-flex h-10 items-center justify-center rounded-button px-4 text-sm font-semibold transition-transform active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40";
 
-/** "Mokub <equipo@mokub.co>" -> name and address, as an inbox shows them. */
+/** "Quolix <equipo@empresa.co>" -> name and address, as an inbox shows them. */
 function parseFrom(from: string | null | undefined, fallbackName: string): { name: string; address: string } {
   const m = /^\s*"?([^"<]*)"?\s*<([^>]+)>\s*$/.exec(from ?? "");
   if (m) return { name: m[1]!.trim() || fallbackName, address: m[2]!.trim() };
@@ -139,7 +139,7 @@ function parseFrom(from: string | null | undefined, fallbackName: string): { nam
 
 /** The email as the recipient sees it in Gmail: subject, sender row, the HTML body exactly as sent. */
 function InboxView({ subject, from, to, text }: { subject: string; from: string | null | undefined; to: string | null; text: string }) {
-  const html = useMemo(() => renderEmailHtml(text), [text]);
+  const html = useMemo(() => (isColdEmailText(text) ? coldEmailHtml(text) : renderEmailHtml(text)), [text]);
   const sender = parseFrom(from, brandFrom(text));
   const [height, setHeight] = useState(520);
   return (

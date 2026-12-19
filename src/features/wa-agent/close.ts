@@ -45,7 +45,7 @@ export async function closeConversation(db: AppDb, deps: CloseDeps, conversation
     try {
       const r = await complete(
         deps.summarizer,
-        `Resume esta conversación de WhatsApp del asistente de ventas de Mokub y decide si el contacto quedó calificado.\nCalificado: agendó el diagnóstico, quiere comprar, o es un negocio con una necesidad clara que Mokub resuelve e interés en los próximos 3 meses. No calificado en otro caso.\nResponde solo JSON {"calificado": boolean, "resumen": "una o dos frases: tipo de negocio, necesidad, producto, urgencia y siguiente paso; sin correos ni nombres de personas"}.\n<conversacion>\n${transcript}\n</conversacion>`,
+        `Resume esta conversación de WhatsApp del asistente de ventas de Quolix y decide si el contacto quedó calificado.\nCalificado: agendó el diagnóstico, quiere comprar, o es un negocio con una necesidad clara que Quolix resuelve e interés en los próximos 3 meses. No calificado en otro caso.\nResponde solo JSON {"calificado": boolean, "resumen": "una o dos frases: tipo de negocio, necesidad, producto, urgencia y siguiente paso; sin correos ni nombres de personas"}.\n<conversacion>\n${transcript}\n</conversacion>`,
         Summary,
         { task: "wa_agent_summary" },
       );

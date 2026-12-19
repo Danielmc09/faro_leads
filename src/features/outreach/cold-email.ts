@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { FACT } from "@/features/offer/match";
 import type { FindingKind, Service } from "@/features/offer/schema";
+import { LINK_PARA, signatureIndex } from "./email-html";
 
 /**
  * F48 · First cold email: one real finding, what it costs, one relevant proof and an interest question.
@@ -53,9 +54,9 @@ export function coldPrompt(input: ColdInput, feedback?: string[]): string {
   };
   return [
     "[[task:outreach_message]]",
-    "Escribe el inicio de un correo en frío en español de Colombia, con trato de usted, de una agencia (Mokub) a un negocio.",
+    "Escribe el inicio de un correo en frío en español de Colombia, con trato de usted, de Quolix (asistente de IA por WhatsApp para inmobiliarias y constructoras) a un negocio.",
     'Responde SOLO con JSON: {"subject": string, "observation": string, "consequence": string}.',
-    "- subject: 2 a 5 palabras, en minúscula, como lo escribiría una persona: sobre lo que observamos, no sobre el producto. Buenos: \"su página y un detalle\", \"citas en clinicasonrisa.co\", \"whatsapp de su consultorio\". Malos: \"Agente de IA para su clínica\", \"Propuesta de Mokub\", \"sitio web no encontrado\".",
+    "- subject: 2 a 5 palabras, en minúscula, como lo escribiría una persona: sobre lo que observamos, no sobre el producto. Buenos: \"su página y un detalle\", \"citas en clinicasonrisa.co\", \"whatsapp de su consultorio\". Malos: \"Agente de IA para su clínica\", \"Propuesta de Quolix\", \"sitio web no encontrado\".",
     "- observation: UNA frase cálida y humana, como de alguien que de verdad visitó la página: un elogio breve y honesto + \"pero\" + el hallazgo PAYLOAD.finding. Ej.: \"Estuve viendo clinicasonrisa.co y se ve muy bien, pero no encontré cómo pedir una cita sin llamar.\" Si no tiene web: \"Busqué {empresa} en Google Maps y tiene buena pinta, pero no encontré una página web propia.\" Solo ese hecho; no inventes nada más.",
     "- consequence: UNA frase corta (máximo 18 palabras) con lo que eso le cuesta, usando PAYLOAD.sector_pain, en tono cercano. SIN números ni porcentajes (el dato con fuente lo agregamos nosotros).",
     "- Entre observation y consequence, máximo 40 palabras.",
@@ -145,13 +146,13 @@ export function fallbackDraft(input: ColdInput): ColdDraft {
 }
 
 /** One proof line that belongs to the service; the live demo when the service has none. */
-/** F52 · What we do about this exact finding (bridge from the gap to Mokub, in one breath). */
+/** F52 · What we do about this exact finding (bridge from the gap to Quolix, in one breath). */
 const BRIDGE: Partial<Record<FindingKind, string>> = {
-  whatsapp: "Justo eso resolvemos en Mokub: un agente de IA que responde por WhatsApp en segundos, de día y de noche",
-  form: "Justo eso resolvemos en Mokub: un agente de IA que atiende por WhatsApp, de día y de noche",
-  booking: "Justo eso resolvemos en Mokub: un agente de IA que agenda citas por WhatsApp, de día y de noche",
-  "no-website": "Justo eso resolvemos en Mokub: páginas con botón de WhatsApp y agenda, listas en días",
-  freshness: "Justo eso resolvemos en Mokub: páginas al día con botón de WhatsApp y agenda, listas en días",
+  whatsapp: "Justo eso resolvemos en Quolix: un asistente de IA que responde por WhatsApp las 24 horas",
+  form: "Justo eso resolvemos en Quolix: un asistente de IA que atiende por WhatsApp las 24 horas",
+  booking: "Justo eso resolvemos en Quolix: un asistente de IA que atiende por WhatsApp y da seguimiento a las visitas",
+  "no-website": "En Quolix ayudamos con un asistente de IA que atiende a los interesados por WhatsApp las 24 horas",
+  freshness: "En Quolix ayudamos con un asistente de IA que atiende a los interesados por WhatsApp las 24 horas",
 };
 
 /**
@@ -159,12 +160,12 @@ const BRIDGE: Partial<Record<FindingKind, string>> = {
  * services, an invitation to try the live agent. Falls back to proof + demo when the finding has no bridge.
  */
 export function proofLine(service: Pick<Service, "proof" | "id">, whatsapp: string, finding?: FindingKind): string {
-  const agent = service.id === "agentes-ia" || service.id === "landing-agente";
-  const demo = `Pruébelo: +${formatWhatsapp(whatsapp)}.`;
+  // The invitation to try it needs a number of our own: without one, no demo line.
+  const demo = whatsapp ? `Pruébelo: +${formatWhatsapp(whatsapp)}.` : "";
   const proof = service.proof?.replace(/\.$/, "").trim();
   const bridge = finding ? BRIDGE[finding] : undefined;
-  if (bridge) return `${bridge}${proof ? ` (${proof.charAt(0).toLowerCase()}${proof.slice(1)})` : ""}.${agent ? ` ${demo}` : ""}`;
-  if (proof) return `${proof}.${agent ? ` ${demo}` : ""}`;
+  if (bridge) return `${bridge}${proof ? ` (${proof.charAt(0).toLowerCase()}${proof.slice(1)})` : ""}.${demo ? ` ${demo}` : ""}`;
+  if (proof) return `${proof}.${demo ? ` ${demo}` : ""}`;
   return demo;
 }
 
@@ -196,40 +197,48 @@ export interface ColdAssembly {
   diagnosticUrl: string;
   sourceLabel: string;
   optOutUrl: string;
-  /** "Mokub · NIT …, Bogotá" */
+  /** "Quolix · NIT …, Bogotá" */
   legal: string;
   seller: string;
+  /** Empty: no WhatsApp number of our own yet. */
   whatsapp: string;
+  website?: string | null;
   /** F52 · Person who signs (else "Equipo de <seller>"). */
   person?: { name: string; role?: string | null } | null;
   /** F52 · Human P.S. (pickHumor). */
   ps?: string | null;
 }
 
-const LINK_PARA = /^Si prefiere verlo ya, está aquí: /;
+/** Data notice of every email. Quolix has no public privacy policy URL yet, so the rights are stated in the text. */
+const DATA_NOTICE = "Tratamos sus datos según la Ley 1581 de 2012: puede pedir consultarlos, corregirlos o eliminarlos respondiendo a este correo";
+
+/** "Equipo de X" or the person, then "WhatsApp +… · site" with whatever is configured. */
+function signatureOf(a: Pick<ColdAssembly, "person" | "seller" | "website"> & { whatsapp: string | null }): string {
+  const contact = [a.whatsapp ? `WhatsApp +${formatWhatsapp(a.whatsapp)}` : "", (a.website ?? "").replace(/^https?:\/\//, "").replace(/\/+$/, "")].filter(Boolean).join(" · ");
+  return [...(a.person?.name ? [a.person.name, `${a.person.role ? `${a.person.role} · ` : ""}${a.seller}`] : [`Equipo de ${a.seller}`]), ...(contact ? [contact] : [])].join("\n");
+}
+
 
 /** Plain text body: ≤ 100 words above the signature (P.S. and link line excluded); fixed legal footer (Ley 1581 / 2300). */
 export function assembleColdEmail(a: ColdAssembly): string {
-  const offer = `¿Le ${a.person?.name ? "mando" : "mandamos"} el diagnóstico completo${a.domain ? ` de ${a.domain}` : ""} por aquí o por WhatsApp?`;
-  const wa = `WhatsApp +${formatWhatsapp(a.whatsapp)} · mokub.co`;
-  const signature = a.person?.name ? `${a.person.name}\n${a.person.role ? `${a.person.role} · ` : ""}${a.seller}\n${wa}` : `Equipo de ${a.seller}\n${wa}`;
+  const offer = `¿Le ${a.person?.name ? "mando" : "mandamos"} el diagnóstico completo${a.domain ? ` de ${a.domain}` : ""} por aquí${a.whatsapp ? " o por WhatsApp" : ""}?`;
   return [
     a.greeting,
     `${a.draft.observation} ${a.draft.consequence}`,
     ...(a.evidence ? [a.evidence] : []),
-    a.proof,
+    ...(a.proof ? [a.proof] : []),
     offer,
     ...(a.variant === "B" ? [`Si prefiere verlo ya, está aquí: ${a.diagnosticUrl}`] : []),
-    signature,
+    signatureOf(a),
     ...(a.ps ? [a.ps] : []),
-    `—\n${a.legal}. Le escribimos porque su empresa aparece en ${a.sourceLabel}. Tratamos sus datos según nuestra política (mokub.co/es/politica-de-datos). Para no recibir más correos responda BAJA o use este enlace: ${a.optOutUrl}`,
+    `—\n${a.legal}. Le escribimos porque su empresa aparece en ${a.sourceLabel}. ${DATA_NOTICE}. Para no recibir más correos responda BAJA o use este enlace: ${a.optOutUrl}`,
   ].join("\n\n");
 }
 
 /** Words above the signature (what the reader actually reads), without the link line. */
 export function bodyWords(text: string): number {
   const paras = text.split(/\n\n/);
-  const sig = paras.findIndex((p) => /\nWhatsApp \+/.test(p));
+  const sig = signatureIndex(paras);
   const body = (sig >= 0 ? paras.slice(0, sig) : paras).filter((p) => !LINK_PARA.test(p) && !/^PD: /.test(p));
   return words(body.join(" "));
 }
@@ -253,21 +262,16 @@ export interface GeneralAssembly {
   seller: string;
   /** F62 · null for US recipients: no Colombian number, replies by email. */
   whatsapp: string | null;
+  website?: string | null;
   person?: { name: string; role?: string | null } | null;
   ps?: string | null;
   /** F62 · One-line English summary for US recipients. */
   english?: string | null;
 }
 
-/** F62 · English line of the general email for US recipients, by segment. */
-export function englishSummary(segmentId: string): string {
-  const what =
-    segmentId === "salud"
-      ? "we build AI agents that answer your patients on WhatsApp and book appointments 24/7, even after hours"
-      : segmentId === "contabilidad"
-        ? "we automate repetitive work for accounting firms: recurring client questions, data entry between systems and document lookups"
-        : "we build AI agents and automations so your team stops answering the same questions and copying data by hand";
-  return `In English: ${what}. Reply to this email and we will show you a 20-minute demo.`;
+/** F62 · English line of the general email for US recipients. */
+export function englishSummary(): string {
+  return "In English: Quolix is an AI assistant on WhatsApp, 24/7, for real estate agencies and home builders. Reply to this email and we will show you a 20-minute demo.";
 }
 
 /** Subject of the general email: "una idea para <first words of the company>". */
@@ -287,8 +291,6 @@ const shortOutcome = (s: string) => {
  * with their outcome, the live demo and an interest question. Same signature, P.S. and legal footer as the cold email.
  */
 export function assembleGeneralEmail(a: GeneralAssembly): string {
-  const wa = a.whatsapp ? `WhatsApp +${formatWhatsapp(a.whatsapp)} · mokub.co` : "mokub.co";
-  const signature = a.person?.name ? `${a.person.name}\n${a.person.role ? `${a.person.role} · ` : ""}${a.seller}\n${wa}` : `Equipo de ${a.seller}\n${wa}`;
   const list = a.services
     .slice(0, 2)
     .map((s) => `• ${s.name}: ${shortOutcome(s.outcome).charAt(0).toLowerCase()}${shortOutcome(s.outcome).slice(1)}.`)
@@ -300,11 +302,11 @@ export function assembleGeneralEmail(a: GeneralAssembly): string {
     `Le escribo porque en ${a.seller} trabajamos con ${a.segmentLabel} y vemos mucho esto: ${a.pain}.`,
     ...(a.evidence ? [a.evidence] : []),
     `${SERVICES_HEAD}\n${list}`,
-    a.proof,
+    ...(a.proof ? [a.proof] : []),
     ask,
-    signature,
+    signatureOf(a),
     ...(a.english ? [a.english] : []),
     ...(a.ps ? [a.ps] : []),
-    `—\n${a.legal}. Le escribimos porque su empresa aparece en ${a.sourceLabel}. Tratamos sus datos según nuestra política (mokub.co/es/politica-de-datos). Para no recibir más correos responda BAJA o use este enlace: ${a.optOutUrl}`,
+    `—\n${a.legal}. Le escribimos porque su empresa aparece en ${a.sourceLabel}. ${DATA_NOTICE}. Para no recibir más correos responda BAJA o use este enlace: ${a.optOutUrl}`,
   ].join("\n\n");
 }

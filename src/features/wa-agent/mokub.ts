@@ -28,7 +28,7 @@ export function createRealMokubBooking(opts: { baseUrl: string; key: string; fet
   async function call(path: string, init: RequestInit): Promise<Record<string, unknown>> {
     const res = await doFetch(`${base}${path}`, { ...init, signal: AbortSignal.timeout(15_000) });
     const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-    // Mokub always answers JSON ({ ok, error, mensaje, … }); anything else is a failure the agent can explain.
+    // Quolix always answers JSON ({ ok, error, mensaje, … }); anything else is a failure the agent can explain.
     return json && typeof json === "object" ? json : { ok: false, error: "error", mensaje: `HTTP ${res.status}` };
   }
   return {

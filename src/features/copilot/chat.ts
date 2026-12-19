@@ -10,7 +10,6 @@ import { CTA_TYPES, VariantSchema, type Variant } from "./propose";
  * about performance. Claude never acts on Meta from here: creating, activating and budgets stay behind buttons.
  */
 
-export const DEFAULT_AD_URL = "https://www.mokub.co/";
 const REQUIRED = ["serviceId", "dailyBudget", "audience"] as const;
 export type BriefField = (typeof REQUIRED)[number];
 
@@ -71,7 +70,7 @@ export function buildBriefPrompt(text: string, ctx: BriefContext): string {
     "[[task:ad_brief]]",
     "Extract a Meta ads campaign brief from the team's text (Spanish). Never invent: a field the text does not give is null.",
     "- serviceId: the id of the ONE catalog service the text refers to (match by meaning), else null.",
-    "- url: destination URL if the text names one (a bare host like web.mokub.co becomes https://web.mokub.co/), else null.",
+    "- url: destination URL if the text names one (a bare host like web.empresa.co becomes https://web.empresa.co/), else null.",
     '- dailyBudget: daily budget in COP as an integer ("40 mil" = 40000, "40k" = 40000), else null.',
     '- geo: "bogota" for Bogotá, "co" for all of Colombia or several cities, else null.',
     "- audience: who should see the ad, in the team's words, else null. notes: tone or anything to stress/avoid, else null. count: number of variants (3–5) if stated, else null.",
@@ -107,11 +106,13 @@ export async function briefFromText(text: string, ctx: BriefContext, ai: Anthrop
   const r = res.data;
   const warnings: string[] = [];
   const serviceId = r.serviceId && ctx.services.some((s) => s.id === r.serviceId) ? r.serviceId : null;
-  let url = DEFAULT_AD_URL;
+  // Without a destination in the text: the first allowed host (our own site).
+  const fallbackUrl = `https://${ctx.allowedHosts[0] ?? ""}/`;
+  let url = fallbackUrl;
   if (r.url) {
     const ok = normalizeUrl(r.url, ctx.allowedHosts);
     if (ok) url = ok;
-    else warnings.push(`El destino ${r.url} no está permitido; usé ${DEFAULT_AD_URL}. Permitidos: ${ctx.allowedHosts.join(", ")}.`);
+    else warnings.push(`El destino ${r.url} no está permitido; usé ${fallbackUrl}. Permitidos: ${ctx.allowedHosts.join(", ")}.`);
   }
   const budget = r.dailyBudget && Number.isFinite(r.dailyBudget) && r.dailyBudget >= 1000 ? Math.round(r.dailyBudget) : null;
   if (budget && budget > ctx.maxBudget) warnings.push(`El presupuesto supera el tope de ${ctx.maxBudget.toLocaleString("es-CO")} COP al día; ajústalo antes de proponer.`);
@@ -204,7 +205,7 @@ export function buildChatPrompt(message: string, ctx: ChatContext): string {
   };
   return [
     "[[task:ad_chat]]",
-    "You are Trazalo's ad copilot for Mokub (Meta ads, B2B services, Colombia). Answer the team in Spanish, briefly.",
+    "You are Trazalo's ad copilot for Quolix (Meta ads, B2B services, Colombia). Answer the team in Spanish, briefly.",
     "You can do two things:",
     "1) Edit the ad variants' copy when asked: return edits with the 1-based `index` shown in the payload and only the fields that change. Editable fields: angle, format_hint, hook, primaryText, headline, description, cta, hypothesis. Keep every copy rule:",
     ...COPY_RULES.map((r) => `   - ${r}`),

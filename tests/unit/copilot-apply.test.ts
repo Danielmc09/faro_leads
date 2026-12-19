@@ -23,7 +23,7 @@ function realDouble() {
   const ads: MetaAdsAdapter = {
     ...createMockMetaAds(),
     isMock: false,
-    listCampaigns: async () => [{ id: C, name: "Mokub web", status: state.campaign, effectiveStatus: state.campaign, objective: "OUTCOME_TRAFFIC", dailyBudget: state.budget, createdTime: "" }],
+    listCampaigns: async () => [{ id: C, name: "Quolix web", status: state.campaign, effectiveStatus: state.campaign, objective: "OUTCOME_TRAFFIC", dailyBudget: state.budget, createdTime: "" }],
     listAdSets: async () => [{ id: SET, name: "set", campaignId: C, status: "ACTIVE", dailyBudget: state.budget }],
     listAds: async () => [...state.ads].map(([id, st]) => ({ id, name: `Anuncio ${id.slice(-1)}`, campaignId: C, adSetId: SET, status: st, effectiveStatus: st })),
     setAdStatus: async (id, st) => {

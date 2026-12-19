@@ -23,6 +23,7 @@ async function load(extra: Record<string, string> = {}) {
   vi.unstubAllEnvs();
   vi.stubEnv("APP_ACCESS_KEY", "k-test");
   vi.stubEnv("META_ADS_MODE", "mock");
+  vi.stubEnv("META_ADS_ALLOWED_DOMAINS", "www.mokub.co");
   vi.stubEnv("CRON_SECRET", "cron-s");
   for (const [k, v] of Object.entries(extra)) vi.stubEnv(k, v);
   return {
@@ -33,7 +34,7 @@ async function load(extra: Record<string, string> = {}) {
   };
 }
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
-const campaign = { name: "Mokub web", url: "https://www.mokub.co/", dailyBudget: 20000, primaryText: "Texto", headline: "Título" };
+const campaign = { name: "Quolix web", url: "https://www.mokub.co/", dailyBudget: 20000, primaryText: "Texto", headline: "Título" };
 
 describe("F28 endpoints", () => {
   it("require the app key; the cron requires CRON_SECRET", async () => {
@@ -61,15 +62,15 @@ describe("F28 endpoints", () => {
 
   it("pauses freely but locks activation behind ADS_SPEND_ENABLED + typed name", async () => {
     let r = await load();
-    const id = "900000000000001"; // mock campaign "DEMO · Mokub sitio web"
+    const id = "900000000000001"; // mock campaign "DEMO · Quolix sitio web"
     expect((await r.status.POST(post(`/x`, { status: "PAUSED" }), ctx(id))).status).toBe(200);
-    const locked = await r.status.POST(post(`/x`, { status: "ACTIVE", confirmName: "DEMO · Mokub sitio web" }), ctx(id));
+    const locked = await r.status.POST(post(`/x`, { status: "ACTIVE", confirmName: "DEMO · Quolix sitio web" }), ctx(id));
     expect(locked.status).toBe(409);
     expect((await locked.json()).error).toBe("spend_disabled");
 
     r = await load({ ADS_SPEND_ENABLED: "true" });
     expect((await r.status.POST(post(`/x`, { status: "ACTIVE", confirmName: "otra" }), ctx(id))).status).toBe(400);
-    expect((await r.status.POST(post(`/x`, { status: "ACTIVE", confirmName: "DEMO · Mokub sitio web" }), ctx(id))).status).toBe(200);
+    expect((await r.status.POST(post(`/x`, { status: "ACTIVE", confirmName: "DEMO · Quolix sitio web" }), ctx(id))).status).toBe(200);
     expect((await r.status.POST(post(`/x`, { status: "ACTIVE" }), ctx("act_1"))).status).toBe(400);
   });
 });

@@ -72,7 +72,7 @@ export interface ServicesEditorProps {
   /** Company that provides the services and signs the emails. */
   company?: string;
   origin: "panel" | "default" | "empty";
-  /** Label of the initial catalog's source, e.g. "mokub.co". */
+  /** Label of the initial catalog's source, e.g. "Quolix". */
   defaultSource?: string;
   onSaved?: (services: Service[]) => void;
   /** Starts with the "Sugerir con Claude" box open (empty catalog). */
@@ -248,7 +248,7 @@ export function ServicesEditor({ initial, note: initialNote, company: initialCom
         <label htmlFor="catalog-company" className={lbl}>
           Tu empresa <span className="text-faro-text-3">(firma los correos; Trazalo es la herramienta de envío)</span>
         </label>
-        <input id="catalog-company" value={company} maxLength={SERVICE_LIMITS.company} onChange={(e) => setCompany(e.target.value)} placeholder="Ej.: Mokub" className={field} />
+        <input id="catalog-company" value={company} maxLength={SERVICE_LIMITS.company} onChange={(e) => setCompany(e.target.value)} placeholder="Ej.: Quolix" className={field} />
       </div>
 
       <div>

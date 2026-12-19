@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AnthropicAdapter } from "@/integrations/anthropic";
-import { briefFromText, chatCopilot, DEFAULT_AD_URL, type Variant } from "@/features/copilot";
+import { briefFromText, chatCopilot, type Variant } from "@/features/copilot";
 import { mockAdBrief, mockAdChat } from "@/features/copilot/mock-chat";
 import { createTestDb } from "../helpers/test-db";
 
@@ -50,7 +50,7 @@ describe("brief from one sentence", () => {
   it("keeps only catalog services and allowed destinations, flags the budget cap and never invents", async () => {
     const { ai } = fixed({ serviceId: "inventado", url: "evil.com/landing", dailyBudget: 90000, geo: "co", audience: "Clínicas", notes: null, count: 9, question: null });
     const r = await briefFromText("algo", ctx, ai);
-    expect(r.brief).toMatchObject({ serviceId: null, url: DEFAULT_AD_URL, dailyBudget: 90000, geo: "co", audience: "Clínicas", count: 4 });
+    expect(r.brief).toMatchObject({ serviceId: null, url: "https://www.mokub.co/", dailyBudget: 90000, geo: "co", audience: "Clínicas", count: 4 });
     expect(r.missing).toEqual(["serviceId"]);
     expect(r.question).toBe("¿Qué servicio quieres promocionar?");
     expect(r.warnings.join(" ")).toMatch(/evil\.com.*no está permitido/);

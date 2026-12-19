@@ -55,8 +55,8 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
   .faro-pulse { opacity: 1; }
 }
 
-/* F51 · Diagnostic page (/d) in Mokub's brand (mokub.co): night hero, light body, Cal Sans + Inter. */
-.mokub-page {
+/* F51 · Diagnostic page (/d) in Quolix's brand: night hero, light body, Cal Sans + Inter. */
+.seller-page {
   --mk-noche: #0A1220; --mk-capa: #13213A; --mk-tinta: #0E1726; --mk-texto: #3B4658; --mk-suave: #5B6878;
   --mk-fondo: #FAFAF7; --mk-gris: #EEF1F5; --mk-borde: #E2E5EB; --mk-borde-fuerte: #C9D0DA;
   --mk-acento: #134E8A; --mk-acento-hover: #0D3A68; --mk-acento-suave: #E6EEF8; --mk-azul-claro: #B9D3F3;
@@ -68,13 +68,13 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
   color: var(--mk-tinta);
   font-family: var(--font-inter), system-ui, sans-serif;
 }
-.mokub-page h1, .mokub-page h2, .mokub-page h3 { font-family: var(--font-calsans), var(--font-inter), sans-serif; font-weight: 400; letter-spacing: -0.01em; word-spacing: 0.08em; }
-.mokub-page :focus-visible { outline: 2px solid #6FA8E8; outline-offset: 2px; }
-.mokub-page [data-testid="attribution"] { color: var(--mk-suave); }
-.mokub-page [data-testid="attribution"] a:hover { color: var(--mk-tinta); }
+.seller-page h1, .seller-page h2, .seller-page h3 { font-family: var(--font-calsans), var(--font-inter), sans-serif; font-weight: 400; letter-spacing: -0.01em; word-spacing: 0.08em; }
+.seller-page :focus-visible { outline: 2px solid #6FA8E8; outline-offset: 2px; }
+.seller-page [data-testid="attribution"] { color: var(--mk-suave); }
+.seller-page [data-testid="attribution"] a:hover { color: var(--mk-tinta); }
 /* The shared contact form, re-toned for a white card. */
-.mokub-form {
+.seller-form {
   --faro-accent: #134E8A; --faro-accent-ink: #FFFFFF; --faro-surface-1: #FFFFFF; --faro-surface-2: #FFFFFF;
   --faro-text-2: #3B4658; --faro-text-3: #5B6878; --border: #C9D0DA; --field-text: #0E1726; --faro-danger: #B42318;
 }
-.mokub-form [data-testid="contact-ok"] { color: #0E1726; }
+.seller-form [data-testid="contact-ok"] { color: #0E1726; }

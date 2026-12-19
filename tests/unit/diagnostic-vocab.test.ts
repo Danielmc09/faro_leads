@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SERVICES } from "@/config/default-services";
+import { DEFAULT_SERVICES } from "../helpers/studio-services";
 import { isHealthSector, localize } from "@/features/diagnostic/vocab";
 import { howWeHelp } from "@/features/offer/match";
 import { ServiceCatalog } from "@/features/offer/schema";

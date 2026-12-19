@@ -171,7 +171,7 @@ export function OfferStep({
               );
             })}
           </ul>
-          {catalog.origin === "default" && <p className="mt-2 text-[12.5px] text-faro-text-3">Catálogo inicial (de mokub.co). Puedes editarlo en Mis servicios.</p>}
+          {catalog.origin === "default" && <p className="mt-2 text-[12.5px] text-faro-text-3">Catálogo inicial de Quolix. Puedes editarlo en Mis servicios.</p>}
         </fieldset>
       )}
 

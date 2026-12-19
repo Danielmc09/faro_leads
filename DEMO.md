@@ -34,6 +34,23 @@ docker compose down -v
 docker compose up -d --force-recreate app
 ```
 
+### Correo de prueba con Zoho (opcional)
+
+Envía **un solo correo, a tu propia dirección**. No escribe a ninguna empresa: el envío de la app sigue apagado. Necesitas un plan de Zoho Mail con acceso SMTP; varios usuarios reportan que el plan gratis no lo incluye.
+
+1. En la configuración de seguridad de tu cuenta de Zoho, crea una **contraseña de aplicación**.
+2. En `.env.docker` llena `SMTP_USER` (tu correo de Zoho completo) y `SMTP_PASSWORD` (esa contraseña). Si tu correo termina en `@zohomail.com` o `@zoho.com`, cambia `SMTP_HOST` a `smtp.zoho.com`.
+3. Corre estos dos comandos:
+
+```bash
+docker compose up -d --force-recreate app
+docker compose exec app npx tsx scripts/test-email.ts
+```
+
+### Brave Search (opcional)
+
+Con `BRAVE_SEARCH_API_KEY` en `.env.docker`, el botón **Buscar sitios web y redes** hace una búsqueda por cada empresa sin sitio ni correo, confirma que la página sea de esa empresa y guarda sitio, correo genérico, teléfono y redes. Tope: 900 búsquedas al mes (`WEB_SEARCH_MONTHLY_LIMIT`). Va a una empresa por segundo: hazlo antes de la demo, no en vivo.
+
 Qué levanta `docker-compose.yml`:
 
 | Servicio | Qué es | Notas |
@@ -52,7 +69,7 @@ Antes de empezar: ten abierta en otra pestaña la búsqueda "Constructora · Bog
 **0:45 a 1:45. Describir el cliente ideal.** Entra con la clave `demo` y ve a **Nueva búsqueda**.
 1. Escribe **Constructoras en Bogotá con sitio web** y pulsa **Estructurar perfil**.
 2. Muestra el perfil: sector, ciudad, códigos CIIU 4111 y 4112, y las fuentes que aplican (OpenStreetMap, RUES, SECOP II y Supersolidaria).
-3. En **Paso 2** marca **Landing pages y webs**. Sin un servicio marcado no deja buscar.
+3. En **Paso 2** marca **Asistente de ventas por WhatsApp**. Sin un servicio marcado no deja buscar.
 4. Abajo, **desmarca "Incluir independientes"** (para ver solo empresas) y **"Al terminar, buscar sitios web y redes"** (es lento).
 5. Pulsa **Buscar clientes**.
 
@@ -99,5 +116,7 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | Búsqueda automática de sitios web y redes | **Funciona, pero es lenta.** Subió el perfil de 260 a 283. No la dejes para el momento en vivo. |
 | Claude real | **Sin verificar:** falta la llave. |
 | Cifras y video de la portada | **No son tuyos.** Son números fijos y un video con la marca anterior. |
-| Correos y WhatsApp | **Apagados a propósito.** |
-| Dapta, Meta Ads, Google Places, Apify | **Simulados o sin datos.** No los muestres como funcionando. |
+| Correos a empresas y WhatsApp | **Apagados a propósito.** Solo se puede enviar un correo de prueba a tu propio buzón de Zoho. |
+| Brave Search | **Sin verificar con llave real.** La conexión está programada y probada con respuestas simuladas. |
+| Apify | **Solo por comando.** Aunque pongas la llave, ningún botón lo usa. |
+| Dapta, Meta Ads, Google Places | **Simulados o sin datos.** No los muestres como funcionando. |

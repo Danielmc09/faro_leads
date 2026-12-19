@@ -100,10 +100,10 @@ describe("F44 · guard rules", () => {
       { author: "persona", text: "le escribo yo", kind: "text" },
     ]);
     expect(m).toEqual([
-      { role: "user", content: "[Mokub escribió primero por WhatsApp]" },
+      { role: "user", content: "[Quolix escribió primero por WhatsApp]" },
       { role: "assistant", content: "plantilla" },
       { role: "user", content: "hola\n[audio]" },
-      { role: "assistant", content: "[Equipo de Mokub] le escribo yo" },
+      { role: "assistant", content: "[Equipo de Quolix] le escribo yo" },
     ]);
   });
 });
@@ -150,7 +150,7 @@ describe("F44 · conversation engine", () => {
     const phone = "+573001110001";
     const d = deps([
       () => [toolBlock("guardar_datos", { ref_diagnostico: "meta-120245000000001" })],
-      () => "Gracias por escribir a Mokub. ¿En qué le puedo ayudar?",
+      () => "Gracias por escribir a Quolix. ¿En qué le puedo ayudar?",
       () => [toolBlock("guardar_datos", { necesidad: "agente de WhatsApp para atender clientes" }), toolBlock("consultar_horarios", {})],
       () => "Tengo mañana a las 5:00 p. m. o 6:00 p. m. ¿Cuál le sirve?",
       () => [toolBlock("agendar_diagnostico", { nombre: "Ana Pérez", email: "ana@ferreteria.co", empresa: "Ferretería El Tornillo", interes: "agentes", fecha: "2026-11-04", dia_confirmado: "miércoles", hora: "17:00", autorizo: true })],
@@ -167,7 +167,7 @@ describe("F44 · conversation engine", () => {
     await say(d, inbound(phone, "A las 5. Ana Pérez, ana@ferreteria.co, Ferretería El Tornillo. Sí autorizo"));
 
     expect(wa.sent.map((s) => s.body)).toEqual([
-      "Gracias por escribir a Mokub. ¿En qué le puedo ayudar?",
+      "Gracias por escribir a Quolix. ¿En qué le puedo ayudar?",
       "Tengo mañana a las 5:00 p. m. o 6:00 p. m. ¿Cuál le sirve?",
       "Listo, quedó agendado. Le llega un correo con la invitación.",
     ]);
@@ -281,9 +281,9 @@ describe("F44 · conversation engine", () => {
     const later = await say(d, inbound(phone, "¿hola?"));
     expect(later.reply).toBe(false);
     expect(d.llm.calls).toHaveLength(1);
-    await sendAs(conn.db, d, conv!, "Hola, soy Joen de Mokub.", "persona");
+    await sendAs(conn.db, d, conv!, "Hola, soy Joen de Quolix.", "persona");
     const out = await conn.db.select().from(waMessages).where(eq(waMessages.conversationId, conv!.id));
-    expect(out.find((m) => m.author === "persona")).toMatchObject({ status: "sent", text: "Hola, soy Joen de Mokub." });
+    expect(out.find((m) => m.author === "persona")).toMatchObject({ status: "sent", text: "Hola, soy Joen de Quolix." });
   });
 
   it("a mock model records no cost", async () => {

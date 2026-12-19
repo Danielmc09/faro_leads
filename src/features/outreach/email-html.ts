@@ -4,6 +4,8 @@
  * Pure module: the outreach preview renders exactly what is sent.
  */
 
+import { DEFAULT_COMPANY } from "@/config/default-services";
+
 export function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
@@ -31,10 +33,25 @@ function kindOf(p: string, index: number, afterOptOut: boolean): Kind {
   return "body";
 }
 
-/** "Quién escribe: Mokub, con Trazalo (…)" -> "Mokub"; the brand shown at the top of the email. */
+export const LINK_PARA = /^Si prefiere verlo ya, está aquí: /;
+
+/** Where the signature starts: the paragraph with our WhatsApp, else the first one after the closing question (and its link). */
+export function signatureIndex(paras: readonly string[]): number {
+  const wa = paras.findIndex((p) => /\nWhatsApp \+/.test(p));
+  if (wa >= 0) return wa;
+  const ask = paras.findLastIndex((p) => p.startsWith("¿"));
+  if (ask < 0) return -1;
+  const next = LINK_PARA.test(paras[ask + 1] ?? "") ? ask + 2 : ask + 1;
+  return next < paras.length ? next : -1;
+}
+
+/** The company that signs: "Quién escribe: X", "Equipo de X" or "<role> · X". Never the tool's name (Trazalo). */
 export function brandFrom(text: string): string {
-  const m = /qui[eé]n escribe:\s*([^,.(\n]+)/i.exec(text);
-  return (m?.[1] ?? "Trazalo").trim().slice(0, 40);
+  const named = /qui[eé]n escribe:\s*([^,.(\n]+)/i.exec(text)?.[1];
+  const paras = text.replace(/\r\n/g, "\n").split(/\n\n—\n/)[0]!.split(/\n{2,}/);
+  const sig = isColdEmailText(text) ? (paras[signatureIndex(paras)] ?? "").split("\n") : [];
+  const signed = /^Equipo de (.+)$/.exec(sig[0] ?? "")?.[1] ?? /([^·]+)$/.exec(sig[1] ?? "")?.[1];
+  return (named ?? signed ?? DEFAULT_COMPANY.name).trim().slice(0, 40);
 }
 
 /** "Lo que vimos:\n• a\n• b" -> ["a", "b"] */
@@ -149,7 +166,7 @@ export function renderEmailHtml(text: string, opts: EmailHtmlOptions = {}): stri
   ].join("");
 }
 
-/* ------------------------------- F51 · Mokub cold email ------------------------------- */
+/* ------------------------------- F51 · Quolix cold email ------------------------------- */
 
 const MK = {
   page: "#FAFAF7",
@@ -170,9 +187,9 @@ const MK = {
 } as const;
 const MK_FONT = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
-/** The cold email text has a fixed shape: paragraphs, a signature with "WhatsApp +…· mokub.co" and a "—" legal footer. */
+/** The cold email text has a fixed shape: paragraphs, a signature and a "—" legal footer. */
 export function isColdEmailText(text: string): boolean {
-  return /\n[^\n]*WhatsApp \+[\d ]+ · mokub\.co/.test(text) && /\n\n—\n/.test(text);
+  return /\n\n—\n[^\n]*Para no recibir más correos responda BAJA/.test(text);
 }
 
 const waLink = (s: string) =>
@@ -183,22 +200,21 @@ const button = (href: string, label: string, kind: "wa" | "outline") =>
   `<a href="${escapeHtml(href)}" style="display:inline-block;padding:${kind === "wa" ? "14px 26px" : "12.5px 24px"};font-family:${MK_FONT};font-size:15px;font-weight:700;line-height:1;color:${kind === "wa" ? "#ffffff" : MK.accent};text-decoration:none">${label}</a></td></tr></table>`;
 
 /**
- * F51/F52 · Branded HTML of the cold email, in mokub.co's world: a night band with the logo, a white letter, and one
+ * F51/F52 · Branded HTML of the cold email, a night band with the logo, a white letter, and one
  * strong moment, the sourced figure on a full-width night strip with the number in the logo's light blue. Green is
- * kept for WhatsApp only, as on mokub.co. Built from the stored text (the text stays the source of truth).
+ * kept for WhatsApp only. Built from the stored text (the text stays the source of truth).
  * Email-safe: tables, inline styles, 600 px, no web fonts, degrades to plain blocks in Outlook.
  */
 export function coldEmailHtml(text: string, opts: { logoUrl?: string; brand?: string; photoUrl?: string | null; whatsapp?: string } = {}): string {
   const [body = "", legalRaw = ""] = text.replace(/\r\n/g, "\n").split(/\n\n—\n/);
   const paras = body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-  const sigIdx = paras.findIndex((p) => /\nWhatsApp \+/.test(p) || /^WhatsApp \+/.test(p.split("\n").at(-1) ?? ""));
+  const sigIdx = signatureIndex(paras);
   const content = sigIdx >= 0 ? paras.slice(0, sigIdx) : paras;
   const signature = sigIdx >= 0 ? paras[sigIdx]! : "";
   const after = sigIdx >= 0 ? paras.slice(sigIdx + 1) : [];
   const sigLines = signature.split("\n").filter(Boolean);
   // Team signature: "Equipo de <seller>"; person: "<name>\n<role> · <seller>\nWhatsApp …".
-  const roleLine = sigLines.length >= 3 ? sigLines[1]! : "";
-  const brand = escapeHtml(opts.brand ?? /^Equipo de (.+)$/.exec(sigLines[0] ?? "")?.[1]?.trim() ?? /(?:· )?([^·]+)$/.exec(roleLine)?.[1]?.trim() ?? "Mokub");
+  const brand = escapeHtml(opts.brand ?? brandFrom(text));
   const waDigits = (opts.whatsapp ?? /\+(\d[\d ]{9,16}\d)/.exec(signature)?.[1] ?? "").replace(/\D/g, "");
   const pad = "padding-left:36px;padding-right:36px";
   const edge = `border-left:1px solid ${MK.border};border-right:1px solid ${MK.border}`;
@@ -251,8 +267,8 @@ export function coldEmailHtml(text: string, opts: { logoUrl?: string; brand?: st
           `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:${MK.accentSoft};border-radius:14px">${rows}</table>`,
       );
     }
-    if (/^Justo eso resolvemos|proyectos en producci[oó]n|Pruébelo|escríbale a nuestro agente/i.test(raw)) {
-      const [lead, ...rest] = esc.split(/(?<=Mokub:) /);
+    if (/^Justo eso resolvemos|^En Quolix ayudamos|proyectos en producci[oó]n|Pruébelo|escríbale a nuestro agente/i.test(raw)) {
+      const [lead, ...rest] = esc.split(/(?<=Quolix:) /);
       return target.push(para(rest.length ? `<strong style="color:${MK.ink}">${lead}</strong> ${waLink(rest.join(" "))}` : waLink(esc)));
     }
     target.push(para(linkify(esc, MK.accent)));
@@ -278,19 +294,20 @@ export function coldEmailHtml(text: string, opts: { logoUrl?: string; brand?: st
     .join("");
 
   const legal = escapeHtml(legalRaw.trim())
-    .replace(/(Para no recibir más correos responda BAJA o use este enlace: )(https?:\/\/\S+)/, (_m, lead: string, url: string) => `${lead.replace(/ o use este enlace: $/, "")} o <a href="${url}" style="color:${MK.muted};text-decoration:underline">darse de baja aquí</a>.`)
-    .replace(/\(mokub\.co\/es\/politica-de-datos\)/, `(<a href="https://www.mokub.co/es/politica-de-datos" style="color:${MK.muted};text-decoration:underline">política de datos</a>)`);
+    .replace(/(Para no recibir más correos responda BAJA o use este enlace: )(https?:\/\/\S+)/, (_m, lead: string, url: string) => `${lead.replace(/ o use este enlace: $/, "")} o <a href="${url}" style="color:${MK.muted};text-decoration:underline">darse de baja aquí</a>.`);
 
+  // Our site, when the contact line has one ("WhatsApp +57 … · quolix.example").
+  const site = escapeHtml(/(?:^|· )([\w-]+(?:\.[\w-]+)+(?:\/\S*)?)$/.exec(sigLines.slice(1).at(-1) ?? "")?.[1] ?? "");
   const logo = opts.logoUrl ? `<td style="vertical-align:middle;padding-right:10px"><img src="${escapeHtml(opts.logoUrl)}" width="30" height="25" alt="" style="display:block;border:0;outline:none;width:30px;height:auto"></td>` : "";
 
   return [
     `<div style="margin:0;padding:28px 12px;background:${MK.page}">`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;border-collapse:separate">`,
-    // Night band, as the mokub.co hero.
+    // Night band.
     `<tr><td style="background:${MK.night};border-radius:20px 20px 0 0;padding:22px 36px">`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td><table role="presentation" cellpadding="0" cellspacing="0"><tr>${logo}`,
     `<td style="vertical-align:middle;font-family:${MK_FONT};font-size:19px;font-weight:700;letter-spacing:-0.01em;color:#ffffff">${brand}</td></tr></table></td>`,
-    `<td align="right" style="font-family:${MK_FONT};font-size:13px;color:${MK.onNight}"><a href="https://www.mokub.co" style="color:${MK.onNight};text-decoration:none">mokub.co</a></td></tr></table>`,
+    `<td align="right" style="font-family:${MK_FONT};font-size:13px;color:${MK.onNight}">${site ? `<a href="https://${site}" style="color:${MK.onNight};text-decoration:none">${site}</a>` : ""}</td></tr></table>`,
     `</td></tr>`,
     row(before.join(""), "padding-top:32px;padding-bottom:12px"),
     stat,

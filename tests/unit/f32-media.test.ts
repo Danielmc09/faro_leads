@@ -101,7 +101,7 @@ describe("creatives with uploaded media", () => {
     ads: ads.map((a, i) => ({ name: `A${i}`, primaryText: "Texto principal", headline: "Título", description: "Desc", cta: "LEARN_MORE" as const, ...a })),
   });
   const routes = (videoStatus = "ready") => (s: Seen) => {
-    if (s.path === "act_123" && s.method === "GET") return { name: "Mokub", currency: "COP", timezone_name: "America/Bogota", account_status: 1 };
+    if (s.path === "act_123" && s.method === "GET") return { name: "Quolix", currency: "COP", timezone_name: "America/Bogota", account_status: 1 };
     if (s.path === "55555") return { status: { video_status: videoStatus } };
     if (s.path === "55555/thumbnails") return { data: [{ uri: "https://a.fbcdn.net/t.jpg", is_preferred: true }] };
     if (s.path === "act_123/adimages") return { images: { t: { hash: "b".repeat(32) } } };

@@ -10,7 +10,7 @@ export interface StoredCatalog {
   services: Service[];
   note?: string;
   company?: string;
-  /** "panel" when saved from /app/settings/oferta, "default" while the initial (mokub.co) catalog is in use. */
+  /** "panel" when saved from /app/settings/oferta, "default" while the initial catalog is in use. */
   origin: "panel" | "default";
   updatedAt: Date | null;
 }

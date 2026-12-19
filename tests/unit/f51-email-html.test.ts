@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createShortOptOutCode, verifyShortOptOutCode } from "@/features/compliance/optout";
 import { assembleColdEmail, bodyWords } from "@/features/outreach/cold-email";
-import { coldEmailHtml, isColdEmailText } from "@/features/outreach/email-html";
+import { brandFrom, coldEmailHtml, isColdEmailText } from "@/features/outreach/email-html";
 import { textToHtml } from "@/features/outreach/generate";
 
 const base = {
@@ -12,8 +12,8 @@ const base = {
   diagnosticUrl: "https://faro.test/d/abc?c=email&s=reps",
   sourceLabel: "el REPS",
   optOutUrl: `https://faro.test/b/${createShortOptOutCode("abc")}`,
-  legal: "Mokub, NIT 1001975274-1, Bogotá",
-  seller: "Mokub",
+  legal: "Quolix, NIT 1001975274-1, Bogotá",
+  seller: "Quolix",
   whatsapp: "573014734934",
 };
 
@@ -28,13 +28,12 @@ describe("F51 · short opt-out code", () => {
 });
 
 describe("F51 · branded cold email HTML", () => {
-  it("variant A: logo, proof block, WhatsApp link, short opt-out as text, no button", () => {
+  it("variant A: proof block, short opt-out as text, no button", () => {
     const text = assembleColdEmail({ ...base, variant: "A" });
     expect(isColdEmailText(text)).toBe(true);
     expect(bodyWords(text)).toBeLessThanOrEqual(100);
-    const html = textToHtml(text, "https://faro.test/");
-    expect(html).toContain('src="https://faro.test/brand/mokub-logo-white.png"');
-    expect(html).toContain("https://wa.me/573014734934");
+    const html = textToHtml(text);
+    expect(html).not.toMatch(/mokub/i);
     expect(html).toContain(">darse de baja aquí</a>");
     expect(html).toContain(base.optOutUrl);
     expect(html).not.toContain("Ver el diagnóstico");
@@ -73,7 +72,15 @@ describe("F52 · pain with a source, human tone", () => {
   });
   it("a person signs when configured; P.S. lines do not count; HTML has the WhatsApp button and the figure", () => {
     const t = assembleColdEmail({ ...base, variant: "B", evidence: "Dato: responder en la primera hora da casi 7 veces más probabilidad de concretar (Harvard Business Review).", person: { name: "Ana Pérez", role: "Fundadora" }, ps: "PD: si no es el momento, responda «ahora no» y quedamos tan amigos como antes." });
-    expect(t).toContain("Ana Pérez\nFundadora · Mokub\nWhatsApp +57 301 473 4934 · mokub.co");
+    expect(t).toContain("Ana Pérez\nFundadora · Quolix\nWhatsApp +57 301 473 4934");
+    expect(assembleColdEmail({ ...base, variant: "A", whatsapp: "", website: "quolix.example" })).toContain("Equipo de Quolix\nquolix.example");
+    const bare = assembleColdEmail({ ...base, variant: "B", whatsapp: "" });
+    expect(bare).not.toContain("WhatsApp +");
+    expect(brandFrom(t)).toBe("Quolix");
+    expect(brandFrom(bare)).toBe("Quolix");
+    expect(brandFrom("Hola")).toBe("Quolix"); // never the tool's name
+    expect(isColdEmailText(bare)).toBe(true);
+    expect(coldEmailHtml(bare)).toContain(">Equipo de Quolix<");
     expect(t).toContain("¿Le mando el diagnóstico completo");
     expect(bodyWords(t)).toBeLessThanOrEqual(100);
     const html = coldEmailHtml(t, { whatsapp: "573014734934" });
@@ -82,20 +89,21 @@ describe("F52 · pain with a source, human tone", () => {
     expect(html).toContain("7×");
     expect(html).toContain("Fuente: Harvard Business Review");
     expect(html).toContain("Ana Pérez");
-    expect(html).toContain(">Mokub</td>");
+    expect(html).toContain(">Quolix</td>");
     const team = assembleColdEmail({ ...base, variant: "A" });
-    expect(team).toContain("Equipo de Mokub");
-    expect(coldEmailHtml(team)).toContain(">Mokub</td>");
+    expect(team).toContain("Equipo de Quolix");
+    expect(coldEmailHtml(team)).toContain(">Quolix</td>");
   });
 });
 
 describe("F52 · the proof line follows from the finding", () => {
-  it("bridges each finding to what Mokub does, proof in parentheses, demo only for the agent", async () => {
+  it("bridges each finding to what Quolix does, proof in parentheses, demo only with a number", async () => {
     const { proofLine } = await import("@/features/outreach/cold-email");
     expect(proofLine({ id: "agentes-ia", proof: "Más de 15 proyectos en producción." }, "573014734934", "whatsapp")).toBe(
-      "Justo eso resolvemos en Mokub: un agente de IA que responde por WhatsApp en segundos, de día y de noche (más de 15 proyectos en producción). Pruébelo: +57 301 473 4934.",
+      "Justo eso resolvemos en Quolix: un asistente de IA que responde por WhatsApp las 24 horas (más de 15 proyectos en producción). Pruébelo: +57 301 473 4934.",
     );
-    expect(proofLine({ id: "landing-webs", proof: undefined }, "573014734934", "no-website")).toBe("Justo eso resolvemos en Mokub: páginas con botón de WhatsApp y agenda, listas en días.");
+    expect(proofLine({ id: "landing-webs", proof: undefined }, "573014734934", "no-website")).toBe("En Quolix ayudamos con un asistente de IA que atiende a los interesados por WhatsApp las 24 horas. Pruébelo: +57 301 473 4934.");
     expect(proofLine({ id: "agentes-ia", proof: "X" }, "573014734934", "social")).toBe("X. Pruébelo: +57 301 473 4934.");
+    expect(proofLine({ id: "a", proof: undefined }, "", "whatsapp")).not.toContain("Pruébelo");
   });
 });

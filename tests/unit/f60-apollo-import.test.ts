@@ -23,10 +23,10 @@ import { createTestDb } from "../helpers/test-db";
 process.env.OPTOUT_SECRET = "f60-test-secret";
 const env = parseEnv({
   NEXT_PUBLIC_APP_URL: "https://faro.test",
-  EMAIL_FROM: "Mokub <equipo@mokub.test>",
+  EMAIL_FROM: "Quolix <equipo@mokub.test>",
   EMAIL_REPLY_TO: "equipo@mokub.test",
   SENDER_ADDRESS: "Calle 1 # 2-3, Bogota",
-  SENDER_LEGAL_NAME: "Mokub SAS",
+  SENDER_LEGAL_NAME: "Quolix SAS",
   SEND_ENABLED: "false",
 });
 
@@ -39,7 +39,7 @@ beforeAll(async () => {
   await db
     .insert(workspaces)
     .values({
-      name: "Mokub",
+      name: "Quolix",
       offerDescription: "Agentes de IA",
       country: "CO",
     });
@@ -133,7 +133,7 @@ describe("F60 · Apollo contacts (US)", () => {
     // F62: US version, no Colombian number or proof, a reply ask and an English line.
     expect(p.message?.text).not.toMatch(/\+57|Banco de la República|Pruébelo/);
     expect(p.message?.text).toContain("Responda este correo y coordinamos.");
-    expect(p.message?.text).toMatch(/In English: we build AI agents that answer your patients/);
+    expect(p.message?.text).toMatch(/In English: Quolix is an AI assistant on WhatsApp/);
     const [src] = await db
       .select()
       .from(companySources)

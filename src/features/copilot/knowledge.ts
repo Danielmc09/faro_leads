@@ -19,7 +19,7 @@ export const COPY_RULES = [
   "Angles that work for B2B services: specific operational pain of the ideal customer, concrete outcome described without numbers, real product demo, founder talking to camera, the free diagnosis as the offer with the price as a qualifier.",
   "Hook = what the first 2–3 seconds say or show; it must name the pain or the situation, not the company.",
   "Neutral Latin American Spanish, 'tú' unless the brief says otherwise, short sentences, one idea per ad, one clear call to action.",
-  "Mention the reference price from the catalog when it helps filter (e.g. 'Proyectos desde USD 3.000'); never invent or change prices.",
+  "Mention the reference price from the catalog when it helps filter (e.g. 'Plan base de USD 45 al mes'); never invent or change prices.",
   "Never promise results ('garantizado', 'duplica', 'x10', percentages, 'sin riesgo', 'resultados inmediatos'), never say AI 'replaces your team'.",
   "Never refer to personal attributes of the reader ('¿Eres…?', '¿Tienes problemas de…?', '¿Sufres…?'): describe the business situation instead.",
   "Never invent clients, case studies, testimonials or figures.",

@@ -27,7 +27,7 @@ export const daptaWebhookSchema = z
     timeline: z.unknown().optional(),
     summary: z.string().max(4000).optional().nullable(),
     opt_out: z.boolean().optional(),
-    /** F37 · Mokub sales agent: product of interest, booked diagnostic call, purchase intent. */
+    /** F37 · Quolix sales agent: product of interest, booked diagnostic call, purchase intent. */
     product: z.string().trim().regex(/^[a-z_]{2,40}$/).optional().nullable(),
     meeting_booked: z.boolean().optional(),
     meeting_at: z.string().trim().max(60).refine((v) => !Number.isNaN(Date.parse(v)), { message: "meeting_at must be a date" }).optional().nullable(),

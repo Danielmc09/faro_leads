@@ -15,7 +15,7 @@ export interface Scenario {
     optOut?: boolean;
     /** The agent must not ask whether they have a business (it is known from the ref). */
     knowsBusiness?: boolean;
-    /** F46 · The first reply says what Mokub does and asks about the business. */
+    /** F46 · The first reply says what Quolix does and asks about the business. */
     opensWithValue?: boolean;
     /** F46 · If it books, the meeting falls on this weekday ("viernes"). */
     weekday?: string;

@@ -13,11 +13,11 @@ export interface SmtpEmailOptions {
   transport?: { sendMail(m: Record<string, unknown>): Promise<{ messageId?: string; rejected?: unknown[] }> };
 }
 
-/** Domain of an address like `Mokub <equipo@mokub.co>`. */
+/** Domain of an address like `Quolix <equipo@empresa.co>`. */
 const domainOf = (from: string) => /@([^>\s]+)>?\s*$/.exec(from)?.[1]?.toLowerCase() ?? "localhost";
 
 /**
- * F59 · Sends from the team's own mailbox (Hostinger SMTP) instead of Resend. Trazalo sets the Message-ID itself and stores
+ * F59 · Sends from the team's own mailbox (Zoho, Hostinger… SMTP) instead of Resend. Trazalo sets the Message-ID itself and stores
  * its local part as the provider id, so a reply's In-Reply-To finds the message. SMTP 5xx = definitive (422), 4xx or a
  * network error = unknown (503: the message stays `sending` for review, never retried).
  */

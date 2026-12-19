@@ -6,7 +6,7 @@ import { defaultCatalog } from "@/features/settings/services";
 const SERVICES = defaultCatalog().services;
 
 const prices = allowedPriceNumbers(SERVICES.flatMap((s) => [s.price, s.entryOffer]));
-const ok = { primaryText: "Atendemos tus consultas por WhatsApp. Proyectos desde USD 3.000.", headline: "Agentes de IA" };
+const ok = { primaryText: "Atendemos tus consultas por WhatsApp. Plan base de USD 45 al mes.", headline: "Agentes de IA" };
 
 describe("policy linter", () => {
   it("passes clean copy with catalog prices", () => {
@@ -30,8 +30,8 @@ describe("policy linter", () => {
 });
 
 describe("proposeAds (mock)", () => {
-  const brief = BriefSchema.parse({ serviceId: "agentes-ia", url: "https://www.mokub.co/", dailyBudget: 40000, audience: "Pymes de servicios en Bogotá", count: 4 });
-  const service = SERVICES.find((s) => s.id === "software-crm")!;
+  const brief = BriefSchema.parse({ serviceId: "asistente-ventas", url: "https://www.mokub.co/", dailyBudget: 40000, audience: "Pymes de servicios en Bogotá", count: 4 });
+  const service = SERVICES.find((s) => s.id === "asistente-ventas")!;
 
   it("returns distinct, linted variants flagged as mock", async () => {
     const res = await proposeAds(brief, { service: service, catalogPrices: SERVICES.flatMap((s) => [s.price, s.entryOffer]), learnings: [] }, createMockAnthropic());

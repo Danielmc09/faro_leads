@@ -96,7 +96,7 @@ export const ServiceCatalog = z
 export const CatalogSetting = z.object({
   services: ServiceCatalog,
   note: optional(SERVICE_LIMITS.note),
-  /** The team's company that provides the services and signs the emails ("Mokub"). */
+  /** The team's company that provides the services and signs the emails ("Quolix"). */
   company: optional(SERVICE_LIMITS.company),
 });
 export type CatalogSetting = z.output<typeof CatalogSetting>;

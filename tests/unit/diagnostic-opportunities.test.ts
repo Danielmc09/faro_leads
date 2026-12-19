@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as s from "@/db/schema";
 import type { AppDb } from "@/db/types";
-import { DEFAULT_SERVICES } from "@/config/default-services";
+import { DEFAULT_SERVICES } from "../helpers/studio-services";
 import { buildOpportunitiesPrompt, getOrCreateOpportunities, sanitizeOpportunities } from "@/features/diagnostic/opportunities";
 import { ServiceCatalog } from "@/features/offer/schema";
 import type { AnthropicAdapter } from "@/integrations/anthropic";

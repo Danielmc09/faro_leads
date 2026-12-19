@@ -372,7 +372,7 @@ describe("blocks", () => {
     const [m] = await db.select().from(messages).where(eq(messages.id, r.messageId!));
     const ctx = await loadLeadContext(db, a.lead.id);
     expect(m!.body).toContain(buildLinks({ id: ctx.lead.id, slug: ctx.lead.slug, primarySource: "osm" }, "email", m!.recipient, envOff).optOutUrl);
-    expect(m!.body).toContain("Trazalo · Calle 1 # 2-3, Bogota");
+    expect(m!.body).toContain("Quolix · Calle 1 # 2-3, Bogota");
     expect(m!.body).toContain("Calle 1 # 2-3, Bogota");
     // a body that only carries a foreign /baja/ link is flagged by the gate
     const bad = await assess(db, ctx, "email", m!.recipient, SAT_10, envOff, { body: "x https://evil.example/baja/xyz" });
@@ -582,7 +582,7 @@ describe("greeting an independent", () => {
   });
   it("renders the premium email with the diagnostic as a button and a working opt-out link", async () => {
     const { renderEmailHtml } = await import("@/features/outreach/email-html");
-    const html = renderEmailHtml(["Hola, Dana:", "Texto.", "Preparamos un breve diagnóstico público sobre su negocio: https://faro.test/d/x", "Quién escribe: Mokub, con Trazalo.", "Si no desea recibir mensajes nuestros, darse de baja toma un clic: https://faro.test/baja/t", "Mokub · Bogotá"].join("\n\n"));
+    const html = renderEmailHtml(["Hola, Dana:", "Texto.", "Preparamos un breve diagnóstico público sobre su negocio: https://faro.test/d/x", "Quién escribe: Quolix, con Trazalo.", "Si no desea recibir mensajes nuestros, darse de baja toma un clic: https://faro.test/baja/t", "Quolix · Bogotá"].join("\n\n"));
     expect(html).toContain('href="https://faro.test/d/x"');
     expect(html).toContain("Ver su diagnóstico gratuito");
     expect(html).toContain('<a href="https://faro.test/baja/t" style="color:#6b6b70;text-decoration:underline">darse de baja</a>');

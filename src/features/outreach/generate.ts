@@ -73,7 +73,7 @@ export interface GenerateOptions {
   recorder?: CallRecorder;
   /** Service recommended for this lead and the finding behind it (features/offer/match). Absent -> legacy copy. */
   pitch?: Recommendation | null;
-  /** The team's company that provides the services and signs the email ("Mokub"); Trazalo is the sending tool. */
+  /** The team's company that provides the services and signs the email ("Quolix"); Trazalo is the sending tool. */
   sellerName?: string | null;
   /** Concrete findings + matching services (F25), shown as fixed lists under the pitch. */
   improvements?: { fact: string; help: string | null }[];
@@ -122,12 +122,11 @@ export function sanitizeCopy(input: string, max: number): string {
 
 export { escapeHtml } from "./email-html";
 
-/** The email body as sent, built from the plain text: F51 Mokub template for cold emails, else the F25 template. */
-export function textToHtml(text: string, appUrl?: string): string {
+/** The email body as sent, built from the plain text: F51 Quolix template for cold emails, else the F25 template. */
+export function textToHtml(text: string): string {
   if (isColdEmailText(text)) {
     const env = getEnv();
     return coldEmailHtml(text, {
-      ...(appUrl ? { logoUrl: `${appUrl.replace(/\/+$/, "")}/brand/mokub-logo-white.png` } : {}),
       photoUrl: env.SENDER_PERSON_PHOTO_URL?.trim() || null,
       whatsapp: env.NEXT_PUBLIC_WHATSAPP_NUMBER,
     });
@@ -165,7 +164,7 @@ export function replyAddress(env: Pick<Env, "EMAIL_REPLY_DOMAIN" | "EMAIL_REPLY_
   return env.EMAIL_REPLY_TO ?? fallback ?? null;
 }
 
-/** "r.abc123@respuestas.mokub.co" -> "abc123" */
+/** "r.abc123@respuestas.empresa.co" -> "abc123" */
 export function slugFromReplyAddress(address: string, domain: string | undefined): string | null {
   if (!domain) return null;
   const m = /^r\.([a-z0-9_-]{1,64})@(.+)$/i.exec(address.trim());
@@ -308,7 +307,7 @@ async function generateColdEmail(
   opts: GenerateOptions & { cold: NonNullable<GenerateOptions["cold"]>; pitch: Recommendation },
   env: Env,
 ): Promise<GeneratedMessage> {
-  const seller = sanitizeCopy(opts.sellerName ?? "", 80) || "Mokub";
+  const seller = sanitizeCopy(opts.sellerName ?? "", 80) || "Quolix";
   const input: ColdInput = {
     company: displayName(sanitizeCopy(company.name, 120)),
     city: sanitizeCopy(company.city ?? "", 60),
@@ -343,6 +342,7 @@ async function generateColdEmail(
       legal: [env.SENDER_LEGAL_NAME?.trim() || seller, env.SENDER_ADDRESS?.trim()].filter(Boolean).join(", "),
       seller,
       whatsapp: env.NEXT_PUBLIC_WHATSAPP_NUMBER,
+      website: env.SELLER_WEBSITE ?? null,
       evidence: ev ? evidenceLine(ev) : null,
       person: env.SENDER_PERSON_NAME?.trim() ? { name: sanitizeCopy(env.SENDER_PERSON_NAME, 60), role: env.SENDER_PERSON_ROLE?.trim() ? sanitizeCopy(env.SENDER_PERSON_ROLE, 60) : null } : null,
       ps: pickHumor(lead.id),
@@ -367,7 +367,7 @@ async function generateColdEmail(
   return {
     subject: draft.subject,
     text,
-    html: textToHtml(text, env.NEXT_PUBLIC_APP_URL),
+    html: textToHtml(text),
     from: env.EMAIL_FROM ?? null,
     replyTo,
     headers,
@@ -390,7 +390,7 @@ function generateGeneralEmail(
   opts: GenerateOptions & { general: NonNullable<GenerateOptions["general"]> },
   env: Env,
 ): GeneratedMessage {
-  const seller = sanitizeCopy(opts.sellerName ?? "", 80) || "Mokub";
+  const seller = sanitizeCopy(opts.sellerName ?? "", 80) || "Quolix";
   const name = displayName(sanitizeCopy(company.name, 120));
   const replyTo = replyAddress(env, lead.slug, workspace.senderEmail);
   const { diagnosticUrl, optOutUrl, oneClickUrl } = buildLinks(lead, opts.channel, opts.recipient, env);
@@ -414,13 +414,14 @@ function generateGeneralEmail(
     evidence: ev ? evidenceLine(ev) : null,
     services,
     // F62: US recipients get no Colombian proof or number; they reply by email.
-    proof: us ? "Más de 15 proyectos de IA y automatización en producción." : proofLine({ id: first?.id ?? "agentes-ia", proof: first?.proof ? sanitizeCopy(first.proof, 200) : undefined }, env.NEXT_PUBLIC_WHATSAPP_NUMBER),
+    proof: us ? "" : proofLine({ id: first?.id ?? "asistente-ventas", proof: first?.proof ? sanitizeCopy(first.proof, 200) : undefined }, env.NEXT_PUBLIC_WHATSAPP_NUMBER),
     sourceLabel,
     optOutUrl,
     legal: [env.SENDER_LEGAL_NAME?.trim() || seller, env.SENDER_ADDRESS?.trim()].filter(Boolean).join(", "),
     seller,
     whatsapp: us ? null : env.NEXT_PUBLIC_WHATSAPP_NUMBER,
-    english: us ? englishSummary(opts.general.segmentId ?? "general") : null,
+    website: env.SELLER_WEBSITE ?? null,
+    english: us ? englishSummary() : null,
     person: env.SENDER_PERSON_NAME?.trim() ? { name: sanitizeCopy(env.SENDER_PERSON_NAME, 60), role: env.SENDER_PERSON_ROLE?.trim() ? sanitizeCopy(env.SENDER_PERSON_ROLE, 60) : null } : null,
     ps: pickHumor(lead.id, true),
   });
@@ -431,7 +432,7 @@ function generateGeneralEmail(
   return {
     subject: generalSubject(name),
     text,
-    html: textToHtml(text, env.NEXT_PUBLIC_APP_URL),
+    html: textToHtml(text),
     from: env.EMAIL_FROM ?? null,
     replyTo,
     headers,

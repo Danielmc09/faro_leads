@@ -7,7 +7,7 @@ test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: "faro_key", value: KEY, url: baseURL ?? "http://localhost:3100" }]);
 });
 
-test("Mis servicios: initial Mokub catalog, Claude suggestions and save", async ({ page }, info) => {
+test("Mis servicios: initial Quolix catalog, Claude suggestions and save", async ({ page }, info) => {
   await page.goto("/app/settings/oferta");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mis servicios");
   const cards = page.getByTestId("service-card");

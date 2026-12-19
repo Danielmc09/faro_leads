@@ -178,7 +178,7 @@ export async function importApolloContacts(
           country: "US",
         },
         sourceUrl: c.linkedin || null,
-        license: "Apollo.io (cuenta de Mokub)",
+        license: "Apollo.io (cuenta de Quolix)",
       });
       await tx
         .insert(contactPoints)

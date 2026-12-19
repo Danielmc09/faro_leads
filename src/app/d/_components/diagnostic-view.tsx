@@ -15,8 +15,8 @@ import { displayName } from "@/features/outreach/cold-email";
 import { evidenceFor, evidenceForAll, type Evidence } from "@/features/offer/evidence";
 
 /**
- * F51 · The diagnostic page speaks as Mokub: mokub.co colours and type (night hero, light body), one WhatsApp CTA in
- * the hero and one in the closing block, never two side by side. Tokens live in `.mokub-page` (globals.css).
+ * F51 · The diagnostic page speaks as Quolix: its own colours and type (night hero, light body), one WhatsApp CTA in
+ * the hero and one in the closing block, never two side by side. Tokens live in `.seller-page` (globals.css).
  */
 export interface ViewProps {
   /** Page identity for tracking and the form: lead slug, or `icp:<icpSlug>`. */
@@ -68,12 +68,13 @@ function SourceLine({ f }: { f: Finding }) {
   );
 }
 
-function WhatsAppButton({ href, testId, className, label = "Hablar por WhatsApp" }: { href: string; testId: string; className?: string; label?: string }) {
+function WhatsAppButton({ href, testId, className, label = "Hablar por WhatsApp" }: { href: string | null; testId: string; className?: string; label?: string }) {
+  // No number configured: the button leads to the message form instead.
+  const wa = href !== null;
   return (
     <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={href ?? "#mensaje"}
+      {...(wa ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       data-testid={testId}
       className={cn(
         "inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-[var(--mk-wa)] px-7 text-base font-bold text-white shadow-[0_8px_24px_-8px_rgba(31,122,69,0.65)] transition-[background-color,transform] hover:bg-[var(--mk-wa-hover)] active:translate-y-px",
@@ -81,16 +82,15 @@ function WhatsAppButton({ href, testId, className, label = "Hablar por WhatsApp"
       )}
     >
       <MessageCircle aria-hidden className="size-5" strokeWidth={2.25} />
-      {label}
+      {wa ? label : "Dejar un mensaje"}
     </a>
   );
 }
 
-function MokubMark({ brand, onDark }: { brand: string; onDark?: boolean }) {
+/** Text wordmark: Quolix has not provided a logo file. */
+function SellerMark({ brand, onDark }: { brand: string; onDark?: boolean }) {
   return (
     <span className={cn("flex items-center gap-2.5", onDark ? "text-white" : "text-[var(--mk-tinta)]")}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- tiny static logo, no layout shift */}
-      <img src="/brand/mokub-logo.png" alt="" width={30} height={25} className={cn("h-[25px] w-auto", onDark && "brightness-0 invert")} />
       <span className="font-[family-name:var(--font-calsans)] text-xl leading-none tracking-[-0.01em]">{brand}</span>
     </span>
   );
@@ -249,9 +249,9 @@ function BenchmarkBlock({ b, L }: { b: Benchmark; L: (t: string) => string }) {
 }
 
 const NEXT_STEPS = [
-  { title: "Nos escribe por WhatsApp", text: "Le responde el asistente de Mokub, de día y de noche, con este diagnóstico a mano." },
+  { title: "Nos escribe por WhatsApp", text: "Le responde el asistente de Quolix, de día y de noche, con este diagnóstico a mano." },
   { title: "Agenda 20 minutos", text: "Le muestra las horas libres y deja la videollamada en su calendario." },
-  { title: "Sale con un plan", text: "Qué arreglar primero, cuánto cuesta y en cuánto tiempo. Sin compromiso." },
+  { title: "Sale con un plan", text: "Qué resolver primero y cómo. Sin compromiso." },
 ];
 
 export function DiagnosticView({ slug, tracking, company, findings, benchmark, registry, icp, optOutHref, offer, health = true, seller, opportunities: opps }: ViewProps) {
@@ -285,10 +285,10 @@ export function DiagnosticView({ slug, tracking, company, findings, benchmark, r
       : L("Su presencia digital, revisada como la vería un paciente nuevo");
 
   return (
-    <div className="mokub-page relative isolate min-h-dvh overflow-x-clip">
+    <div className="seller-page relative isolate min-h-dvh overflow-x-clip">
       {!isIcp && <TrackOpen slug={slug} tracking={trackingProp} />}
 
-      {/* Hero on night, like mokub.co */}
+      {/* Hero on night */}
       <div className="relative bg-[var(--mk-noche)] text-white">
         <div
           aria-hidden
@@ -296,7 +296,7 @@ export function DiagnosticView({ slug, tracking, company, findings, benchmark, r
           style={{ background: "radial-gradient(900px 420px at 85% -10%, rgba(19,78,138,0.55), transparent 70%), radial-gradient(600px 300px at 0% 100%, rgba(38,166,154,0.12), transparent 70%)" }}
         />
         <header className="relative mx-auto flex w-full max-w-[1120px] items-center justify-between gap-3 px-5 py-5">
-          <MokubMark brand={brand} onDark />
+          <SellerMark brand={brand} onDark />
           {optOutHref && (
             <a href={optOutHref} data-testid="optout-link" className="rounded-full px-3 py-2 text-sm text-[var(--mk-sobre-noche)] underline-offset-4 transition-colors hover:text-white hover:underline">
               No me interesa
@@ -338,7 +338,7 @@ export function DiagnosticView({ slug, tracking, company, findings, benchmark, r
             </div>
             <p className="flex items-center gap-2 text-sm text-[var(--mk-sobre-noche)]/80">
               <Clock3 aria-hidden className="size-4" />
-              Responde el asistente de {brand}, de día y de noche. Sin compromiso.
+              {wa ? `Responde el asistente de ${brand}, de día y de noche. Sin compromiso.` : "Sin compromiso."}
             </p>
           </div>
 
@@ -449,20 +449,22 @@ export function DiagnosticView({ slug, tracking, company, findings, benchmark, r
                 )}
               </div>
             ) : (
-              <p className="max-w-xl text-pretty leading-relaxed text-[var(--mk-sobre-noche)]">{L("Escríbanos por WhatsApp y le decimos por dónde empezar con su clínica. Sin costo y sin compromiso.")}</p>
+              <p className="max-w-xl text-pretty leading-relaxed text-[var(--mk-sobre-noche)]">{L(wa ? "Escríbanos por WhatsApp y le decimos por dónde empezar con su clínica. Sin costo y sin compromiso." : "Déjenos un mensaje y le decimos por dónde empezar con su clínica. Sin costo y sin compromiso.")}</p>
             )}
             <div className="flex flex-col gap-2.5 pt-1">
               <WhatsAppButton href={wa} testId="whatsapp-cta" className="w-full sm:w-auto sm:self-start" label="Escribir por WhatsApp" />
-              <p className="text-[0.8125rem] text-[var(--mk-sobre-noche)]/80">
-                {whatsappDisplay(env.NEXT_PUBLIC_WHATSAPP_NUMBER)} · responde el asistente de {brand}
-              </p>
+              {wa && (
+                <p className="text-[0.8125rem] text-[var(--mk-sobre-noche)]/80">
+                  {whatsappDisplay(env.NEXT_PUBLIC_WHATSAPP_NUMBER)} · responde el asistente de {brand}
+                </p>
+              )}
             </div>
-            <details data-testid="contact-details" open={isIcp} className="group mt-2 border-t border-white/10 pt-4">
+            <details id="mensaje" data-testid="contact-details" open={isIcp || !wa} className="group mt-2 border-t border-white/10 pt-4">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-[var(--mk-sobre-noche)] hover:text-white [&::-webkit-details-marker]:hidden">
                 Prefiero dejar un mensaje como empresa
                 <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-180" />
               </summary>
-              <div className="mokub-form mt-4 rounded-[20px] bg-white p-5 text-[var(--mk-tinta)] sm:p-6">
+              <div className="seller-form mt-4 rounded-[20px] bg-white p-5 text-[var(--mk-tinta)] sm:p-6">
                 <ContactForm slug={slug} defaultCompany={company?.name} tracking={trackingProp} />
               </div>
             </details>
@@ -470,7 +472,7 @@ export function DiagnosticView({ slug, tracking, company, findings, benchmark, r
           <div data-testid="assistant-block" className="flex min-w-0 flex-col justify-center gap-6 bg-[var(--mk-capa)] p-7 sm:p-10">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--mk-azul-claro)]">Qué pasa después</p>
             <ol className="flex flex-col gap-5">
-              {NEXT_STEPS.map((s, i) => (
+              {(wa ? NEXT_STEPS : [{ title: "Nos deja un mensaje", text: "Le responde una persona del equipo." }, ...NEXT_STEPS.slice(1)]).map((s, i) => (
                 <li key={s.title} className="flex gap-4">
                   <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-sm font-bold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]">{i + 1}</span>
                   <div className="flex flex-col gap-1">
@@ -480,9 +482,11 @@ export function DiagnosticView({ slug, tracking, company, findings, benchmark, r
                 </li>
               ))}
             </ol>
-            <p className="text-sm text-[var(--mk-sobre-noche)]/80">
-              Por WhatsApp también le puede escribir una persona del equipo, en el mismo chat.
-            </p>
+            {wa && (
+              <p className="text-sm text-[var(--mk-sobre-noche)]/80">
+                Por WhatsApp también le puede escribir una persona del equipo, en el mismo chat.
+              </p>
+            )}
           </div>
         </section>
 
@@ -501,7 +505,7 @@ export function DiagnosticView({ slug, tracking, company, findings, benchmark, r
       <footer id="baja" className="border-t border-[var(--mk-borde)] bg-white">
         <div className="mx-auto grid w-full max-w-[1120px] gap-8 px-5 py-10 text-sm leading-relaxed text-[var(--mk-suave)] md:grid-cols-3 md:gap-12">
           <div data-testid="sender" className="flex flex-col gap-2">
-            <MokubMark brand={brand} />
+            <SellerMark brand={brand} />
             {legal && <p className="text-[var(--mk-tinta)]">{legal}</p>}
             {env.SENDER_ADDRESS && <p>{env.SENDER_ADDRESS}</p>}
             {env.EMAIL_REPLY_TO && (
@@ -514,7 +518,7 @@ export function DiagnosticView({ slug, tracking, company, findings, benchmark, r
           <div id="privacidad" className="flex scroll-mt-6 flex-col gap-1.5">
             <h2 className="font-sans text-sm font-bold tracking-normal text-[var(--mk-tinta)]">Aviso de privacidad</h2>
             <p>
-              Solo tratamos datos de empresas (nombre, correo genérico, mensaje) para responder su solicitud. Los datos de esta página vienen de fuentes públicas y del sitio web público de la empresa. Responsable: {env.SENDER_LEGAL_NAME ?? product}. Conforme a la Ley 1581 de 2012 puede conocer, corregir o pedir la supresión de sus datos en cualquier momento.
+              Solo tratamos datos de empresas (nombre, correo genérico, mensaje) para responder su solicitud. Los datos de esta página vienen de fuentes públicas y del sitio web público de la empresa. Responsable: {env.SENDER_LEGAL_NAME ?? brand}. Conforme a la Ley 1581 de 2012 puede conocer, corregir o pedir la supresión de sus datos en cualquier momento.
             </p>
           </div>
           {isIcp ? (

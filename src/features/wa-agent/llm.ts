@@ -93,7 +93,7 @@ export function createMockAgentLlm(script: ScriptStep[] = []): AgentLlm & { call
     async next(req) {
       calls.push(req);
       const step = script[i++];
-      const out = step ? step(req) : "Gracias por escribir a Mokub. (Agente en modo de prueba.) ¿En qué le puedo ayudar?";
+      const out = step ? step(req) : "Gracias por escribir a Quolix. (Agente en modo de prueba.) ¿En qué le puedo ayudar?";
       if (typeof out === "string") return { content: [textBlock(out)], stopReason: "end_turn", usage: { ...ZERO, input_tokens: 100, output_tokens: 20 } };
       if (Array.isArray(out)) {
         const usesTool = out.some((b) => b.type === "tool_use");

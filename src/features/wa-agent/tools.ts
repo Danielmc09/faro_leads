@@ -8,7 +8,7 @@ export const TOOLS: Anthropic.Tool[] = [
   {
     name: "consultar_horarios",
     description:
-      "Consulta las horas libres del Diagnóstico gratis de 20 minutos en el calendario de Mokub. Úsala antes de ofrecer cualquier hora y otra vez si la persona pide otro día. Sin date devuelve los próximos 3 días hábiles con horas libres ({ok, days:[{date, slots}]}); con date devuelve las horas de ese día ({ok, date, slots}). Las horas vienen en HH:MM (24 h) en la zona tz. Si ok es false, no inventes horas.",
+      "Consulta las horas libres del Diagnóstico gratis de 20 minutos en el calendario de Quolix. Úsala antes de ofrecer cualquier hora y otra vez si la persona pide otro día. Sin date devuelve los próximos 3 días hábiles con horas libres ({ok, days:[{date, slots}]}); con date devuelve las horas de ese día ({ok, date, slots}). Las horas vienen en HH:MM (24 h) en la zona tz. Si ok es false, no inventes horas.",
     input_schema: {
       type: "object",
       properties: {
@@ -53,7 +53,7 @@ export const TOOLS: Anthropic.Tool[] = [
   },
   {
     name: "pasar_a_persona",
-    description: "Pasa la conversación a una persona del equipo de Mokub. Después de esto no respondes más en esta conversación.",
+    description: "Pasa la conversación a una persona del equipo de Quolix. Después de esto no respondes más en esta conversación.",
     input_schema: { type: "object", properties: { motivo: { type: "string" } }, required: ["motivo"] },
   },
   {

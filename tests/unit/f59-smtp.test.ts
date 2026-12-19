@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createSmtpEmail, EmailSendError, getEmail } from "@/integrations/email";
 import { parseEnv } from "@/lib/env";
 
-const msg = { to: "info@clinica.co", from: "Mokub <equipo@mokub.co>", replyTo: "equipo@mokub.co", subject: "Hola", text: "t", html: "<p>t</p>", headers: { "List-Unsubscribe": "<https://x/baja>" } };
+const msg = { to: "info@clinica.co", from: "Quolix <equipo@mokub.co>", replyTo: "equipo@mokub.co", subject: "Hola", text: "t", html: "<p>t</p>", headers: { "List-Unsubscribe": "<https://x/baja>" } };
 const base = { host: "smtp.hostinger.com", port: 465, user: "equipo@mokub.co", password: "x" };
 
 describe("F59 · SMTP adapter (Hostinger)", () => {
@@ -26,7 +26,7 @@ describe("F59 · SMTP adapter (Hostinger)", () => {
   });
 
   it("getEmail picks SMTP only with EMAIL_PROVIDER=smtp, real mode, credentials and SEND_ENABLED", () => {
-    const env = { EMAIL_MODE: "real", EMAIL_PROVIDER: "smtp", SMTP_USER: "equipo@mokub.co", SMTP_PASSWORD: "x", EMAIL_FROM: "Mokub <equipo@mokub.co>" };
+    const env = { EMAIL_MODE: "real", EMAIL_PROVIDER: "smtp", SMTP_USER: "equipo@mokub.co", SMTP_PASSWORD: "x", EMAIL_FROM: "Quolix <equipo@mokub.co>" };
     expect(getEmail(parseEnv({ ...env, SEND_ENABLED: "true" })).isMock).toBe(false);
     expect(getEmail(parseEnv({ ...env, SEND_ENABLED: "false" })).isMock).toBe(true);
     expect(getEmail(parseEnv({ ...env, SMTP_PASSWORD: "", SEND_ENABLED: "true" })).isMock).toBe(true);

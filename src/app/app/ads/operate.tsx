@@ -478,11 +478,11 @@ export function ManualCampaign({ status }: { status: StatusView }) {
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label className={labelCls} htmlFor="mc-name">Nombre de la campaña</label>
-          <input id="mc-name" name="name" required minLength={3} maxLength={100} placeholder="Mokub · Agentes de IA · Bogotá" className={fieldCls} />
+          <input id="mc-name" name="name" required minLength={3} maxLength={100} placeholder="Quolix · Agentes de IA · Bogotá" className={fieldCls} />
         </div>
         <div className="sm:col-span-2">
           <label className={labelCls} htmlFor="mc-url">URL de destino (https)</label>
-          <input id="mc-url" name="url" type="url" required defaultValue="https://www.mokub.co/" className={fieldCls} />
+          <input id="mc-url" name="url" type="url" required placeholder="https://su-sitio.co/" className={fieldCls} />
         </div>
         <div>
           <label className={labelCls} htmlFor="mc-budget">Presupuesto diario (COP, máx. {status.maxDailyBudget.toLocaleString("es-CO")})</label>

@@ -21,7 +21,7 @@ export const FIXED = {
   optOut: "Entendido. No le volveremos a escribir por este medio. Que tenga un buen día.",
   media: "Gracias. Por ahora solo leo mensajes de texto: ¿me lo puede escribir?",
   fallbackTimes: "Para no darle una hora equivocada, ¿qué día y en qué franja le sirve mejor, mañana o tarde (hora de Bogotá)? El equipo le confirma la hora y el enlace por este mismo chat.",
-  error: "Disculpe, tuve un problema para responder. Una persona del equipo de Mokub le escribe por este mismo chat.",
+  error: "Disculpe, tuve un problema para responder. Una persona del equipo de Quolix le escribe por este mismo chat.",
 } as const;
 
 export interface AgentDeps {
@@ -42,7 +42,7 @@ type Conversation = typeof waConversations.$inferSelect;
 export async function ensureAgent(db: AppDb, phoneNumberId: string, model: string) {
   const [row] = await db
     .insert(waAgents)
-    .values({ name: "Mokub · Ventas", phoneNumberId, promptVersion: PROMPT_VERSION, model })
+    .values({ name: "Quolix · Ventas", phoneNumberId, promptVersion: PROMPT_VERSION, model })
     .onConflictDoUpdate({ target: waAgents.phoneNumberId, set: { promptVersion: PROMPT_VERSION, model } })
     .returning();
   return row!;
@@ -187,9 +187,9 @@ export function historyToMessages(rows: { author: string; text: string | null; k
     const text =
       (r.kind === "text" || r.kind === "template") && r.text
         ? r.author === "persona"
-          ? `[Equipo de Mokub] ${r.text}`
+          ? `[Equipo de Quolix] ${r.text}`
           : r.kind === "template"
-            ? `[Plantilla enviada por Mokub] ${r.text}`
+            ? `[Plantilla enviada por Quolix] ${r.text}`
             : r.text
         : `[${r.kind === "audio" ? "audio" : r.kind === "image" ? "imagen" : "mensaje no textual"}]`;
     const last = out[out.length - 1];
@@ -197,7 +197,7 @@ export function historyToMessages(rows: { author: string; text: string | null; k
     else out.push({ role, content: text });
   }
   // The API needs the user first. When we wrote first (a template), keep it: a short marker opens the conversation.
-  if (out.length && out[0]!.role !== "user") out.unshift({ role: "user", content: "[Mokub escribió primero por WhatsApp]" });
+  if (out.length && out[0]!.role !== "user") out.unshift({ role: "user", content: "[Quolix escribió primero por WhatsApp]" });
   return out;
 }
 
@@ -413,7 +413,7 @@ export const conversationMessages = (db: AppDb, id: string) => db.select().from(
 export function noticeFields(v: Record<string, unknown>, adId: string | null): NoticeField[] {
   const str = (x: unknown) => (typeof x === "string" && x.trim() ? x.trim() : null);
   const ref = str(v.ref_diagnostico);
-  const origin = adId ? `Anuncio de Meta (meta-${adId})` : ref ? (/^(meta|fb|ig)-/.test(ref) ? `Anuncio o mokub.co (${ref})` : `Diagnóstico de Trazalo (${ref})`) : "Escribió directo";
+  const origin = adId ? `Anuncio de Meta (meta-${adId})` : ref ? (/^(meta|fb|ig)-/.test(ref) ? `Anuncio (${ref})` : `Diagnóstico de Trazalo (${ref})`) : "Escribió directo";
   return [
     ["Negocio", str(v.nombre_negocio)],
     ["Producto de interés", str(v.producto_interes)],

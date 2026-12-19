@@ -28,7 +28,7 @@ function fakeGraph(routes: Record<string, (body: URLSearchParams) => { status?: 
 const adapter = (fetchImpl: typeof fetch, logs: unknown[] = []) =>
   createRealMetaAds({ token: TOKEN, adAccountId: "act_123", pageId: "999", fetchImpl, onApiCall: (c) => void logs.push(c) });
 
-const account = (currency = "COP") => ({ json: { name: "Mokub Ads", currency, timezone_name: "America/Bogota", account_status: 1 } });
+const account = (currency = "COP") => ({ json: { name: "Quolix Ads", currency, timezone_name: "America/Bogota", account_status: 1 } });
 
 describe("helpers", () => {
   it("redacts tokens from text and query strings", () => {
@@ -83,7 +83,7 @@ describe("real adapter", () => {
       "POST act_123/ads": () => ({ json: { id: "444" } }),
     });
     const out = await adapter(g.fetchImpl).createPausedCampaign({
-      name: "Mokub prueba",
+      name: "Quolix prueba",
       url: "https://www.mokub.co/",
       dailyBudget: 20000,
       geo: "bogota",

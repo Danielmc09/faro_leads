@@ -1,5 +1,5 @@
 import "./load-env";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync } from "node:fs";
 import { coldEmailHtml } from "../src/features/outreach/email-html";
 import { getReadyDb } from "../src/db/client";
 import type { AppDb } from "../src/db/types";
@@ -23,7 +23,7 @@ const appUrl = val("--app-url") ?? "https://faro-eight-sage.vercel.app";
 
 async function main() {
   const db = (await getReadyDb()) as unknown as AppDb;
-  const env = { ...getEnv(), NEXT_PUBLIC_APP_URL: appUrl, SENDER_LEGAL_NAME: "Mokub, NIT 1001975274-1", SENDER_ADDRESS: "Bogotá", SEND_ENABLED: false } as ReturnType<typeof getEnv>;
+  const env = { ...getEnv(), NEXT_PUBLIC_APP_URL: appUrl, SEND_ENABLED: false } as ReturnType<typeof getEnv>;
   const now = new Date();
   const pool = await dailyCandidates(db, { enabled: true, emailsPerDay: 100, huntIds: null }, 1000, generalMode ? { requireSite: false } : {});
   const byFinding = new Map<string, string[]>();
@@ -46,8 +46,7 @@ async function main() {
   while (picked.length < n && queues.some((q) => q.length)) for (const q of queues) if (q.length && picked.length < n) picked.push(q.shift()!);
 
   const gallery: string[] = [];
-  const logo = `data:image/png;base64,${readFileSync("public/brand/mokub-logo-white.png").toString("base64")}`;
-  const out: string[] = [`# Lote de prueba F48 · ${now.toISOString().slice(0, 10)}`, "", `Generado sin enviar ni encolar. ${picked.length} correos. Pie legal con Mokub, NIT 1001975274-1.`, ""];
+  const out: string[] = [`# Lote de prueba F48 · ${now.toISOString().slice(0, 10)}`, "", `Generado sin enviar ni encolar. ${picked.length} correos.`, ""];
   let i = 0;
   for (const leadId of picked) {
     i++;
@@ -71,7 +70,7 @@ async function main() {
         "```",
         "",
       );
-      gallery.push(`<div style="font:13px system-ui;color:#444;margin:28px auto 6px;max-width:600px"><b>${i}. Asunto:</b> ${m.subject.replace(/</g, "&lt;")} · ${bodyWords(m.text)} palabras</div>${coldEmailHtml(m.text, { logoUrl: logo, whatsapp: env.NEXT_PUBLIC_WHATSAPP_NUMBER, photoUrl: env.SENDER_PERSON_PHOTO_URL ?? null })}`);
+      gallery.push(`<div style="font:13px system-ui;color:#444;margin:28px auto 6px;max-width:600px"><b>${i}. Asunto:</b> ${m.subject.replace(/</g, "&lt;")} · ${bodyWords(m.text)} palabras</div>${coldEmailHtml(m.text, { whatsapp: env.NEXT_PUBLIC_WHATSAPP_NUMBER, photoUrl: env.SENDER_PERSON_PHOTO_URL ?? null })}`);
       console.log(`${i}/${picked.length} ok ${ctx.company.name}`);
     } catch (err) {
       out.push(`## ${i}. ${ctx.company.name}`, "", `Error: ${err instanceof Error ? err.message : String(err)}`, "");

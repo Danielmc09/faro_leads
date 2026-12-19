@@ -1,14 +1,14 @@
 import { isGenericEmail, isPlaceholderEmail, ownEmailDomain } from "@/features/compliance/email";
 import { buildFindings, siteFactsFrom, type CompanyInput, type SourceInput } from "@/features/diagnostic/findings";
 import { fold, isFindingKind, PRIORITY } from "./match";
-import type { FindingKind } from "./schema";
+import type { FindingKind, Service } from "./schema";
 
 /**
  * F48 · Who we write to and with what: a cold email only goes out when the sector has a pain one of our services
  * solves and the lead has a real, verifiable finding. Everything else is skipped with a reason.
  */
 export interface Segment {
-  id: "salud" | "contabilidad" | "operaciones" | "diseno" | "educacion" | "general";
+  id: "inmobiliario" | "salud" | "contabilidad" | "operaciones" | "diseno" | "educacion" | "general";
   /** F54 · How the general email names the sector ("clínicas y consultorios"). */
   label: string;
   /** Folded fragments matched against the hunt's sector text. */
@@ -22,6 +22,15 @@ export interface Segment {
 }
 
 export const SEGMENTS: readonly Segment[] = [
+  // Quolix's market. First, so "construcción industrial" is not read as "operaciones".
+  {
+    id: "inmobiliario",
+    label: "constructoras e inmobiliarias",
+    match: ["constructor", "construccion", "inmobiliari", "finca raiz", "bienes raices"],
+    services: ["asistente-ventas", "seguimiento-leads", "solicitudes-quejas"],
+    pain: "interesados que preguntan por un proyecto o un inmueble por WhatsApp y se enfrían si nadie les responde rápido",
+    findings: ["whatsapp", "form", "freshness", "no-website"],
+  },
   {
     id: "salud",
     label: "clínicas y consultorios",
@@ -72,6 +81,12 @@ export const GENERAL_SEGMENT: Segment = {
   pain: "tiempo del equipo respondiendo lo mismo por WhatsApp y correo, y clientes que se enfrían si nadie responde rápido",
   findings: [],
 };
+
+/** The segment's services in the catalog, best first; the whole catalog when it has none of them (a one-product team). */
+export function servicesForSegment(segment: Segment, catalog: readonly Service[]): Service[] {
+  const fit = segment.services.flatMap((id) => catalog.find((s) => s.id === id) ?? []);
+  return fit.length ? fit : [...catalog];
+}
 
 export function segmentFor(sector: string | null | undefined): Segment | null {
   const s = fold(sector ?? "");

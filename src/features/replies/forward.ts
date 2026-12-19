@@ -7,7 +7,7 @@ const OUTCOME: Record<string, string> = {
   unsubscribe: "Pidió la baja: Trazalo ya lo suprimió",
 };
 
-/** "Mokub <equipo@mokub.co>" -> "equipo@mokub.co" */
+/** "Quolix <equipo@empresa.co>" -> "equipo@empresa.co" */
 const bare = (a: string) => (/<([^>]+)>/.exec(a)?.[1] ?? a).trim().toLowerCase();
 
 /**

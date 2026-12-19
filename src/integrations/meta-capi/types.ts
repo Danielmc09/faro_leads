@@ -1,4 +1,4 @@
-/** F31 · Meta Conversions API (server events for the Mokub dataset). */
+/** F31 · Meta Conversions API (server events for the Quolix dataset). */
 
 /** Hashed / non-PII identifiers Meta matches on. Never contains raw email or phone. */
 export interface CapiUserData {

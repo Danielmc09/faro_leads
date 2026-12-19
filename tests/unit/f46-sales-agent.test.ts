@@ -14,7 +14,7 @@ const offered = { _slots: ["17:00"] };
 describe("F46 · sales prompt", () => {
   const p = staticSystemPrompt([]);
   it("acts as a sales advisor that opens with value and asks about the business", () => {
-    expect(PROMPT_VERSION).toBe("mokub-ventas-f46-v3");
+    expect(PROMPT_VERSION).toBe("quolix-ventas-v1");
     expect(p).toContain("asesor comercial");
     expect(p).toContain("Nunca respondas solo \"¿en qué le puedo ayudar?\"");
     expect(p).not.toContain("agenda de una vez sin más preguntas");
@@ -80,7 +80,7 @@ describe("F46 · owner notice", () => {
     const n = renderNotice({ kind: "reunion", conversationId: "c1", phone: PHONE, detail: "Diagnóstico gratis agendado.", fields }, "https://faro.test/app/conversaciones/c1");
     expect(n.subject).toBe("[Trazalo] Reunión agendada por el agente · WhatsApp ···4466");
     expect(n.html).toContain('lang="es"');
-    for (const s of ["Adriana Acevedo", "adri@spa.co", PHONE, "Spa Adri", "responder clientes de noche", "Anuncio o mokub.co (meta-120245)", 'href="https://meet.google.com/abc-defg-hij"', "Ver la conversación en Trazalo"]) expect(n.html).toContain(s);
+    for (const s of ["Adriana Acevedo", "adri@spa.co", PHONE, "Spa Adri", "responder clientes de noche", "Anuncio (meta-120245)", 'href="https://meet.google.com/abc-defg-hij"', "Ver la conversación en Trazalo"]) expect(n.html).toContain(s);
     expect(n.text).toContain("Correo: adri@spa.co");
     expect(n.text).not.toContain("Producto de interés"); // empty rows are dropped
   });

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AppDb } from "@/db/types";
-import { DEFAULT_SERVICES } from "@/config/default-services";
+import { DEFAULT_SERVICES } from "../helpers/studio-services";
 import { deterministicAngles, mockServicesSuggest } from "@/features/offer/angles";
 import { handleOfferAngles, handleServicesSuggest } from "@/features/offer/api";
 import { howWeHelp, recommendService, suggestionLine, type FindingLike } from "@/features/offer/match";
@@ -75,7 +75,7 @@ describe("offer validation", () => {
   });
 });
 
-describe("Mokub default catalog mapping", () => {
+describe("Quolix default catalog mapping", () => {
   it("loads the four real services with no invented fields", () => {
     expect(mokub.map((s) => s.id)).toEqual(["agentes-ia", "rag", "software-crm", "landing-webs"]);
     expect(mokub[3]!.proof).toBeUndefined();
@@ -186,7 +186,7 @@ describe("first email with the suggested service", () => {
     const base = createMockAnthropic();
     const spy: AnthropicAdapter = { ...base, completeRaw: (p) => (prompts.push(p), base.completeRaw(p)) };
     const pitch = recommendService(opp("whatsapp", "freshness"), mokub);
-    const g = await generateMessage(lead, { name: "Clínica Sonrisa Norte", city: "Bogotá" }, { criteria: { sector: "dental" } }, { name: "Mokub", country: "CO" }, { ai: spy, channel: "email", recipient: "info@sonrisa.co", env, pitch });
+    const g = await generateMessage(lead, { name: "Clínica Sonrisa Norte", city: "Bogotá" }, { criteria: { sector: "dental" } }, { name: "Quolix", country: "CO" }, { ai: spy, channel: "email", recipient: "info@sonrisa.co", env, pitch });
     expect(prompts[0]).toContain("Connect exactly ONE real fact with ONE service");
     expect(prompts[0]).toContain('"finding":"su sitio no tiene un botón de WhatsApp"');
     expect(prompts[0]).toContain('"name":"Agentes de IA y automatización"');
@@ -204,7 +204,7 @@ describe("first email with the suggested service", () => {
     const base = createMockAnthropic();
     const spy: AnthropicAdapter = { ...base, completeRaw: (p) => (prompts.push(p), base.completeRaw(p)) };
     const pitch = { ...recommendService(opp("whatsapp"), mokub)!, finding: "site-unreviewed" as const };
-    await generateMessage(lead, { name: "Transporte Dimo", city: "Bogotá" }, { criteria: { sector: "transporte" } }, { name: "Mokub", country: "CO" }, { ai: spy, channel: "email", recipient: "info@dimo.co", env, pitch });
+    await generateMessage(lead, { name: "Transporte Dimo", city: "Bogotá" }, { criteria: { sector: "transporte" } }, { name: "Quolix", country: "CO" }, { ai: spy, channel: "email", recipient: "info@dimo.co", env, pitch });
     expect(prompts[0]).not.toContain("pudimos revisar");
     expect(prompts[0]).not.toContain("Connect exactly ONE real fact");
     expect(prompts[0]).toContain("Do not mention their website");
@@ -217,20 +217,20 @@ describe("first email with the suggested service", () => {
     const env2 = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", EMAIL_REPLY_TO: "hola@faro.test", SENDER_ADDRESS: "Bogotá, Colombia", SENDER_LEGAL_NAME: "Trazalo - proyecto de 30x", SEND_ENABLED: "false" });
     const pitch = recommendService(opp("no-website"), mokub);
     expect(pitch?.service.price).toBe("Desde USD 450");
-    const g = await generateMessage(lead, { name: "Clínica Sonrisa Norte", city: "Bogotá" }, { criteria: { sector: "dental" } }, { name: "Mokub", country: "CO" }, { ai: spy, channel: "email", recipient: "info@sonrisa.co", env: env2, pitch, sellerName: "Mokub" });
-    expect(prompts[0]).toContain('"sender":"Mokub"');
+    const g = await generateMessage(lead, { name: "Clínica Sonrisa Norte", city: "Bogotá" }, { criteria: { sector: "dental" } }, { name: "Quolix", country: "CO" }, { ai: spy, channel: "email", recipient: "info@sonrisa.co", env: env2, pitch, sellerName: "Quolix" });
+    expect(prompts[0]).toContain('"sender":"Quolix"');
     expect(prompts[0]).toContain('Never present "Trazalo" as the provider');
     expect(g.text).toContain("El primer paso: Propuesta gratuita en menos de 24 h. Precio de referencia: Desde USD 450.");
-    expect(g.text).toContain("Quién escribe: Mokub.");
-    expect(g.text).toContain("Mokub · Bogotá, Colombia");
+    expect(g.text).toContain("Quién escribe: Quolix.");
+    expect(g.text).toContain("Quolix · Bogotá, Colombia");
     expect(g.text).not.toContain("Hackathon");
     expect(g.text).not.toContain("Trazalo - proyecto de 30x");
   });
 
   it("senderSignature keeps a legal name that adds information", () => {
-    const env3 = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", SENDER_LEGAL_NAME: "Mokub SAS" });
-    expect(senderSignature(env3)).toBe("Trazalo · Mokub SAS");
-    expect(senderSignature(env3, "Mokub")).toBe("Mokub");
+    const env3 = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", SENDER_LEGAL_NAME: "Quolix SAS" });
+    expect(senderSignature(env3)).toBe("Trazalo · Quolix SAS");
+    expect(senderSignature(env3, "Quolix")).toBe("Quolix");
   });
 
   it("without services keeps the previous copy", async () => {
@@ -278,11 +278,11 @@ describe("services setting storage", () => {
     await conn.close?.();
   });
 
-  it("serves the Mokub catalog until the team saves its own", async () => {
+  it("serves the Quolix catalog until the team saves its own", async () => {
     const first = await getServiceCatalog(db);
     expect(first.origin).toBe("default");
     expect(first.services).toEqual(defaultCatalog().services);
-    expect(first.note).toContain("Mantenimiento mensual");
+    expect(first.note).toContain("USD 45");
     await saveServiceCatalog(db, { services: [svc({ id: "wa" })] });
     const saved = await getServiceCatalog(db);
     expect(saved.origin).toBe("panel");

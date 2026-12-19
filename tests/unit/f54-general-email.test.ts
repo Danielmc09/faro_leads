@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { generalEligibility, GENERAL_SEGMENT, segmentFor } from "@/features/offer/fit";
+import { generalEligibility, GENERAL_SEGMENT, segmentFor, servicesForSegment } from "@/features/offer/fit";
+import { defaultCatalog } from "@/features/settings/services";
 import { assembleGeneralEmail, bodyWords, generalSubject, MAX_GENERAL_WORDS } from "@/features/outreach/cold-email";
 import { coldEmailHtml, isColdEmailText } from "@/features/outreach/email-html";
 
@@ -31,8 +32,8 @@ describe("F54 · general email copy", () => {
     proof: "Proceso crítico automatizado en Banco de la República: de 30 h a 15 min.",
     sourceLabel: "el RUES",
     optOutUrl: "https://faro.test/b/abc-AAAAAAAAAA",
-    legal: "Mokub, NIT 1001975274-1, Bogotá",
-    seller: "Mokub",
+    legal: "Quolix, NIT 1001975274-1, Bogotá",
+    seller: "Quolix",
     whatsapp: "573014734934",
     ps: "PD: si no es el momento, responda «ahora no» y quedamos tan amigos como antes.",
   });
@@ -54,6 +55,11 @@ describe("F54 · general email copy", () => {
     expect(html).not.toContain("Ver el diagnóstico");
   });
   it("the general segment has services from the catalog", () => {
-    expect(GENERAL_SEGMENT.services).toEqual(["agentes-ia", "landing-webs", "flujo-automatizacion"]);
+    const catalog = defaultCatalog().services;
+    expect(servicesForSegment(GENERAL_SEGMENT, catalog).length).toBeGreaterThan(0);
+    const home = segmentFor("constructoras")!;
+    expect(home.id).toBe("inmobiliario");
+    expect(segmentFor("inmobiliarias")?.id).toBe("inmobiliario");
+    expect(servicesForSegment(home, catalog)[0]!.id).toBe("asistente-ventas");
   });
 });

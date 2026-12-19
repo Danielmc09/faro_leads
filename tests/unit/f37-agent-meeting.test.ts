@@ -10,7 +10,7 @@ import { whatsappHref } from "@/features/diagnostic/cta";
 import type { CapiAdapter, CapiEvent } from "@/integrations/meta-capi";
 import { createTestDb } from "../helpers/test-db";
 
-// Post-conversation analysis of the Mokub sales agent (synthetic values).
+// Post-conversation analysis of the Quolix sales agent (synthetic values).
 const body = (id: string, vars: Record<string, unknown>) => ({
   data: { conversation: { id }, contact: { phone_number: "+57 300 555 1212" }, analysis: { variables: vars } },
 });
@@ -62,11 +62,11 @@ describe("F37 · sales agent variables", () => {
   });
 });
 
-describe("F37 · Mokub wording", () => {
-  it("templates speak as Mokub; the old Trazalo clinic template is never offered (F38)", () => {
+describe("F37 · Quolix wording", () => {
+  it("templates speak as Quolix; the old Trazalo clinic template is never offered (F38)", () => {
     const legacy = waTemplates({ DAPTA_WA_TEMPLATE_CLINICA: undefined, DAPTA_WA_TEMPLATE_EMPRESA: "e", DAPTA_WA_TEMPLATE_INDEPENDIENTE: "i" });
     expect(legacy.faro_diagnostico_clinica.daptaId).toBeNull();
-    expect(legacy.faro_diagnostico_empresa.body).toContain("Le escribe el equipo de Mokub");
+    expect(legacy.faro_diagnostico_empresa.body).toContain("Le escribe el equipo de Quolix");
     const mokub = waTemplates({ DAPTA_WA_TEMPLATE_CLINICA: "c", DAPTA_WA_TEMPLATE_EMPRESA: "e", DAPTA_WA_TEMPLATE_INDEPENDIENTE: "i" });
     expect(mokub.faro_diagnostico_clinica).toMatchObject({ daptaId: "c" });
     for (const t of Object.values(mokub)) {
@@ -76,7 +76,7 @@ describe("F37 · Mokub wording", () => {
   });
 
   it("the diagnostic page's WhatsApp prefill asks for the free call and keeps the ref", () => {
-    const href = decodeURIComponent(whatsappHref("573014734934", "Spa Sol", "spa-sol"));
+    const href = decodeURIComponent(whatsappHref("573014734934", "Spa Sol", "spa-sol")!);
     expect(href).toContain("vi el diagnóstico de Spa Sol (ref. spa-sol) y quiero agendar el diagnóstico gratis");
   });
 });

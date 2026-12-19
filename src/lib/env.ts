@@ -57,7 +57,10 @@ export const envSchema = z.object({
     (v) => (v === "" ? undefined : v),
     z.enum(["widget_only", "http_push", "csv_export"]).default("widget_only"),
   ),
-  NEXT_PUBLIC_WHATSAPP_NUMBER: strDefault("573014734934"),
+  /** Our own WhatsApp (digits with country code). Empty: emails and /d pages show no WhatsApp at all. */
+  NEXT_PUBLIC_WHATSAPP_NUMBER: strDefault(""),
+  /** Public site of the seller ("quolix.co"), shown in the signature. Empty: not shown. */
+  SELLER_WEBSITE: optStr,
   DAPTA_PUSH_URL: optStr,
   DAPTA_PUSH_API_KEY: optStr,
   DAPTA_WEBHOOK_SECRET: optStr,
@@ -117,7 +120,7 @@ export const envSchema = z.object({
   /** COP per USD used to store COP spend as USD in `ad_spend.usd` (the rate used is saved per row). */
   META_COP_PER_USD: num(4000),
   /** Comma-separated hosts an ad may link to (the app's own host is always allowed). */
-  META_ADS_ALLOWED_DOMAINS: strDefault("mokub.co,www.mokub.co,web.mokub.co"),
+  META_ADS_ALLOWED_DOMAINS: strDefault(""),
   /** F28 guardrail: activating a campaign (spending money) is refused unless this is true. */
   ADS_SPEND_ENABLED: bool(false),
   /** Max daily budget per campaign, in COP, for creating and activating campaigns. */

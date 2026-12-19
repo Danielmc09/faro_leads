@@ -64,7 +64,7 @@ describe("F25 · daily run", () => {
     conn = await createTestDb();
     db = conn.db as unknown as AppDb;
     await seedCostRates(db as never);
-    const [ws] = await db.insert(workspaces).values({ name: "Mokub", country: "CO", offerDescription: "Sitios y agentes de WhatsApp" }).returning();
+    const [ws] = await db.insert(workspaces).values({ name: "Quolix", country: "CO", offerDescription: "Sitios y agentes de WhatsApp" }).returning();
     const [icp] = await db.insert(icpProfiles).values({ workspaceId: ws!.id, prompt: "x", criteria: { sector: "contabilidad", city: "Bogota" } }).returning();
     const [h] = await db.insert(hunts).values({ icpProfileId: icp!.id }).returning();
     huntId = h!.id;
@@ -136,7 +136,7 @@ describe("F25 · daily run", () => {
     const broken = { model: "claude-x", isMock: true, completeRaw: async () => { throw new Error("401 invalid x-api-key"); } };
     const sent: { to: string; subject: string }[] = [];
     const email = { isMock: true, send: async (m: { to: string; subject: string }) => (sent.push({ to: m.to, subject: m.subject }), { id: `m${sent.length}` }) };
-    const live = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", EMAIL_FROM: "Trazalo <hola@faro.test>", EMAIL_REPLY_TO: "hola@faro.test", SENDER_ADDRESS: "Calle 1", SENDER_LEGAL_NAME: "Mokub", SEND_ENABLED: "true" } as never);
+    const live = parseEnv({ NEXT_PUBLIC_APP_URL: "https://faro.test", EMAIL_FROM: "Trazalo <hola@faro.test>", EMAIL_REPLY_TO: "hola@faro.test", SENDER_ADDRESS: "Calle 1", SENDER_LEGAL_NAME: "Quolix", SEND_ENABLED: "true" } as never);
     const r = await runDailyOutreach(db, { ai: broken, email, env: live } as never, { now: SAT_10, trigger: "cron", concurrency: 1 });
     expect(r).toMatchObject({ enqueued: 3, blocked: 0, failed: 0, aiFallback: 1, general: 2 });
     expect(r.lastError).toContain("401");

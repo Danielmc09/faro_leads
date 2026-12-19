@@ -28,7 +28,7 @@ function ctx(over: Partial<RuleContext> & { d3?: AdPerformance[]; d7?: AdPerform
     settings: { mode: "recommend", cplCap: 20000, cpqlCap: 100000 },
     maxBudget: 50000,
     minBudget: 20000,
-    campaigns: [{ id: C, name: "Mokub web", status: "ACTIVE", effectiveStatus: "ACTIVE", objective: "OUTCOME_TRAFFIC", dailyBudget: 40000, createdTime: "" }],
+    campaigns: [{ id: C, name: "Quolix web", status: "ACTIVE", effectiveStatus: "ACTIVE", objective: "OUTCOME_TRAFFIC", dailyBudget: 40000, createdTime: "" }],
     adSets: [{ id: "120000000000901", name: "set", campaignId: C, status: "ACTIVE", dailyBudget: 40000 }],
     ads: [ad("1200000000009011"), ad("1200000000009012"), ad("1200000000009013")],
     faroCampaignIds: new Set([C]),
@@ -105,7 +105,7 @@ describe("budget rules", () => {
     expect(evaluateRules({ ...good, lastBudgetChange: new Map([[C, new Date(NOW.getTime() - 6 * 86_400_000)]]) }).proposals.find((x) => x.rule === "R-escalar")).toBeUndefined();
   });
   it("R-activar proposes (with approval) a new paused Trazalo campaign; ignores campaigns Trazalo did not create", () => {
-    const paused = { campaigns: [{ id: C, name: "Mokub web", status: "PAUSED", effectiveStatus: "PAUSED", objective: "", dailyBudget: 40000, createdTime: "" }] };
+    const paused = { campaigns: [{ id: C, name: "Quolix web", status: "PAUSED", effectiveStatus: "PAUSED", objective: "", dailyBudget: 40000, createdTime: "" }] };
     expect(evaluateRules(ctx(paused)).proposals).toContainEqual(expect.objectContaining({ rule: "R-activar", requiresApproval: true }));
     expect(evaluateRules(ctx({ ...paused, faroCampaignIds: new Set() })).proposals).toHaveLength(0);
   });

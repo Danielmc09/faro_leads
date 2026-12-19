@@ -33,7 +33,7 @@ describe("F50 · verifier", () => {
     expect(verifyColdDraft(ok, input)).toEqual([]);
   });
   it("caps the assembled email at 90 words above the signature, P.S. excluded", () => {
-    const a = { greeting: "Hola, equipo de Clínica Sonrisa:", proof: "Más de 15 proyectos en producción. Pruebe nuestro agente en WhatsApp: +57 301 473 4934.", domain: "sonrisa.co", variant: "B" as const, diagnosticUrl: "https://x/d/1", sourceLabel: "el RUES", optOutUrl: "https://x/baja/1", legal: "Mokub, NIT 1", seller: "Mokub", whatsapp: "573014734934" };
+    const a = { greeting: "Hola, equipo de Clínica Sonrisa:", proof: "Más de 15 proyectos en producción. Pruebe nuestro agente en WhatsApp: +57 301 473 4934.", domain: "sonrisa.co", variant: "B" as const, diagnosticUrl: "https://x/d/1", sourceLabel: "el RUES", optOutUrl: "https://x/baja/1", legal: "Quolix, NIT 1", seller: "Quolix", whatsapp: "573014734934" };
     const short = assembleColdEmail({ ...a, draft: ok });
     expect(bodyWords(short)).toBeLessThanOrEqual(100);
     expect(verifyColdDraft(ok, input, short)).toEqual([]);

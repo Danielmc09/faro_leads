@@ -19,7 +19,7 @@ import { checkSendWindow, type Country, type SendWindowSetting } from "@/feature
 import { getSendWindow } from "@/features/settings/send-window";
 import { suggestionLine, type Recommendation } from "@/features/offer/match";
 import { getServiceCatalog } from "@/features/settings/services";
-import { generalEligibility, outreachEligibility, type Eligibility } from "@/features/offer/fit";
+import { generalEligibility, outreachEligibility, servicesForSegment, type Eligibility } from "@/features/offer/fit";
 import { rneStatus } from "@/features/compliance/rne";
 import { improvementsForLead, loadEffectiveOffer, recommendForLead, type EffectiveOffer, type Improvement } from "@/features/offer/resolve";
 import { dbCallRecorder, loadAiRates, recordAiCost } from "@/features/scoring/cost";
@@ -28,6 +28,7 @@ import { AiError, type AnthropicAdapter } from "@/integrations/anthropic";
 import { EmailSendError, type EmailAdapter } from "@/integrations/email";
 import { getEnv, type Env } from "@/lib/env";
 import { channelOptions, optionFor, selectChannel, type ChannelOption } from "./channel";
+import { brandFrom } from "./email-html";
 import { buildLinks, generateMessage, replyAddress, senderSignature, textToHtml, type GeneratedMessage } from "./generate";
 
 export type OutreachRule = BlockRule | "no_mx" | "legal_unverified" | "missing_unsubscribe" | "no_channel" | "channel_unavailable" | "sender_incomplete" | "not_independent";
@@ -343,7 +344,7 @@ export async function previewOutreach(
     const fullOffer = await loadEffectiveOffer(db, ctx.icp.offer);
     // F48: an eligible lead is pitched only the services that fit its sector, opening with its finding.
     const elig = channel === "email" ? coldEligibility(ctx, now) : null;
-    const fitServices = elig?.ok ? elig.segment.services.map((id) => fullOffer.services.find((s) => s.id === id)).filter((s): s is NonNullable<typeof s> => !!s) : [];
+    const fitServices = elig?.ok ? servicesForSegment(elig.segment, fullOffer.services) : [];
     const offer = fitServices.length ? { ...fullOffer, services: fitServices } : fullOffer;
     const pitch = leadPitch(ctx, offer);
     const cold = elig?.ok && fitServices.length ? { finding: elig.finding, pain: elig.segment.pain, website: ctx.company.website, health: elig.segment.id === "salud" } : null;
@@ -356,7 +357,7 @@ export async function previewOutreach(
     const generalEmail =
       gen?.ok
         ? (() => {
-            const services = gen.segment.services.map((id) => catalog.find((s) => s.id === id)).filter((s): s is NonNullable<typeof s> => !!s);
+            const services = servicesForSegment(gen.segment, catalog);
             return services.length ? { segmentId: gen.segment.id, segmentLabel: gen.segment.label, pain: gen.segment.pain, health: gen.segment.id === "salud", services: services.map((s) => ({ id: s.id, name: s.name, outcome: s.outcome, ...(s.proof ? { proof: s.proof } : {}) })) } : null;
           })()
         : null;
@@ -447,8 +448,10 @@ export function ensureCompliantBody(body: string, ctx: LeadContext, recipient: s
   const { optOutUrl } = buildLinks({ id: ctx.lead.id, slug: ctx.lead.slug, primarySource: ctx.lead.primarySource }, "email", recipient, env);
   let out = body.trimEnd();
   if (!out.includes(optOutUrl)) out += `\n\nSi no desea recibir mensajes nuestros, darse de baja toma un clic: ${optOutUrl}`;
-  const who = senderSignature(env);
-  const missingSender = !out.includes(who);
+  // The company that signs the email, never the tool's name.
+  const brand = brandFrom(out);
+  const who = senderSignature(env, brand);
+  const missingSender = !out.includes(brand) || (!!env.SENDER_LEGAL_NAME && !out.includes(env.SENDER_LEGAL_NAME));
   const missingAddress = !!env.SENDER_ADDRESS && !out.includes(env.SENDER_ADDRESS);
   if (missingSender || missingAddress) out += `\n\n${[who, env.SENDER_ADDRESS].filter(Boolean).join(" · ")}`;
   return out;
@@ -688,7 +691,7 @@ export async function processQueue(
         ...(replyTo ? { replyTo } : {}),
         subject: (m.subject ?? "").replace(/[\r\n]+/g, " "),
         text: m.body,
-        html: textToHtml(m.body, env.NEXT_PUBLIC_APP_URL),
+        html: textToHtml(m.body),
         idempotencyKey: `faro-msg-${m.id}`,
         headers: {
           "List-Unsubscribe": [`<${links.oneClickUrl}>`, ...(replyTo ? [`<mailto:${replyTo}?subject=baja>`] : [])].join(", "),

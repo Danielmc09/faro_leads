@@ -20,11 +20,11 @@ export interface WaTemplate {
 }
 
 
-/** Meta names of the three Mokub templates (created from Dapta's panel, F37). */
+/** Meta names of the three Quolix templates (created from Dapta's panel, F37). */
 export const META_TEMPLATE_NAMES: Record<TemplateKey, string> = {
-  faro_diagnostico_clinica: "mokub_diagnostico_clinica",
-  faro_diagnostico_empresa: "mokub_diagnostico_empresa",
-  faro_diagnostico_independiente: "mokub_diagnostico_independiente",
+  faro_diagnostico_clinica: "quolix_diagnostico_clinica",
+  faro_diagnostico_empresa: "quolix_diagnostico_empresa",
+  faro_diagnostico_independiente: "quolix_diagnostico_independiente",
 };
 
 type TemplateEnv = Pick<Env, "DAPTA_WA_TEMPLATE_CLINICA" | "DAPTA_WA_TEMPLATE_EMPRESA" | "DAPTA_WA_TEMPLATE_INDEPENDIENTE"> & Partial<Pick<Env, "WHATSAPP_SEND_MODE">>;
@@ -36,9 +36,9 @@ export function waTemplates(env: TemplateEnv, approved: ReadonlySet<string> = ne
   const t = (key: TemplateKey, label: string, daptaId: string | null, body: string): WaTemplate => ({ key, label, daptaId, metaName: META_TEMPLATE_NAMES[key], sendRef: ref(key, daptaId), body });
   // F38: the old Faro · 30X Hackathon template (4c0206b2-…) is no longer sent; nothing goes out until the id is set.
   return {
-    faro_diagnostico_clinica: t("faro_diagnostico_clinica", "Clínica (REPS)", env.DAPTA_WA_TEMPLATE_CLINICA ?? null, "Hola, {{nombre}}. Le escribe el equipo de Mokub. Su clínica aparece en el registro público REPS y preparamos un diagnóstico gratuito de cómo atiende y agenda pacientes nuevos. ¿Le gustaría verlo? Si no desea recibir más mensajes, responda BAJA."),
-    faro_diagnostico_empresa: t("faro_diagnostico_empresa", "Empresa", env.DAPTA_WA_TEMPLATE_EMPRESA ?? null, "Hola, {{nombre}}. Le escribe el equipo de Mokub. Encontramos su empresa en un registro público y preparamos un diagnóstico gratuito de su presencia digital: cómo la encuentran y cómo le escriben sus clientes. ¿Le gustaría verlo y, si le sirve, agendar una videollamada de 20 minutos? Si no desea recibir más mensajes, responda BAJA."),
-    faro_diagnostico_independiente: t("faro_diagnostico_independiente", "Independiente", env.DAPTA_WA_TEMPLATE_INDEPENDIENTE ?? null, "Hola, {{nombre}}. Le escribe el equipo de Mokub. Su negocio aparece en un registro público y preparamos un diagnóstico gratuito de cómo lo encuentran y le escriben sus clientes. ¿Le gustaría verlo? Si no desea recibir más mensajes, responda BAJA."),
+    faro_diagnostico_clinica: t("faro_diagnostico_clinica", "Clínica (REPS)", env.DAPTA_WA_TEMPLATE_CLINICA ?? null, "Hola, {{nombre}}. Le escribe el equipo de Quolix. Su clínica aparece en el registro público REPS y preparamos un diagnóstico gratuito de cómo atiende y agenda pacientes nuevos. ¿Le gustaría verlo? Si no desea recibir más mensajes, responda BAJA."),
+    faro_diagnostico_empresa: t("faro_diagnostico_empresa", "Empresa", env.DAPTA_WA_TEMPLATE_EMPRESA ?? null, "Hola, {{nombre}}. Le escribe el equipo de Quolix. Encontramos su empresa en un registro público y preparamos un diagnóstico gratuito de su presencia digital: cómo la encuentran y cómo le escriben sus clientes. ¿Le gustaría verlo y, si le sirve, agendar una videollamada de 20 minutos? Si no desea recibir más mensajes, responda BAJA."),
+    faro_diagnostico_independiente: t("faro_diagnostico_independiente", "Independiente", env.DAPTA_WA_TEMPLATE_INDEPENDIENTE ?? null, "Hola, {{nombre}}. Le escribe el equipo de Quolix. Su negocio aparece en un registro público y preparamos un diagnóstico gratuito de cómo lo encuentran y le escriben sus clientes. ¿Le gustaría verlo? Si no desea recibir más mensajes, responda BAJA."),
   };
 }
 

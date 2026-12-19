@@ -146,16 +146,17 @@ describe("computeBenchmark", () => {
 
 
 describe("whatsappHref", () => {
-  it("builds a wa.me link with the company and slug, digits only, default number", () => {
-    const h = whatsappHref(undefined, "Clínica Sonrisa SAS", "demo-clinica");
+  it("builds a wa.me link with the company and slug, digits only, and no link without a number", () => {
+    expect(whatsappHref(undefined, "X", "x")).toBeNull();
+    const h = whatsappHref("573014734934", "Clínica Sonrisa SAS", "demo-clinica")!;
     expect(h.startsWith("https://wa.me/573014734934?text=")).toBe(true);
     const text = decodeURIComponent(h.split("text=")[1]!);
     expect(text).toContain("Clínica Sonrisa SAS");
-    expect(text).toContain("demo-clinica");
+    expect(text).toContain("demo-clinica")!;
     expect(whatsappHref("+57 300 111 2233", undefined, "icp:clinicas")).toMatch(/^https:\/\/wa\.me\/573001112233\?text=.*clinicas/);
   });
   it("formats the number for display", () => {
-    expect(whatsappDisplay(undefined)).toBe("+57 301 473 4934");
+    expect(whatsappDisplay("573014734934")).toBe("+57 301 473 4934");
     expect(whatsappDisplay("+1 (305) 555-0100")).toBe("+13055550100");
   });
 });

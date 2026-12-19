@@ -7,7 +7,7 @@ import { companySocialPages, contactsFromResult, guessDomains, pageNamesCompany,
 import { createHunt } from "@/features/hunts/service";
 import { ICP_EXAMPLES } from "@/features/icp/presets";
 import { scoreFit } from "@/features/scoring/fit";
-import type { WebSearchAdapter } from "@/integrations/web-search";
+import { WebSearchError, type WebSearchAdapter } from "@/integrations/web-search";
 import { createRealWebsiteFetch } from "@/integrations/website-fetch";
 import { extractPage, socialProfileUrls } from "@/integrations/website-fetch/extract";
 import { createTestDb } from "../helpers/test-db";
@@ -167,6 +167,28 @@ describe("free discovery inside enrichHunt", () => {
 });
 
 describe("monthly cap on the free search", () => {
+  it("a hunt enriched without a key is completed when the search key arrives, once per company", async () => {
+    const fresh = await createTestDb();
+    const fdb = fresh.db as unknown as AppDb;
+    try {
+      const { huntId: id } = await createHunt(fdb, { prompt: "Clinicas dentales en Bogota", criteria: ICP_EXAMPLES[0].criteria, threshold: 40 });
+      const [c] = await fdb.insert(companies).values({ name: "ZETA SONRISAS SAS", normalizedName: "zeta sonrisas sas", city: "Bogota", isLegalEntity: true }).returning();
+      await fdb.insert(leads).values({ huntId: id, companyId: c!.id, slug: "zeta-1", primarySource: "rues" });
+      const none = { fetch: createRealWebsiteFetch({ fetchImpl: (async () => new Response("", { status: 404 })) as unknown as typeof fetch, resolve: async () => ["93.184.216.34"], minIntervalMs: 0 }), resolve: async () => false };
+      let calls = 0;
+      const search: WebSearchAdapter = { provider: "brave", minIntervalMs: 0, search: async () => (calls++, { latencyMs: 1, results: [] }) };
+      await enrichHunt(fdb, id, none);
+      // A rejected key is reported and nothing is marked as searched.
+      const badKey: WebSearchAdapter = { provider: "brave", minIntervalMs: 0, search: async () => { throw new WebSearchError("HTTP 401", 401); } };
+      await expect(enrichHunt(fdb, id, { ...none, search: badKey })).rejects.toThrow(/llave/);
+      await enrichHunt(fdb, id, { ...none, search });
+      expect(calls).toBe(1);
+      await enrichHunt(fdb, id, { ...none, search });
+      expect(calls).toBe(1);
+    } finally {
+      await fresh.close();
+    }
+  });
   it("never makes more search calls than the monthly limit and still finishes the pass", async () => {
     const conn = await createTestDb();
     const db = conn.db as unknown as AppDb;

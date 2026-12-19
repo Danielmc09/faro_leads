@@ -38,7 +38,7 @@ describe("F27 · inbound replies end to end", () => {
   beforeAll(async () => {
     conn = await createTestDb();
     db = conn.db as unknown as AppDb;
-    const [ws] = await db.insert(workspaces).values({ name: "Mokub", country: "CO" }).returning();
+    const [ws] = await db.insert(workspaces).values({ name: "Quolix", country: "CO" }).returning();
     const [icp] = await db.insert(icpProfiles).values({ workspaceId: ws!.id, prompt: "x", criteria: {} }).returning();
     const [h] = await db.insert(hunts).values({ icpProfileId: icp!.id }).returning();
     const [c] = await db.insert(companies).values({ name: "Clinica Sonrisas SAS", normalizedName: "clinica sonrisas" }).returning();
@@ -83,7 +83,7 @@ describe("F27 · forwarder", () => {
   it("sends to the team with Reply-To = client, never loops on our own addresses", async () => {
     const sent: EmailMessage[] = [];
     const spy = { isMock: true, send: async (m: EmailMessage) => (sent.push(m), { id: "x" }) };
-    const fwd = createReplyForwarder({ email: spy, from: "Mokub <equipo@mokub.co>", to: "equipo@mokub.co", replyDomain: DOMAIN, appUrl: "https://faro.test" });
+    const fwd = createReplyForwarder({ email: spy, from: "Quolix <equipo@mokub.co>", to: "equipo@mokub.co", replyDomain: DOMAIN, appUrl: "https://faro.test" });
     await fwd({ emailId: "e1", from: "gerencia@gmail.com", subject: "Re: hola", text: "Hablemos <b>ya</b>", html: null, company: "Clinica Sonrisas SAS", outcome: "reply" });
     await fwd({ emailId: "e2", from: "equipo@mokub.co", subject: "loop", text: "x", html: null, company: null, outcome: "reply" });
     await fwd({ emailId: "e3", from: "r.s1@respuestas.mokub.co", subject: "loop", text: "x", html: null, company: null, outcome: "reply" });
@@ -101,7 +101,7 @@ describe("F27b · replies to equipo@ copied to Trazalo", () => {
   beforeAll(async () => {
     conn = await createTestDb();
     db = conn.db as unknown as AppDb;
-    const [ws] = await db.insert(workspaces).values({ name: "Mokub", country: "CO" }).returning();
+    const [ws] = await db.insert(workspaces).values({ name: "Quolix", country: "CO" }).returning();
     const [icp] = await db.insert(icpProfiles).values({ workspaceId: ws!.id, prompt: "x", criteria: {} }).returning();
     const [h] = await db.insert(hunts).values({ icpProfileId: icp!.id }).returning();
     const [c] = await db.insert(companies).values({ name: "Contable Uno SAS", normalizedName: "contable uno" }).returning();

@@ -26,8 +26,8 @@ describe("F45 · templates by Meta name", () => {
   it("offers a template in cloud_api mode only once Meta approved it", () => {
     const none = waTemplates(cloudEnv);
     expect(pickTemplate({ hasReps: true, independent: false }, none)).toBeNull();
-    const ok = waTemplates(cloudEnv, new Set(["mokub_diagnostico_clinica"]));
-    expect(pickTemplate({ hasReps: true, independent: false }, ok)).toMatchObject({ key: "faro_diagnostico_clinica", sendRef: "mokub_diagnostico_clinica" });
+    const ok = waTemplates(cloudEnv, new Set(["quolix_diagnostico_clinica"]));
+    expect(pickTemplate({ hasReps: true, independent: false }, ok)).toMatchObject({ key: "faro_diagnostico_clinica", sendRef: "quolix_diagnostico_clinica" });
     expect(pickTemplate({ hasReps: false, independent: false }, ok)).toBeNull();
     // Dapta mode keeps using the Dapta id.
     const dapta = waTemplates(parseEnv({ WHATSAPP_SEND_MODE: "dapta_flow", DAPTA_WA_TEMPLATE_EMPRESA: "e-1" } as never));
@@ -43,16 +43,16 @@ describe("F45 · templates by Meta name", () => {
     const conn = await createTestDb();
     const db = conn.db as unknown as AppDb;
     const cloud = createMockWaCloud();
-    cloud.statuses.mokub_diagnostico_clinica = "APPROVED";
-    cloud.statuses.mokub_diagnostico_empresa = "PENDING";
+    cloud.statuses.quolix_diagnostico_clinica = "APPROVED";
+    cloud.statuses.quolix_diagnostico_empresa = "PENDING";
     const first = await templateStatus(db, cloud, { now: SAT_10 });
-    expect([...approvedNames(first)]).toEqual(["mokub_diagnostico_clinica"]);
-    cloud.statuses.mokub_diagnostico_empresa = "APPROVED";
+    expect([...approvedNames(first)]).toEqual(["quolix_diagnostico_clinica"]);
+    cloud.statuses.quolix_diagnostico_empresa = "APPROVED";
     expect([...approvedNames(await templateStatus(db, cloud, { now: new Date(SAT_10.getTime() + 30 * 60_000) }))]).toHaveLength(1);
     const failing = { ...cloud, templateStatuses: async () => Promise.reject(new Error("down")) };
     const later = await templateStatus(db, failing, { now: new Date(SAT_10.getTime() + 2 * 3600_000) });
     expect(later.error).toBe("down");
-    expect([...approvedNames(later)]).toEqual(["mokub_diagnostico_clinica"]);
+    expect([...approvedNames(later)]).toEqual(["quolix_diagnostico_clinica"]);
     const [row] = await db.select().from(appSettings).where(eq(appSettings.key, "wa_template_status"));
     expect(row).toBeTruthy();
     await conn.close();
@@ -91,7 +91,7 @@ describe("F45 · template -> reply -> close on the same lead", () => {
   beforeAll(async () => {
     conn = await createTestDb();
     db = conn.db as unknown as AppDb;
-    const [ws] = await db.insert(workspaces).values({ name: "Mokub", country: "CO" }).returning();
+    const [ws] = await db.insert(workspaces).values({ name: "Quolix", country: "CO" }).returning();
     const [icp] = await db.insert(icpProfiles).values({ workspaceId: ws!.id, prompt: "dental", criteria: { sector: "odontologia", city: "Bogota" } }).returning();
     const [h] = await db.insert(hunts).values({ icpProfileId: icp!.id }).returning();
     huntId = h!.id;
@@ -105,14 +105,14 @@ describe("F45 · template -> reply -> close on the same lead", () => {
     const { leadId, phone } = await mkLead();
     const r = await sendWhatsapp(db, cloudEnv, cloudApiTemplateSender(cloud), { leadIds: [leadId], now: SAT_10, approvedTemplates: APPROVED, onSent: openTemplateConversation(PHONE_ID) });
     expect(r.sent).toBe(1);
-    expect(cloud.templates[0]).toMatchObject({ to: phone, name: "mokub_diagnostico_clinica", body: ["Clinica 1"], urlButton: "f45-1" });
+    expect(cloud.templates[0]).toMatchObject({ to: phone, name: "quolix_diagnostico_clinica", body: ["Clinica 1"], urlButton: "f45-1" });
     const [conv] = await db.select().from(waConversations).where(eq(waConversations.phone, phone));
     expect(conv).toMatchObject({ leadId, status: "abierta" });
 
     // Three days later the contact taps "Agendar llamada".
     const later = new Date(SAT_10.getTime() + 3 * 86400_000);
     const d = deps([(req) => {
-      expect(JSON.stringify(req.messages[1])).toContain("[Plantilla enviada por Mokub]");
+      expect(JSON.stringify(req.messages[1])).toContain("[Plantilla enviada por Quolix]");
       return "Con gusto. ¿Qué día le sirve?";
     }, () => "Gracias, hasta luego."], later);
     await closeIdleConversations(db, closeDeps, new Date(SAT_10.getTime() + 2 * 86400_000)); // template-only: closed quietly
@@ -137,8 +137,8 @@ describe("F45 · template -> reply -> close on the same lead", () => {
       { author: "agente", text: "Hola, Clinica 1.", kind: "template" },
       { author: "contacto", text: "Agendar llamada", kind: "text" },
     ])).toEqual([
-      { role: "user", content: "[Mokub escribió primero por WhatsApp]" },
-      { role: "assistant", content: "[Plantilla enviada por Mokub] Hola, Clinica 1." },
+      { role: "user", content: "[Quolix escribió primero por WhatsApp]" },
+      { role: "assistant", content: "[Plantilla enviada por Quolix] Hola, Clinica 1." },
       { role: "user", content: "Agendar llamada" },
     ]);
   });

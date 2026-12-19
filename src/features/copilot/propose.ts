@@ -54,7 +54,7 @@ export interface ProposeContext {
 
 export function buildAdVariantsPrompt(brief: Brief, ctx: ProposeContext): string {
   const payload = {
-    company: ctx.company ?? "Mokub",
+    company: ctx.company ?? "Quolix",
     service: { name: ctx.service.name, description: ctx.service.description, outcome: ctx.service.outcome, entryOffer: ctx.service.entryOffer, price: ctx.service.price },
     destination: brief.url,
     geo: brief.geo === "bogota" ? "Bogotá, Colombia" : "Colombia",

@@ -6,7 +6,7 @@ import { domainOf, SHARED_DOMAINS as DEDUPE_SHARED } from "@/features/dedupe/nor
 import { IcpCriteria } from "@/features/icp/schema";
 import { scoreLeadsDeterministic } from "@/features/hunts/service";
 import { ApifyError, assertScrapableUrl, BlockedUrlError, type ApifyAdapter } from "@/integrations/apify";
-import type { WebSearchAdapter } from "@/integrations/web-search";
+import { WebSearchError, type WebSearchAdapter } from "@/integrations/web-search";
 import type { WebsiteFetchAdapter } from "@/integrations/website-fetch";
 import { FREE_MAIL_DOMAINS } from "@/features/compliance/email";
 import { guessWebsite, searchCompany } from "./free-discover";
@@ -132,8 +132,9 @@ export async function enrichHunt(db: AppDb, huntId: string, opts: EnrichHuntOpti
   // Free discovery first (F22, no cost): guess the own domain, then (with a free search API) the own site and the
   // company's social pages. Companies without a site or a company mailbox, best scores first, FREE_DISCOVER_BATCH per call.
   if (cursor === 0 && !opts.skipFreeDiscovery) {
-    const progress = (row.progress ?? {}) as Record<string, unknown> & { websiteSearch?: { searched?: string[]; free?: string[] } };
-    const freeDone = new Set(progress.websiteSearch?.free ?? []);
+    const progress = (row.progress ?? {}) as Record<string, unknown> & { websiteSearch?: { searched?: string[]; free?: string[]; web?: string[] } };
+    // With a search key, only the companies already looked up with one are done: a hunt enriched before the key is completed.
+    const freeDone = new Set((opts.search ? progress.websiteSearch?.web : progress.websiteSearch?.free) ?? []);
     if (freeDone.size < DISCOVER_MAX) {
       const pending = [...leadRows]
         .filter((l) => (l.isLegal || (criteria.success && criteria.data.includeIndependents === true)) && !l.website && !(emailsBy.get(l.companyId)?.length) && !freeDone.has(l.companyId))
@@ -357,7 +358,7 @@ type PendingLead = { leadId: string; companyId: string; name: string; city: stri
 async function freeDiscovery(
   db: AppDb,
   huntId: string,
-  progress: Record<string, unknown> & { websiteSearch?: { searched?: string[]; free?: string[] } },
+  progress: Record<string, unknown> & { websiteSearch?: { searched?: string[]; free?: string[]; web?: string[] } },
   pending: PendingLead[],
   icp: { id: string; threshold: number },
   criteria: ReturnType<typeof IcpCriteria.safeParse>,
@@ -434,7 +435,9 @@ async function freeDiscovery(
       } catch (e) {
         const msg = e instanceof Error ? e.message : "error";
         await db.insert(apiCalls).values({ service: `web_search_${search.provider}`, endpoint: "search", status: null, latencyMs: 0, error: msg, costUsd: 0, isMock: false });
-        // Quota or key problems: stop this pass; the rest is retried on a later call.
+        // A rejected key is the user's to fix: say so and leave the companies unmarked, so they are searched once it works.
+        if (e instanceof WebSearchError && [401, 403, 422].includes(e.status ?? 0)) throw new EnrichInputError(`La búsqueda web rechazó la llave (${search.provider}, HTTP ${e.status}). Revísala en .env.docker y reinicia la app.`, 502);
+        // Quota or network problems: stop this pass; the rest is retried on a later call.
         out.notas.push(`La búsqueda web no respondió (${msg}): estas empresas quedan solo con el dominio adivinado.`);
         // Marked as done so the enrichment moves on instead of looping on a provider that keeps failing.
         done.push(...notFound.slice(notFound.indexOf(l)).map((x) => x.companyId));
@@ -445,7 +448,7 @@ async function freeDiscovery(
 
   if (done.length) {
     const ws = progress.websiteSearch ?? {};
-    await db.update(hunts).set({ progress: { ...progress, websiteSearch: { ...ws, free: [...(ws.free ?? []), ...done] } } }).where(eq(hunts.id, huntId));
+    await db.update(hunts).set({ progress: { ...progress, websiteSearch: { ...ws, free: [...new Set([...(ws.free ?? []), ...done])], ...(opts.search ? { web: [...(ws.web ?? []), ...done] } : {}) } } }).where(eq(hunts.id, huntId));
   } else {
     // Nothing could be processed (time or provider errors): end the pass so the client does not loop forever.
     out.discovering = false;

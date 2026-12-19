@@ -68,7 +68,7 @@ export function ResultsBand({ p, w }: { p: ProspectingData; w: DashWindow }) {
       </div>
       <div className="mt-3 grid divide-y divide-border overflow-hidden rounded-card border border-border bg-faro-surface-1 sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4 [&>*:nth-child(n+3)]:sm:border-t [&>*:nth-child(n+3)]:sm:border-border xl:[&>*:nth-child(n+3)]:border-t-0">
         <Result label="Leads calificados" north m={r.qualified} fmt="int" prevLabel={w.prevLabel} def="Positivos del agente de Dapta en el período. La métrica norte." />
-        <Result label="Reuniones agendadas" m={r.meetings} fmt="int" prevLabel={w.prevLabel} def="Diagnósticos que el agente reservó en el calendario de Mokub." />
+        <Result label="Reuniones agendadas" m={r.meetings} fmt="int" prevLabel={w.prevLabel} def="Diagnósticos que el agente reservó en el calendario de Quolix." />
         <Result label="Costo por reunión" m={r.costPerMeeting} fmt="usd" lowerIsBetter prevLabel={w.prevLabel} def="Gasto atribuible ÷ reuniones. Pocos datos con menos de 3." />
         <Result label="CPQL" m={r.cpql} fmt="usd" lowerIsBetter prevLabel={w.prevLabel} def="Gasto atribuible ÷ leads calificados. Pocos datos con menos de 3." />
       </div>
