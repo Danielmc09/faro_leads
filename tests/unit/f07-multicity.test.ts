@@ -1,3 +1,4 @@
+import { MAX_CITIES } from "@/features/icp/schema";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { hunts, leads } from "@/db/schema";
