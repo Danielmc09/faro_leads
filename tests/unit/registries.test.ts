@@ -42,7 +42,7 @@ describe("source plan", () => {
     expect(p.rnt).toEqual({ applicable: false, reason: "RNT solo cubre turismo" });
     expect(planSources(icp({ sector: "Hoteles", ciiu: ["5511"] })).rnt.applicable).toBe(true);
     expect(planSources(icp({ country: "US", city: "Miami" })).secop.applicable).toBe(false);
-    expect(Object.keys(initialSourcesProgress(icp()))).toEqual(["osm", "rues", "reps", "secop", "rnt", "solidaria"]);
+    expect(Object.keys(initialSourcesProgress(icp()))).toEqual(["osm", "rues", "reps", "secop", "rnt", "solidaria", "website"]);
   });
 });
 

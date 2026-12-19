@@ -236,6 +236,7 @@ export function mergeExtractions(pages: PageExtraction[]): SiteExtraction {
   return {
     contacts,
     signals,
+    footerText: pages[0]?.text.slice(-1500),
     websiteText: truncateBytes(pages.map((p) => p.text).filter(Boolean).join("\n\n"), MAX_WEBSITE_TEXT_BYTES),
     discardedPersonalEmails: pages.reduce((a, p) => a + p.discardedPersonalEmails, 0),
   };

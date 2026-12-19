@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, like, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, notLike } from "drizzle-orm";
 import { apiCalls, companies, companySources, contactPoints, hunts, icpProfiles, leads } from "@/db/schema";
 import type { AppDb } from "@/db/types";
 import { SHARED_DOMAINS as COMPLIANCE_SHARED } from "@/features/compliance/optout";
@@ -10,6 +10,7 @@ import { WebSearchError, type WebSearchAdapter } from "@/integrations/web-search
 import type { WebsiteFetchAdapter } from "@/integrations/website-fetch";
 import { FREE_MAIL_DOMAINS } from "@/features/compliance/email";
 import { guessWebsite, searchCompany } from "./free-discover";
+import { monthlyCap, searchQuota } from "./search-quota";
 import { pickCompanyWebsite, websiteQuery } from "./discover";
 import { apifyContacts, enrichCompany, EnrichInputError, recordApifyCost, US_HINT } from "./enrich";
 
@@ -243,7 +244,7 @@ export async function enrichHunt(db: AppDb, huntId: string, opts: EnrichHuntOpti
   const total = candidates.length;
   const slice = candidates.slice(cursor, cursor + limit);
   const srcRows = slice.length
-    ? await db.select({ companyId: companySources.companyId, fetchedAt: companySources.fetchedAt, isMock: companySources.isMock }).from(companySources).where(and(inArray(companySources.companyId, slice.map((c) => c.companyId)), eq(companySources.sourceChannel, "website")))
+    ? await db.select({ companyId: companySources.companyId, fetchedAt: companySources.fetchedAt, isMock: companySources.isMock }).from(companySources).where(and(inArray(companySources.companyId, slice.map((c) => c.companyId)), eq(companySources.sourceChannel, "website"), /* found by the web discovery, not read yet */ notLike(companySources.externalId, "web:%")))
     : [];
   const fresh = new Set(srcRows.filter((s) => !s.isMock && started - s.fetchedAt.getTime() < ENRICH_FRESH_MS).map((s) => s.companyId));
   const todo = slice.filter((c) => !fresh.has(c.companyId));
@@ -368,19 +369,7 @@ function sliceIndexAfter(slice: Array<{ companyId: string }>, todo: Array<{ comp
 
 type PendingLead = { leadId: string; companyId: string; name: string; city: string | null; fitScore: number | null };
 
-const monthlyCap = (limit?: number) => Math.max(0, Math.trunc(limit ?? 900));
 const capNote = (limit?: number) => `Tope mensual de ${monthlyCap(limit)} búsquedas web alcanzado: las empresas que faltan quedan pendientes para cuando haya cupo.`;
-
-/** Searches left this calendar month (UTC), counted from api_calls. */
-export async function searchQuota(db: AppDb, limit: number | undefined, at: number): Promise<number> {
-  const d = new Date(at);
-  const monthStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
-  const [row] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(apiCalls)
-    .where(and(like(apiCalls.service, "web_search_%"), gte(apiCalls.at, monthStart)));
-  return Math.max(0, monthlyCap(limit) - Number(row?.n ?? 0));
-}
 
 /**
  * One free-discovery pass (see enrichHunt). Each company is finished before the next one starts (domain guess, then the

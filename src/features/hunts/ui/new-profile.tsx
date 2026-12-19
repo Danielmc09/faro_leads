@@ -25,6 +25,7 @@ const SOURCE_BLURB: Record<string, string> = {
   secop: "Proveedores del Estado: NIT, correo, teléfono y sitio web.",
   rnt: "Registro Nacional de Turismo: hoteles, agencias y más, con correo.",
   solidaria: "Cooperativas, fondos y mutuales, con correo de la entidad.",
+  website: "Brave busca empresas nuevas en internet y solo suma las que el RUES confirma.",
 };
 
 /** Example labels are stored without accents (they double as mock-parse keys); show them properly. */

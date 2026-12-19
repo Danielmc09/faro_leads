@@ -201,7 +201,7 @@ describe("runBatch over several cities", () => {
     await expect(runBatch(db, huntId, "osm", undefined, deps)).rejects.toThrow(/504/);
     expect(await runBatch(db, huntId, "osm", undefined, deps)).toMatchObject({ city: 0, nextCity: 1, done: false, newLeads: 0 });
     const [h] = await db.select().from(hunts).where(eq(hunts.id, huntId));
-    expect((h.progress as { sources: HuntSourcesProgress }).sources.osm.log.map((l) => l.text).join(" ")).toContain("se sigue sin él");
+    expect((h.progress as { sources: HuntSourcesProgress }).sources.osm.log.map((l) => l.text).join(" ")).toContain("se sigue sin esta parte");
   });
 
   it("walks the cities in sequence with a per-city cursor, resumes from the persisted city and dedupes globally", async () => {

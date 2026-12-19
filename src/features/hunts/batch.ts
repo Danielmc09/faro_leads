@@ -21,6 +21,8 @@ export function planSources(c: Pick<IcpCriteria, "osmTags" | "ciiu" | "country" 
     rues: co && c.ciiu.length > 0 ? { applicable: true } : { applicable: false, reason: co ? "Sin código CIIU" : "RUES solo cubre Colombia" },
     reps: co && health ? { applicable: true } : { applicable: false, reason: co ? "REPS solo cubre salud" : "REPS solo cubre Colombia" },
     ...registryPlans(c, co),
+    // Web discovery (Brave): every company found is confirmed in RUES, so it only works for Colombia.
+    website: co && c.sector.trim() && c.sector !== "general" ? { applicable: true } : { applicable: false, reason: co ? "Sin sector para buscar" : "Se confirma en el RUES: solo Colombia" },
   };
 }
 

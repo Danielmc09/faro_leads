@@ -33,6 +33,8 @@ export interface SiteExtraction {
   signals: SiteSignals;
   /** Visible text, <= 8 KB, without team/doctor blocks or "Dr. Nombre" mentions. */
   websiteText: string;
+  /** End of the home page, where Colombian companies print their legal name and NIT. Used in memory, never stored. */
+  footerText?: string;
   /** Count only: the personal-looking addresses themselves are never stored. */
   discardedPersonalEmails: number;
 }

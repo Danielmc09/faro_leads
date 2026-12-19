@@ -15,7 +15,8 @@ export interface WebSearchAdapter {
   provider: "brave" | "google";
   /** Minimum ms between calls (Brave free plan: 1 request per second). */
   minIntervalMs: number;
-  search(q: string): Promise<{ results: WebResult[]; latencyMs: number }>;
+  /** `page`: 0-based page of 20 results (default: the first 10 results). */
+  search(q: string, opts?: { page?: number }): Promise<{ results: WebResult[]; latencyMs: number }>;
 }
 
 export class WebSearchError extends Error {
@@ -44,12 +45,13 @@ export function createBraveSearch(key: string): WebSearchAdapter {
   return {
     provider: "brave",
     minIntervalMs: 1100,
-    async search(q) {
+    async search(q, opts) {
       const u = new URL("https://api.search.brave.com/res/v1/web/search");
       u.searchParams.set("q", q);
       // Brave has no "CO" market (422): the query already carries the city, which is enough to localise it.
       u.searchParams.set("search_lang", "es");
-      u.searchParams.set("count", "10");
+      u.searchParams.set("count", opts?.page === undefined ? "10" : "20");
+      if (opts?.page) u.searchParams.set("offset", String(opts.page));
       const { data, latencyMs } = await getJson(u.href, { "X-Subscription-Token": key });
       const items = ((data as { web?: { results?: unknown[] } }).web?.results ?? []) as Array<Record<string, unknown>>;
       const results = items.map((r) => ({
@@ -66,13 +68,14 @@ export function createGoogleSearch(key: string, cx: string): WebSearchAdapter {
   return {
     provider: "google",
     minIntervalMs: 0,
-    async search(q) {
+    async search(q, opts) {
       const u = new URL("https://www.googleapis.com/customsearch/v1");
       u.searchParams.set("key", key);
       u.searchParams.set("cx", cx);
       u.searchParams.set("q", q);
       u.searchParams.set("gl", "co");
       u.searchParams.set("num", "10");
+      if (opts?.page) u.searchParams.set("start", String(opts.page * 10 + 1));
       const { data, latencyMs } = await getJson(u.href, {});
       const items = ((data as { items?: unknown[] }).items ?? []) as Array<Record<string, unknown>>;
       return { results: items.map((r) => ({ url: str(r.link), title: str(r.title), snippet: str(r.snippet) })).filter((r) => r.url), latencyMs };

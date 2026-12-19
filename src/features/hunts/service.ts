@@ -13,6 +13,8 @@ import { computeCounters, toPointStatus } from "./counters";
 import { OSM_LICENSE } from "@/integrations/overpass/types";
 import { SOCRATA_LICENSE } from "@/integrations/socrata/types";
 import { fetchBatch, type FetchedBatch, type SourceDeps } from "./sources";
+import { getWebsiteFetch, WEBSITE_LICENSE } from "@/integrations/website-fetch";
+import { discoverBatch } from "./web-discovery";
 import type { CityProgress, Counters, HuntSource, HuntSourcesProgress, SourceProgress, StatusUpdate, StreamPoint, StreamResponse } from "./types";
 
 export class HuntError extends Error {
@@ -57,7 +59,7 @@ export async function createHunt(db: AppDb, input: CreateHuntInput): Promise<{ h
 
 const LOG_MAX = 12;
 /** Same number of tries the browser makes before it gives up on a source. */
-const OSM_MAX_FAILS = 3;
+const MAX_FAILS = 3;
 const nowIso = () => new Date().toISOString();
 
 /* ---------- scoring helpers ---------- */
@@ -224,21 +226,26 @@ async function runBatchInner(db: AppDb, huntId: string, source: HuntSource, curs
 
   let batch: FetchedBatch;
   try {
-    batch = await fetchBatch(huntId, source, multi ? criteriaForCity(criteria, cities[cityIdx]) : criteria, cursor, deps, undefined, cityIdx);
+    const forCity = multi ? criteriaForCity(criteria, cities[cityIdx]) : criteria;
+    batch =
+      source === "website"
+        ? await discoverBatch(db, huntId, forCity, cursor, deps.socrata, deps.web ?? { search: null, fetch: getWebsiteFetch() })
+        : await fetchBatch(huntId, source, forCity, cursor, deps, undefined, cityIdx);
   } catch (e) {
     const message = e instanceof Error ? e.message.slice(0, 200) : "Error desconocido";
     const where = multi ? `${cityName}: ` : "";
     const fails = (sp.fails ?? 0) + 1;
-    const skip = source === "osm" && fails >= OSM_MAX_FAILS;
+    const skip = (source === "osm" || source === "website") && fails >= MAX_FAILS;
     await locked(db, huntId, (tx) =>
-      writeSource(tx, huntId, source, (p) => ({ ...p, state: "error", error: message, fails, log: addLog(p, `${where}${skip ? "El mapa no respondió: se sigue sin él" : "Error"}: ${message}`) })),
+      writeSource(tx, huntId, source, (p) => ({ ...p, state: "error", error: message, fails, log: addLog(p, `${where}${skip ? "No respondió: se sigue sin esta parte" : "Error"}: ${message}`) })),
     );
     if (!skip) throw new HuntError(`Falló la fuente ${source}: ${message}`, 502);
-    // The public map server is often busy: after a few tries the hunt goes on without this city's map results.
+    // The public map server and the web search can be down: after a few tries the hunt goes on without them in this city.
     batch = { companies: [], nextCursor: cursor, done: true, total: cursor, isMock: false, excluded: 0 };
   }
 
-  const fetchedNow = batch.companies.length;
+  // The web discovery brings two records per company (registry + site): count companies.
+  const fetchedNow = source === "website" ? batch.companies.length / 2 : batch.companies.length;
   // City exhausted -> the source moves on to the next city at offset 0; done only after the last one.
   const advance = batch.done && !isLastCity;
   const sourceDone = batch.done && isLastCity;
@@ -273,7 +280,7 @@ async function runBatchInner(db: AppDb, huntId: string, source: HuntSource, curs
     }
     // Data cost: public sources are free (USD 0) but each new lead gets its line with the licence, so its receipt is never empty.
     if (created.length) {
-      const license = source === "osm" ? OSM_LICENSE : SOCRATA_LICENSE;
+      const license = source === "osm" ? OSM_LICENSE : source === "website" ? WEBSITE_LICENSE : SOCRATA_LICENSE;
       await tx.insert(costEntries).values(
         created.map((l) => ({
           leadId: l.id,
@@ -300,7 +307,8 @@ async function runBatchInner(db: AppDb, huntId: string, source: HuntSource, curs
         (multi ? `${cityName}: ` : "") +
         `${fetchedNow} registros procesados · ${created.length} empresas nuevas` +
         (dedupe.merged ? ` · ${dedupe.merged} duplicados fusionados` : "") +
-        (batch.excluded ? ` · ${batch.excluded} posibles personas naturales excluidas` : "");
+        (batch.excluded ? ` · ${batch.excluded} posibles personas naturales excluidas` : "") +
+        (batch.note ? ` · ${batch.note}` : "");
       const tail = sourceDone ? " · fuente completa" : advance ? ` · ${cityName} completa` : "";
       const common = { ...p, state: sourceDone ? ("done" as const) : ("running" as const), cursor: nextCursor, isMock: batch.isMock, error: undefined, fails: 0, log: addLog(p, text + tail) };
       if (!multi) {

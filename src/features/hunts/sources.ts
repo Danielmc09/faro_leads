@@ -26,6 +26,10 @@ import type { SourceCompany } from "@/integrations/types";
 import type { SourceCompany as OsmCompany } from "@/integrations/overpass/types";
 import { screenOsmCompanies } from "@/features/compliance/person-name";
 import { CITIES, findCity, findSector, isRestOfColombia } from "@/features/icp/presets";
+import { getWebSearch } from "@/integrations/web-search";
+import { getWebsiteFetch } from "@/integrations/website-fetch";
+import { getEnv } from "@/lib/env";
+import type { WebDiscoveryDeps } from "./web-discovery";
 import { BATCH_SIZE, planSources, sliceBatch } from "./batch";
 import { sectorNameKeywords } from "./keywords";
 import type { HuntSource } from "./types";
@@ -33,10 +37,12 @@ import type { HuntSource } from "./types";
 export interface SourceDeps {
   overpass: OverpassAdapter;
   socrata: SocrataAdapter;
+  /** Web discovery; absent = the source ends without results. */
+  web?: WebDiscoveryDeps;
 }
 
 export function defaultSourceDeps(): SourceDeps {
-  return { overpass: getOverpass(), socrata: getSocrata() };
+  return { overpass: getOverpass(), socrata: getSocrata(), web: { search: getWebSearch(), fetch: getWebsiteFetch(), monthlyLimit: getEnv().WEB_SEARCH_MONTHLY_LIMIT } };
 }
 
 export type FetchedCompany = SourceCompany | OsmCompany;
@@ -50,6 +56,8 @@ export interface FetchedBatch {
   isMock: boolean;
   /** Rows dropped by compliance filters (natural persons, look-alikes). Counts only. */
   excluded: number;
+  /** Extra text for the log of the source. */
+  note?: string;
 }
 
 const accentless = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
