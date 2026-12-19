@@ -52,6 +52,8 @@ export interface RuesCompany {
   nit?: string;
   razonSocial: string;
   ciiu?: string;
+  /** Secondary activity codes. */
+  ciiuOther?: string[];
   organizacionJuridica?: string;
   camara?: string;
   isLegalEntity: boolean;

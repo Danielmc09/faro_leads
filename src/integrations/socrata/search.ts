@@ -84,7 +84,7 @@ export function ruesToSource(rows: SocrataRow[], isMock: boolean, opts: Independ
       license: SOCRATA_LICENSE,
       isLegalEntity: !independent,
       possibleNaturalPerson: independent,
-      raw: pick({ ciiu: c.ciiu, organizacion_juridica: c.organizacionJuridica, camara_comercio: c.camara, ...(independent ? { independiente: "1" } : {}) }),
+      raw: pick({ ciiu: c.ciiu, ...(c.ciiuOther?.length ? { ciiu_otros: c.ciiuOther.join(",") } : {}), organizacion_juridica: c.organizacionJuridica, camara_comercio: c.camara, ...(independent ? { independiente: "1" } : {}) }),
       isMock,
     });
   }

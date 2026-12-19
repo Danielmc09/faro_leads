@@ -78,6 +78,7 @@ function toScoreCompany(
     nit: c.nit,
     isLegalEntity: c.isLegalEntity,
     contacts: contacts.map((x) => ({ type: x.type, value: x.value, isGeneric: x.isGeneric, evidenceUrl: x.evidenceUrl })),
+    websiteText: sources.map((s) => (s.raw as Record<string, unknown>).websiteText).find((t): t is string => typeof t === "string") ?? null,
     sources: sources.map((s) => {
       const raw = s.raw as Record<string, unknown>;
       const tags = raw.tags && typeof raw.tags === "object" ? (raw.tags as Record<string, unknown>) : {};
@@ -87,6 +88,7 @@ function toScoreCompany(
         url: s.sourceUrl,
         osmTags: osmTags.length ? osmTags : undefined,
         ciiu: typeof raw.ciiu === "string" ? raw.ciiu : null,
+        ciiuOther: typeof raw.ciiu_otros === "string" ? raw.ciiu_otros.split(",") : [],
         sectorMatch: typeof raw.sector_match === "string" ? raw.sector_match : null,
       };
     }),

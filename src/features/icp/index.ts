@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { complete, type AnthropicAdapter, type CallRecorder, type Usage } from "@/integrations/anthropic";
 import { countryCities, findCity, findCountry, findSector, normalizeCities, placesInText, withCities } from "./presets";
+import { asPropertySellers, isBuilderIcp } from "./property-sellers";
 import { DEFAULT_THRESHOLD, IcpCriteria } from "./schema";
 
 export * from "./schema";
@@ -56,7 +57,8 @@ export function enrichCriteria(c: IcpCriteria, source: string): IcpCriteria {
     placesTypes: c.placesTypes.length ? c.placesTypes : (sector?.placesTypes ?? []),
     bbox: c.bbox ?? city?.bbox,
   };
-  return withPlaces(base, source);
+  const placed = withPlaces(base, source);
+  return isBuilderIcp(placed) ? asPropertySellers(placed) : placed;
 }
 
 /**

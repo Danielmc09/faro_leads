@@ -54,17 +54,25 @@ const requireText = (label: string, v: string): string => {
   return clean;
 };
 
+const OTHER_CIIU = ["cod_ciiu_act_econ_sec", "ciiu3", "ciiu4"];
+const SELLER_NAMES = ["CONSTRUCTORA", "PROMOTOR", "URBANIZADOR", "INMOBILIARI", "VIVIENDA"];
+function sellersClause(mainCode: string, codes: readonly string[]): string {
+  const other = (list: readonly string[]) => `(${OTHER_CIIU.map((c) => `${c} in (${list.map(soql).join(",")})`).join(" OR ")})`;
+  const named = `(${SELLER_NAMES.map((n) => `upper(razon_social) like ${soql(`%${n}%`)}`).join(" OR ")})`;
+  return `((${mainCode} AND (${other(["6810", "6820"])} OR ${named})) OR (cod_ciiu_act_econ_pri='6810' AND ${other(codes)}))`;
+}
+
 /**
  * RUES where clause. The dataset has no municipio column: `camara_comercio` (e.g. BOGOTA) is the
  * geographic proxy. Only ACTIVA registrations and no PERSONA NATURAL.
  */
-export function ruesWhere(opts: { ciiu: string | readonly string[]; camara: string; exceptCamaras?: readonly string[]; includeNatural?: boolean }): string {
+export function ruesWhere(opts: { ciiu: string | readonly string[]; camara: string; exceptCamaras?: readonly string[]; includeNatural?: boolean; /** Builders that sell property: real estate activity too, or a name that says it. */ sellers?: boolean }): string {
   const codes = (Array.isArray(opts.ciiu) ? opts.ciiu : [opts.ciiu]).map(assertCiiu);
   if (!codes.length) throw new Error("At least one CIIU code is required");
   const ciiuClause =
     codes.length === 1 ? `cod_ciiu_act_econ_pri=${soql(codes[0])}` : `cod_ciiu_act_econ_pri in (${codes.map(soql).join(",")})`;
   return [
-    ciiuClause,
+    opts.sellers ? sellersClause(ciiuClause, codes) : ciiuClause,
     // `exceptCamaras`: the rest of the country, every chamber but those.
     opts.exceptCamaras?.length ? `camara_comercio not in (${opts.exceptCamaras.map(soql).join(",")})` : `camara_comercio=${soql(requireText("camara", opts.camara))}`,
     `estado_matricula='ACTIVA'`,
@@ -87,7 +95,7 @@ export function ruesRank(keywords: readonly string[]): string {
   return likes.length ? `case(${likes.join(" or ")},0,true,1)` : "";
 }
 
-export const RUES_FIELDS = "razon_social,nit,cod_ciiu_act_econ_pri,organizacion_juridica,camara_comercio";
+export const RUES_FIELDS = "razon_social,nit,cod_ciiu_act_econ_pri,cod_ciiu_act_econ_sec,ciiu3,ciiu4,organizacion_juridica,camara_comercio";
 
 const BUSINESS_WORDS = new Set([
   "SERVICIOS", "SERVICIO", "SALUD", "ODONTO", "ODONTOLOGIA", "ODONTOLOGICA", "CLINICA", "DENTAL", "INVERSIONES", "SISTEMAS", "SYSTEM",
@@ -126,6 +134,7 @@ export function parseRues(rows: SocrataRow[]): RuesCompany[] {
       nit: r.nit?.trim() || undefined,
       razonSocial: r.razon_social!.trim(),
       ciiu: r.cod_ciiu_act_econ_pri,
+      ciiuOther: [r.cod_ciiu_act_econ_sec, r.ciiu3, r.ciiu4].filter((x): x is string => !!x),
       organizacionJuridica: r.organizacion_juridica,
       camara: r.camara_comercio,
       isLegalEntity: !!r.organizacion_juridica && !isNaturalPersonOrg(r.organizacion_juridica),

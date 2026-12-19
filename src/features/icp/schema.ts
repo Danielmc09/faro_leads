@@ -40,6 +40,8 @@ export const IcpCriteria = z.object({
    * Older hunts lack it (companies only).
    */
   includeIndependents: z.boolean().optional(),
+  /** Builders only: keep those that sell property (see property-sellers.ts) and leave contractors out of the profile. */
+  sellsProperty: z.boolean().optional(),
   nameKeywords: z.array(z.string().trim().min(2).max(40)).max(10).optional(),
   language: z.enum(["es", "en"]).default("es"),
 });

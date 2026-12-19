@@ -124,7 +124,7 @@ export async function fetchBatch(
   const preset = findCity(c.city);
   const includeNatural = c.includeIndependents === true;
   const where = isRues
-    ? ruesWhere({ ciiu: c.ciiu, camara: preset?.camara ?? accentless(c.city), exceptCamaras: rest ? PRESETS_CO.map((x) => x.camara) : undefined, includeNatural })
+    ? ruesWhere({ ciiu: c.ciiu, camara: preset?.camara ?? accentless(c.city), exceptCamaras: rest ? PRESETS_CO.map((x) => x.camara) : undefined, includeNatural, sellers: c.sellsProperty })
     : repsWhere({ municipio: accentless(c.city), municipioCode: preset?.dane, exceptCodes: rest ? PRESETS_CO.map((x) => x.dane) : undefined, nameKeywords: HEALTH_SERVICE_KEYWORDS.dental, includeIndependents: includeNatural });
   const page = await deps.socrata.query(dataset, { select: isRues ? RUES_FIELDS : REPS_FIELDS, where, ...(isRues ? { rank: ruesRank(sectorNameKeywords(c)), order: "fecha_renovacion DESC,:id" } : { order: ":id" }), limit: size, offset: cursor, keepPersonal: includeNatural });
   const converted = isRues ? ruesToSource(page.rows, page.isMock, { includeNatural }) : repsToSource(page.rows, page.isMock, { includeNatural });

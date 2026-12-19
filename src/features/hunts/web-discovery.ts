@@ -4,6 +4,7 @@ import type { AppDb } from "@/db/types";
 import { nameTokens, ownSiteRoot } from "@/features/enrichment/discover";
 import { pageNamesCompany, searchName } from "@/features/enrichment/free-discover";
 import { searchQuota } from "@/features/enrichment/search-quota";
+import { sellsPropertyText } from "@/features/icp/property-sellers";
 import { cityLabel, isRestOfColombia } from "@/features/icp/presets";
 import type { IcpCriteria } from "@/features/icp/schema";
 import { RUES_DATASET, RUES_FIELDS, ruesToSource, type SocrataAdapter } from "@/integrations/socrata";
@@ -121,13 +122,13 @@ export function splitLabel(label: string, text: string): string | null {
 }
 
 /** The registered company behind a site, or null. Its NIT decides, then its legal name, then the name in its domain. */
-export async function companyOfSite(site: string, result: WebResult, deps: { fetch: WebsiteFetchAdapter; socrata: SocrataAdapter; ciiu?: readonly string[]; sector?: string }): Promise<SourceCompany | null> {
+export async function companyOfSite(site: string, result: WebResult, deps: { fetch: WebsiteFetchAdapter; socrata: SocrataAdapter; ciiu?: readonly string[]; sector?: string; sellers?: boolean }): Promise<SourceCompany | null> {
   const page = await deps.fetch.fetchSite(site);
   const text = `${result.title} ${result.snippet}\n${page.extraction.websiteText}\n${page.extraction.footerText ?? ""}`;
   const label = brandLabel(site);
   const phones = page.extraction.contacts.filter((c) => c.type === "phone" || c.type === "whatsapp").map((c) => c.value);
   // Another activity code is fine only when the home page itself says it is of the sector (a news site is not).
-  const ofSector = presentsSector(page.extraction.websiteText.slice(0, 400), deps.sector ?? "");
+  const ofSector = deps.sellers ? !!sellsPropertyText(page.extraction.websiteText) : presentsSector(page.extraction.websiteText.slice(0, 400), deps.sector ?? "");
   const fits = (c: SourceCompany) => labelFits(label, c.name) && (ofSector || !!deps.ciiu?.includes(c.raw.ciiu ?? ""));
   // The longest registered name wins ("Omni Logistics Colombia" over "Logistics Colombia").
   const longest = (list: SourceCompany[]) => [...list].sort((a, b) => searchName(b.name).length - searchName(a.name).length)[0] ?? null;
@@ -156,7 +157,7 @@ export async function discoverBatch(db: AppDb, huntId: string, c: IcpCriteria, c
   if ((await searchQuota(db, deps.monthlyLimit, Date.now())) <= 0) return end("tope mensual de búsquedas web alcanzado");
 
   const place = isRestOfColombia(c.city) ? "Colombia" : `${cityLabel(c.city)} Colombia`;
-  const query = `empresas de ${c.sector} en ${place}`;
+  const query = c.sellsProperty ? `constructora proyectos de vivienda apartamentos casas lotes en venta ${place}` : `empresas de ${c.sector} en ${place}`;
   const record = (status: number | null, latencyMs: number, error: string | null) =>
     db.insert(apiCalls).values({ service: `web_search_${deps.search!.provider}`, endpoint: "discover", status, latencyMs, error, costUsd: 0, isMock: false });
   let results: WebResult[];
@@ -185,7 +186,7 @@ export async function discoverBatch(db: AppDb, huntId: string, c: IcpCriteria, c
   const worker = async () => {
     while (next < todo.length) {
       const site = todo[next++]!;
-      const hit = await companyOfSite(site, bySite.get(site)!, { fetch: deps.fetch, socrata, ciiu: c.ciiu, sector: c.sector }).catch(() => null);
+      const hit = await companyOfSite(site, bySite.get(site)!, { fetch: deps.fetch, socrata, ciiu: c.ciiu, sector: c.sector, sellers: c.sellsProperty }).catch(() => null);
       if (!hit || /\bEN LIQUIDACION\b/i.test(fold(hit.name))) continue;
       // Two records of one company: the official registry (NIT, activity) and the page where it was found.
       out.push(

@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowRight, Check, CornerDownLeft, Pencil, Plus, X } fro
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { areaList, findSector, ICP_EXAMPLES } from "@/features/icp/presets";
+import { asPropertySellers, isBuilderIcp } from "@/features/icp/property-sellers";
 import { DEFAULT_THRESHOLD, type IcpCriteria } from "@/features/icp/schema";
 import { OfferStep, type OfferSelection } from "@/features/offer/ui/offer-step";
 import { cn } from "@/lib/utils";
@@ -203,6 +204,8 @@ export function NewProfile() {
       const body = (await res.json().catch(() => ({}))) as { criteria?: IcpCriteria; is_mock?: boolean; error?: string };
       if (!res.ok || !body.criteria) throw new Error(body.error ?? `HTTP ${res.status}`);
       setCriteria(body.criteria);
+      // A person who builds on their own rarely sells projects: off for property sellers.
+      setIncludeIndependents(!body.criteria.sellsProperty);
       setAiMock(Boolean(body.is_mock));
       setPhase("ready");
     } catch (e) {
@@ -218,7 +221,11 @@ export function NewProfile() {
   const patch = (p: Partial<IcpCriteria>) => setCriteria((c) => (c ? { ...c, ...p } : c));
   const setSector = (sector: string) => {
     const m = findSector(sector);
-    patch(m ? { sector: m.sector, ciiu: m.ciiu, osmTags: m.osmTags, placesTypes: m.placesTypes } : { sector });
+    setCriteria((c) => {
+      if (!c) return c;
+      const next = m ? { ...c, sector: m.sector, ciiu: m.ciiu, osmTags: m.osmTags, placesTypes: m.placesTypes, sellsProperty: undefined, nameKeywords: undefined } : { ...c, sector };
+      return m && isBuilderIcp(next) ? asPropertySellers(next) : next;
+    });
   };
 
   const estimates = useMemo(() => (criteria ? estimateSources(criteria) : []), [criteria]);
@@ -457,6 +464,12 @@ export function NewProfile() {
               <label className="flex cursor-pointer items-center gap-2 text-[13px] text-white/80" data-testid="auto-apify" title="Se usa solo en empresas con sitio web que sigan sin correo ni teléfono. El límite por búsqueda está en .env.docker (APIFY_MAX_USD_PER_HUNT).">
                 <input type="checkbox" checked={autoApify} onChange={(e) => setAutoApify(e.target.checked)} className="size-4 accent-[#ff3b3b]" />
                 De último, usar Apify en las que sigan sin contacto (gasta tu saldo, con límite)
+              </label>
+            )}
+            {isBuilderIcp(criteria) && (
+              <label className="flex cursor-pointer items-center gap-2 text-[13px] text-white/80" data-testid="sells-property" title="Deja en tu perfil solo las que tienen actividad inmobiliaria en el RUES, lo dicen en su nombre o venden en su sitio.">
+                <input type="checkbox" checked={criteria.sellsProperty === true} onChange={(e) => patch({ sellsProperty: e.target.checked })} className="size-4 accent-[#ff3b3b]" />
+                Solo constructoras que venden inmuebles
               </label>
             )}
             <label className="flex cursor-pointer items-center gap-2 text-[13px] text-white/80" data-testid="include-independents" title="Personas naturales con negocio inscrito (RUES, REPS, SECOP). Se listan y puntúan, pero nunca se les escribe automáticamente.">

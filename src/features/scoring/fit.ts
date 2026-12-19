@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { IcpCriteria } from "@/features/icp/schema";
 import { DEFAULT_THRESHOLD } from "@/features/icp/schema";
 import { huntCities, isWholeCountry, sameCity } from "@/features/icp/presets";
+import { sellerEvidence } from "@/features/icp/property-sellers";
 import { complete, type AnthropicAdapter, type CallRecorder, type Usage } from "@/integrations/anthropic";
 
 export interface ScoreSource {
@@ -9,6 +10,8 @@ export interface ScoreSource {
   url: string | null;
   osmTags?: string[];
   ciiu?: string | null;
+  /** Other activity codes of the company in RUES. */
+  ciiuOther?: string[];
   placesTypes?: string[];
   /** Registries filtered by sector words (SECOP II, RNT, Supersolidaria): the word that matched, as evidence. */
   sectorMatch?: string | null;
@@ -63,7 +66,7 @@ export const SignalReply = z.object({
   why_now: z.string().default(""),
 });
 
-const WEIGHTS = { web: 20, contact: 20, legal: 20, sector: 20, city: 10, signals: 10 } as const;
+const WEIGHTS = { web: 20, contact: 20, legal: 20, sector: 20, city: 10, signals: 10, seller: 20 } as const;
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const firstUrl = (c: ScoreCompany) => c.sources.find((s) => s.url)?.url ?? c.website ?? null;
@@ -182,6 +185,7 @@ export async function scoreFit(company: ScoreCompany, criteria: IcpCriteria, opt
       s.url &&
       (s.osmTags?.some((t) => criteria.osmTags.includes(t)) ||
         (s.ciiu && criteria.ciiu.includes(s.ciiu)) ||
+        (criteria.sellsProperty && s.ciiuOther?.some((x) => criteria.ciiu.includes(x))) ||
         s.placesTypes?.some((t) => criteria.placesTypes.includes(t)) ||
         repsDental(s) ||
         !!s.sectorMatch),
@@ -190,6 +194,7 @@ export async function scoreFit(company: ScoreCompany, criteria: IcpCriteria, opt
     ? [
         ...(matchSrc.osmTags ?? []).filter((t) => criteria.osmTags.includes(t)),
         ...(matchSrc.ciiu && criteria.ciiu.includes(matchSrc.ciiu) ? [`CIIU ${matchSrc.ciiu}`] : []),
+        ...(criteria.sellsProperty && !criteria.ciiu.includes(matchSrc.ciiu ?? "") ? (matchSrc.ciiuOther ?? []).filter((x) => criteria.ciiu.includes(x)).map((x) => `CIIU ${x}`) : []),
         ...(matchSrc.placesTypes ?? []).filter((t) => criteria.placesTypes.includes(t)),
         ...(repsDental(matchSrc) ? ["IPS odontológica habilitada (REPS)"] : []),
         ...(matchSrc.sectorMatch ? [matchSrc.sectorMatch] : []),
@@ -204,6 +209,12 @@ export async function scoreFit(company: ScoreCompany, criteria: IcpCriteria, opt
       matchSrc?.url ?? null,
     ),
   );
+
+  const seller = criteria.sellsProperty ? sellerEvidence(company) : null;
+  if (criteria.sellsProperty) {
+    const url = seller?.source === "site" ? company.website : firstUrl(company);
+    out.push(crit("Vende inmuebles", WEIGHTS.seller, !!seller, seller?.text ?? "Sin prueba de que venda inmuebles: puede ser contratista", url));
+  }
 
   // Met when the company is in ANY of the hunt cities. Preset aliases count (RUES stores the chamber,
   // e.g. "Medellin Para Antioquia"; OSM may say "Bogotá D.C.").
@@ -253,7 +264,9 @@ export async function scoreFit(company: ScoreCompany, criteria: IcpCriteria, opt
 
   const applicable = out.filter((c) => c.peso > 0).reduce((a, c) => a + c.peso, 0);
   const earned = out.filter((c) => c.cumplido).reduce((a, c) => a + c.peso, 0);
-  const score = applicable > 0 ? Math.round((earned / applicable) * 100) : 0;
+  const raw = applicable > 0 ? Math.round((earned / applicable) * 100) : 0;
+  // Without proof of sales it stays out of the profile, however complete its data is.
+  const score = criteria.sellsProperty && !seller ? Math.min(raw, threshold - 1) : raw;
   if (!whyNow) {
     const met = out.filter((c) => c.cumplido).map((c) => c.criterio);
     whyNow = met.length ? `Encaja por: ${met.join("; ")}.` : "Sin criterios verificados todavia.";

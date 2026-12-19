@@ -26,6 +26,7 @@ function sourceFromRow(row: typeof companySources.$inferSelect): ScoreSource {
     url: row.sourceUrl,
     osmTags: osmTags.length ? osmTags : undefined,
     ciiu: typeof raw.ciiu === "string" ? raw.ciiu : null,
+    ciiuOther: typeof raw.ciiu_otros === "string" ? raw.ciiu_otros.split(",") : [],
     placesTypes: types,
     sectorMatch: typeof raw.sector_match === "string" ? raw.sector_match : null,
   };
