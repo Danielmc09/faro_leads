@@ -1,22 +1,53 @@
 /**
  * Sends ONE test email, only to your own mailbox (SMTP_USER), with the real Quolix template.
+ * With the code of a lead (the end of its page address, /d/<code>) it sends the email the app writes for that company,
+ * still to your own mailbox; `--ver` prints it without sending. Writing it may use a little AI credit.
  * It takes no recipient on purpose and leaves the app as it is: SEND_ENABLED=false, nothing goes to any company.
  *
- *   docker compose exec app npx tsx scripts/test-email.ts
+ *   docker compose exec app npx tsx scripts/test-email.ts [code] [--ver]
  */
+import { eq } from "drizzle-orm";
+import { getReadyDb } from "../src/db/client";
+import { leads } from "../src/db/schema";
+import type { AppDb } from "../src/db/types";
+import { previewOutreach } from "../src/features/outreach/service";
+import { getAnthropic } from "../src/integrations/anthropic";
+import { createMockEmail } from "../src/integrations/email";
 import { DEFAULT_COMPANY } from "../src/config/default-services";
 import { assembleColdEmail, proofLine } from "../src/features/outreach/cold-email";
 import { textToHtml } from "../src/features/outreach/generate";
 import { createSmtpEmail } from "../src/integrations/email/smtp";
 import { getEnv } from "../src/lib/env";
 
+/** The email the app writes for one lead, with links that cannot unsubscribe the company or count as its visit. */
+async function leadEmail(slug: string): Promise<{ subject: string; text: string; company: string }> {
+  const db = (await getReadyDb()) as unknown as AppDb;
+  const [lead] = await db.select({ id: leads.id }).from(leads).where(eq(leads.slug, slug)).limit(1);
+  if (!lead) throw new Error(`No encuentro el lead ${slug}. Es el final de la dirección de su página: /d/<código>`);
+  const p = await previewOutreach(db, { leadId: lead.id, channel: "email" }, { ai: getAnthropic(), email: createMockEmail() });
+  if (!p.message) throw new Error(`${p.company.name} no tiene un correo de empresa: elige otro lead.`);
+  const { text, subject, optOutUrl, diagnosticUrl } = p.message;
+  return {
+    company: p.company.name,
+    subject: subject ?? "(sin asunto)",
+    text: text.replaceAll(optOutUrl, `${new URL(optOutUrl).origin}/prueba-sin-baja`).replaceAll(diagnosticUrl, diagnosticUrl.split("?")[0]!),
+  };
+}
+
 async function main() {
+  const args = process.argv.slice(2);
+  const slug = args.find((a) => !a.startsWith("--"));
+  const lead = slug ? await leadEmail(slug) : null;
+  if (lead && args.includes("--ver")) {
+    console.log(`Correo para ${lead.company} (no se envió)\nAsunto: ${lead.subject}\n\n${lead.text}`);
+    return;
+  }
   const env = getEnv();
   const missing = (["SMTP_USER", "SMTP_PASSWORD"] as const).filter((k) => !env[k]);
   if (missing.length) throw new Error(`Falta ${missing.join(" y ")} en .env.docker. Después de llenarlo: docker compose up -d --force-recreate app`);
   const to = env.SMTP_USER!;
   const seller = DEFAULT_COMPANY.name;
-  const text = assembleColdEmail({
+  const text = lead?.text ?? assembleColdEmail({
     greeting: "Hola, equipo de Constructora Ejemplo:",
     draft: {
       subject: "su página y un detalle",
@@ -38,14 +69,14 @@ async function main() {
   await createSmtpEmail({ host: env.SMTP_HOST, port: env.SMTP_PORT, user: to, password: env.SMTP_PASSWORD!, sendEnabled: true }).send({
     from: `${seller} <${to}>`,
     to,
-    subject: `[PRUEBA] Así se ve un correo de ${seller}`,
+    subject: lead ? `[PRUEBA] ${lead.subject}` : `[PRUEBA] Así se ve un correo de ${seller}`,
     text,
     html: textToHtml(text),
   });
   console.log("Listo: revisa tu bandeja de entrada (y la de spam).");
 }
 
-main().catch((e: unknown) => {
+main().then(() => process.exit(0)).catch((e: unknown) => {
   const msg = e instanceof Error ? e.message : String(e);
   console.error(`No salió el correo. ${msg}`);
   if (/535|554|auth/i.test(msg)) console.error("Zoho rechazó el usuario o la clave: usa una contraseña de aplicación y revisa SMTP_HOST (smtp.zoho.com o smtppro.zoho.com).");
