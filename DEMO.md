@@ -89,7 +89,7 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | CPL por fuente | **Funciona**, y da $0,00. Cuenta solo costos directos: no incluye tu tiempo ni el equipo. |
 | Perfil desde texto libre | **Parcial.** Sin llave solo entiende clínicas dentales, restaurantes y constructoras. Otro sector da 0 fuentes o resultados pobres. |
 | RUES | **Parcial.** Lee máximo 3.000 de 17.491 registros por ciudad y no trae contacto, así que casi nunca llega al puntaje mínimo. |
-| Precisión del sector en SECOP II | **Parcial.** Busca "CONST" en el nombre o la categoría: se cuelan ferreterías, alquiler de equipos e ingenierías. |
+| Precisión del sector en SECOP II | **Parcial.** Busca "CONST" en el nombre o la categoría: se cuelan empresas de alquiler de equipos, ascensores o gremios. |
 | Mapa | **Parcial.** Posiciones aproximadas para casi todas las empresas. |
 | Duplicados fusionados | Dio **0** en esta búsqueda. No lo prometas como número. |
 | OpenStreetMap | **Inestable y escaso** para constructoras (2 resultados). El servidor principal falló en la prueba y respondió el de respaldo. |
