@@ -2,13 +2,14 @@
  * Sends ONE test email, only to your own mailbox (SMTP_USER), with the real Quolix template.
  * With the code of a lead (the end of its page address, /d/<code>) it sends the email the app writes for that company,
  * still to your own mailbox; `--ver` prints it without sending. Writing it may use a little AI credit.
- * It takes no recipient on purpose and leaves the app as it is: SEND_ENABLED=false, nothing goes to any company.
+ * `--para=<address>` sends that lead email to one colleague instead; an address that belongs to any company found by the
+ * app is refused. Otherwise it takes no recipient on purpose and leaves the app as it is: SEND_ENABLED=false, nothing goes to any company.
  *
- *   docker compose exec app npx tsx scripts/test-email.ts [code] [--ver]
+ *   docker compose exec app npx tsx scripts/test-email.ts [code] [--ver] [--para=address]
  */
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getReadyDb } from "../src/db/client";
-import { leads } from "../src/db/schema";
+import { contactPoints, leads } from "../src/db/schema";
 import type { AppDb } from "../src/db/types";
 import { previewOutreach } from "../src/features/outreach/service";
 import { getAnthropic } from "../src/integrations/anthropic";
@@ -37,6 +38,13 @@ async function leadEmail(slug: string): Promise<{ subject: string; text: string;
 async function main() {
   const args = process.argv.slice(2);
   const slug = args.find((a) => !a.startsWith("--"));
+  const colleague = args.find((a) => a.startsWith("--para="))?.slice(7).trim().toLowerCase();
+  if (colleague !== undefined) {
+    if (!slug || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/.test(colleague)) throw new Error("Usa: scripts/test-email.ts <código> --para=una@direccion.com");
+    const db = (await getReadyDb()) as unknown as AppDb;
+    const [hit] = await db.select({ id: contactPoints.id }).from(contactPoints).where(eq(sql`lower(${contactPoints.value})`, colleague)).limit(1);
+    if (hit) throw new Error("Esa dirección es de una empresa de tus búsquedas: esta prueba no escribe a leads.");
+  }
   const lead = slug ? await leadEmail(slug) : null;
   if (lead && args.includes("--ver")) {
     console.log(`Correo para ${lead.company} (no se envió)\nAsunto: ${lead.subject}\n\n${lead.text}`);
@@ -45,7 +53,7 @@ async function main() {
   const env = getEnv();
   const missing = (["SMTP_USER", "SMTP_PASSWORD"] as const).filter((k) => !env[k]);
   if (missing.length) throw new Error(`Falta ${missing.join(" y ")} en .env.docker. Después de llenarlo: docker compose up -d --force-recreate app`);
-  const to = env.SMTP_USER!;
+  const to = colleague ?? env.SMTP_USER!;
   const seller = DEFAULT_COMPANY.name;
   const text = lead?.text ?? assembleColdEmail({
     greeting: "Hola, equipo de Constructora Ejemplo:",
@@ -65,15 +73,16 @@ async function main() {
     whatsapp: env.NEXT_PUBLIC_WHATSAPP_NUMBER,
     website: env.SELLER_WEBSITE ?? null,
   });
-  console.log(`Enviando un correo de prueba a tu propio buzón por ${env.SMTP_HOST}:${env.SMTP_PORT}…`);
-  await createSmtpEmail({ host: env.SMTP_HOST, port: env.SMTP_PORT, user: to, password: env.SMTP_PASSWORD!, sendEnabled: true }).send({
-    from: `${seller} <${to}>`,
+  if (lead) console.log(`Asunto: [PRUEBA] ${lead.subject}\n\n${text}\n`);
+  console.log(`Enviando un correo de prueba a ${colleague ?? "tu propio buzón"} por ${env.SMTP_HOST}:${env.SMTP_PORT}…`);
+  await createSmtpEmail({ host: env.SMTP_HOST, port: env.SMTP_PORT, user: env.SMTP_USER!, password: env.SMTP_PASSWORD!, sendEnabled: true }).send({
+    from: `${seller} <${env.SMTP_USER}>`,
     to,
     subject: lead ? `[PRUEBA] ${lead.subject}` : `[PRUEBA] Así se ve un correo de ${seller}`,
     text,
     html: textToHtml(text),
   });
-  console.log("Listo: revisa tu bandeja de entrada (y la de spam).");
+  console.log(`Listo: revisa la bandeja de entrada (y la de spam) de ${to}.`);
 }
 
 main().then(() => process.exit(0)).catch((e: unknown) => {
