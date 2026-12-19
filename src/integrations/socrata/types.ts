@@ -5,6 +5,8 @@ export interface SocrataQuery {
   where?: string;
   group?: string;
   order?: string;
+  /** Term placed before `order`, built by `ruesRank` from sanitised words (it carries literals, so `order` would reject it). */
+  rank?: string;
   limit?: number;
   offset?: number;
   /** Independents search: rows of natural persons are cached as they are (their registry data is the business record). */

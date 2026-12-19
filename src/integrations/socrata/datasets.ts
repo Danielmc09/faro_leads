@@ -67,9 +67,23 @@ export function ruesWhere(opts: { ciiu: string | readonly string[]; camara: stri
     ciiuClause,
     `camara_comercio=${soql(requireText("camara", opts.camara))}`,
     `estado_matricula='ACTIVA'`,
+    // Still "ACTIVA" in the registry, but closing down: never a lead.
+    `upper(razon_social) not like '%EN LIQUIDACI%'`,
     // Independents (natural-person merchants) only when the hunt asks for them.
     ...(opts.includeNatural ? [] : [`organizacion_juridica!='PERSONA NATURAL'`]),
   ].join(" AND ");
+}
+
+/**
+ * First $order term for RUES: companies whose name carries a sector word go first. The reading is capped per city, so
+ * the order decides who is left out. Empty without usable words.
+ */
+export function ruesRank(keywords: readonly string[]): string {
+  const likes = keywords
+    .map((k) => sanitizeText(k).replace(/[^\p{L}\p{N} ]/gu, " ").trim())
+    .filter(Boolean)
+    .map((k) => `upper(razon_social) like ${soql(`%${k}%`)}`);
+  return likes.length ? `case(${likes.join(" or ")},0,true,1)` : "";
 }
 
 export const RUES_FIELDS = "razon_social,nit,cod_ciiu_act_econ_pri,organizacion_juridica,camara_comercio";

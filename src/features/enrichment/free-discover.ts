@@ -60,7 +60,8 @@ export function pageNamesCompany(text: string, name: string, opts: { city?: stri
   const t = words(text).join(" ");
   if (!t || PARKED.test(fold(text))) return false;
   const phrase = words(name)
-    .filter((w) => !LEGAL.has(w))
+    // "Colombia" in a registered name is the country, checked below: the brand's own pages rarely repeat it in the name.
+    .filter((w) => !LEGAL.has(w) && w !== "colombia")
     .slice(0, 3)
     .join(" ");
   if (!phrase || nameTokens(name).length === 0 || !` ${t} `.includes(` ${phrase} `)) return false;
@@ -166,13 +167,25 @@ export async function searchCompany(name: string, city: string | null, search: W
   const { results, latencyMs } = await search.search(q);
   let website = pickSiteFromResults(name, results);
   // Same check as the domain guess: the page must name the company and be Colombian, or the site is not kept.
+  let localContacts: ExtractedContact[] = [];
   if (website && fetcher) {
-    const site = await fetcher.fetchSite(website).catch(() => null);
-    const phones = site?.extraction.contacts.filter((c) => c.type === "phone" || c.type === "whatsapp").map((c) => c.value) ?? [];
-    if (!site?.pages.length || !pageNamesCompany(site.extraction.websiteText, name, { city, phones })) website = undefined;
+    const verified = async (url: string): Promise<ExtractedContact[] | null> => {
+      const site = await fetcher.fetchSite(url).catch(() => null);
+      const found = site?.extraction.contacts ?? [];
+      const phones = found.filter((c) => c.type === "phone" || c.type === "whatsapp").map((c) => c.value);
+      return site?.pages.length && pageNamesCompany(site.extraction.websiteText, name, { city, phones }) ? found : null;
+    };
+    if (!(await verified(website))) {
+      // A multinational's home page never mentions Colombia: the local page the search found can still prove it.
+      const host = new URL(website).hostname;
+      const local = results.find((r) => new URL(r.url).hostname.replace(/^www\./, "") === host && new URL(r.url).pathname.length > 1)?.url;
+      const found = local ? await verified(local) : null;
+      if (found) localContacts = found;
+      else website = undefined;
+    }
   }
   const social = companySocialPages(name, results);
-  const contacts: ExtractedContact[] = [];
+  const contacts: ExtractedContact[] = [...localContacts];
   const siteResult = website ? results.find((r) => r.url.includes(new URL(website).hostname)) : undefined;
   for (const r of [...(siteResult ? [siteResult] : []), ...social.map((s) => s.result)]) contacts.push(...contactsFromResult(r));
   for (const s of social) contacts.push({ type: "social", value: s.url, isGeneric: false, evidenceUrl: s.url });

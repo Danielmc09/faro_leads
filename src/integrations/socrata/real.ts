@@ -10,7 +10,7 @@ export function buildSocrataUrl(dataset: string, q: SocrataQuery, base = SOCRATA
   if (q.select) p.set("$select", assertSoqlColumns(q.select));
   if (q.where) p.set("$where", q.where);
   if (q.group) p.set("$group", assertSoqlColumns(q.group));
-  if (q.order) p.set("$order", assertSoqlColumns(q.order));
+  if (q.order) p.set("$order", [q.rank, assertSoqlColumns(q.order)].filter(Boolean).join(","));
   p.set("$limit", String(Math.min(Math.max(Math.trunc(q.limit ?? 1000), 1), MAX_PAGE)));
   if (q.offset) p.set("$offset", String(Math.max(Math.trunc(q.offset), 0)));
   return `${base}/${assertDatasetId(dataset)}.json?${p.toString()}`;

@@ -231,6 +231,25 @@ describe("search query and site picking", () => {
 });
 
 describe("search results are verified like guessed domains", () => {
+  it("keeps a multinational's site when the local page found names the company, with that page's contacts", async () => {
+    const local = "https://omnilogistics.example/es/locations/bogota/";
+    const search: WebSearchAdapter = { provider: "brave", minIntervalMs: 0, search: async () => ({ latencyMs: 1, results: [{ url: local, title: "Omni Logistics - Bogota", snippet: "" }] }) };
+    const site = (localHtml: string) =>
+      createRealWebsiteFetch({
+        fetchImpl: (async (u: string | URL | Request) => {
+          const url = String(u);
+          if (url.endsWith("robots.txt")) return new Response("", { status: 404 });
+          return new Response(url === local ? localHtml : "<html><body>Omni Logistics, Dallas, Texas</body></html>", { status: 200, headers: { "content-type": "text/html" } });
+        }) as unknown as typeof fetch,
+        resolve: async () => ["93.184.216.34"],
+        minIntervalMs: 0,
+      });
+    const ok = await searchCompany("OMNI LOGISTICS COLOMBIA S.A.S", "Bogota", search, site('<html><body>Omni Logistics Bogotá, Colombia <a href="tel:+576015550123">Llamar</a></body></html>'));
+    expect(ok.website).toBe("https://omnilogistics.example");
+    expect(ok.contacts.map((c) => c.value)).toContain("+576015550123");
+    const other = await searchCompany("OMNI LOGISTICS COLOMBIA S.A.S", "Bogota", search, site("<html><body>Omni Logistics, Lima, Perú</body></html>"));
+    expect(other.website).toBeUndefined();
+  });
   it("drops a found site whose page does not name the company", async () => {
     const search: WebSearchAdapter = { provider: "brave", minIntervalMs: 0, search: async () => ({ latencyMs: 1, results: [{ url: "https://grupoenergiabogota.com/", title: "Grupo Energía Bogotá", snippet: "" }] }) };
     const fetcher = createRealWebsiteFetch({

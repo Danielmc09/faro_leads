@@ -117,6 +117,7 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | Claude real | **Sin verificar:** falta la llave. |
 | Cifras y video de la portada | **No son tuyos.** Son números fijos y un video con la marca anterior. |
 | Correos a empresas y WhatsApp | **Apagados a propósito.** Solo se puede enviar un correo de prueba a tu propio buzón de Zoho. |
-| Brave Search | **Sin verificar con llave real.** La conexión está programada y probada con respuestas simuladas. |
+| Brave Search | **Funciona.** Completa sitio, teléfono y redes de empresas que ya salieron en la búsqueda. No descubre empresas nuevas. |
+| RUES | **Funciona, con tope.** Lee hasta 3.000 registros por ciudad: primero las del sector y las renovadas hace poco; deja fuera las que están en liquidación. |
 | Apify | **Solo por comando.** Aunque pongas la llave, ningún botón lo usa. |
 | Dapta, Meta Ads, Google Places | **Simulados o sin datos.** No los muestres como funcionando. |

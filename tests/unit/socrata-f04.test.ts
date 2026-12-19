@@ -37,7 +37,8 @@ describe("SoQL construction and injection safety", () => {
 
   it("neutralises hostile camara / municipio / keyword text", () => {
     const evil = "BOGOTA' OR 1=1 --; %_\\";
-    const w = ruesWhere({ ciiu: "8622", camara: evil });
+    // The fixed "in liquidation" clause carries its own wildcards.
+    const w = ruesWhere({ ciiu: "8622", camara: evil }).replace("upper(razon_social) not like '%EN LIQUIDACI%'", "");
     expect(w).toContain("camara_comercio='BOGOTA OR 1 1 --'");
     expect(w).not.toMatch(/[%;\\]/);
     const r = repsWhere({ municipio: evil, nameKeywords: ["ODONT'); DROP", "%"] });

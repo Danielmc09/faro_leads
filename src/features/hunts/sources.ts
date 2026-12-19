@@ -9,6 +9,7 @@ import {
   repsToSource,
   repsWhere,
   repsByIdsWhere,
+  ruesRank,
   ruesToSource,
   ruesWhere,
   HEALTH_SERVICE_KEYWORDS,
@@ -114,7 +115,7 @@ export async function fetchBatch(
   const where = isRues
     ? ruesWhere({ ciiu: c.ciiu, camara: preset?.camara ?? accentless(c.city), includeNatural })
     : repsWhere({ municipio: accentless(c.city), municipioCode: preset?.dane, nameKeywords: HEALTH_SERVICE_KEYWORDS.dental, includeIndependents: includeNatural });
-  const page = await deps.socrata.query(dataset, { select: isRues ? RUES_FIELDS : REPS_FIELDS, where, order: ":id", limit: size, offset: cursor, keepPersonal: includeNatural });
+  const page = await deps.socrata.query(dataset, { select: isRues ? RUES_FIELDS : REPS_FIELDS, where, ...(isRues ? { rank: ruesRank(sectorNameKeywords(c)), order: "fecha_renovacion DESC,:id" } : { order: ":id" }), limit: size, offset: cursor, keepPersonal: includeNatural });
   const converted = isRues ? ruesToSource(page.rows, page.isMock, { includeNatural }) : repsToSource(page.rows, page.isMock, { includeNatural });
   const total = cursor === 0 ? (await deps.socrata.count(dataset, where)).count : null;
   const nextCursor = cursor + page.rows.length;
