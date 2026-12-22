@@ -66,17 +66,17 @@ Antes de empezar: ten abierta en otra pestaña la búsqueda "Constructora · Bog
 
 **0:00 a 0:45. El problema.** "Conseguir clientes cuesta, y casi nadie sabe cuánto paga por cada contacto. Trazalo responde: ¿dónde me conviene buscar clientes y cuánto me cuesta cada uno?" Muestra solo la parte de arriba de la portada (`http://localhost:3000`). **No bajes ni pongas el video:** las cifras de abajo ("+20.000 empresas", "USD 0,009") son números fijos del equipo original, no tuyos, aunque la página diga que son reales y se actualizan solos.
 
-**0:45 a 1:45. Describir el cliente ideal.** Entra con la clave `demo` y ve a **Nueva búsqueda**.
-1. Escribe **Constructoras en Bogotá con sitio web** y pulsa **Estructurar perfil**.
-2. Muestra el perfil: sector, ciudad, códigos CIIU 4111 y 4112, y las fuentes que aplican (OpenStreetMap, RUES, SECOP II y Supersolidaria).
-3. En **Paso 2** marca **Asistente de ventas por WhatsApp**. Sin un servicio marcado no deja buscar.
-4. Abajo, **desmarca "Incluir independientes"** (para ver solo empresas) y **"Al terminar, buscar sitios web y redes"** (es lento).
-5. Pulsa **Buscar clientes**.
+**0:45 a 2:00. El agente arma la búsqueda.** Entra con la clave `demo` y ve a **Nueva búsqueda**.
+1. Escríbele al agente, con tus palabras: **Vendo software de rutas. Busco empresas de transporte de carga en Pereira y Manizales**. Responde en unos segundos con lo que va a buscar y qué cuenta como prueba.
+2. Pídele un cambio: **mejor solo Pereira, y sin independientes**. El perfil de abajo se actualiza solo.
+3. En **Paso 2** marca un servicio. Sin eso no lanza la búsqueda, y el agente te lo recuerda.
+4. Escríbele **dale**. La búsqueda arranca.
 
-**1:45 a 3:15. Búsqueda en vivo (cerca de 1 minuto).**
-- Los contadores suben por fuente. En la prueba: 3.968 empresas, 260 del perfil.
-- Abre **Constructora Landa**: puntaje 90/100, cada criterio con su evidencia, NIT, teléfono y, al final, el **recibo del lead**.
-- Di la verdad sobre el mapa: casi todas dicen "sin ubicación", porque estos registros no traen coordenadas. El punto es aproximado dentro de la ciudad.
+**2:00 a 3:15. Búsqueda en vivo (cerca de 1 minuto).**
+- Los contadores suben por fuente. En la prueba: 147 empresas, 6 del perfil.
+- Abre una del perfil: puntaje, cada criterio con su evidencia y, al final, el **recibo del lead**.
+- Muestra que sirve para otro cliente: vuelve a **Nueva búsqueda** y toca el ejemplo **Constructoras que venden vivienda**. Enseña el perfil que arma y abre desde **Búsquedas** la de constructoras ya terminada.
+- Di la verdad sobre el mapa: estos registros no traen coordenadas; el punto es aproximado dentro de la ciudad.
 
 **3:15 a 4:30. Costo por lead.** Ve al **Tablero**, baja hasta el final y abre **"Detalle por fuente y canal"**: SECOP II aportó 259 leads del perfil a $0,00 y RUES ninguno, porque RUES no trae contacto. Ese es el mensaje: no importa solo cuántas empresas hay, sino qué fuente da leads útiles. La parte de arriba del Tablero sale en cero porque aún no se contactó a nadie.
 
@@ -106,18 +106,17 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | Búsqueda real en fuentes públicas | **Funciona.** |
 | Puntaje con evidencia y recibo por lead | **Funciona** con reglas fijas. Sin llave de Claude, las señales del sitio web no se evalúan de verdad. |
 | CPL por fuente | **Funciona**, y da $0,00. Cuenta solo costos directos: no incluye tu tiempo ni el equipo. |
-| Perfil desde texto libre | **Parcial.** Sin llave de Claude reconoce 9 sectores: constructora, restaurante, dental, hotel, inmobiliaria, ferretería, abogados, contabilidad y veterinaria. Con otro sector el botón **Buscar clientes** queda apagado y la pantalla dice por qué. |
+| Agente de búsqueda | **Funciona con la llave de Claude.** Sirve para cualquier sector: probado con colegios, transporte de carga, ferreterías, constructoras de vías, aguacate y constructoras que venden. Pregunta si falta el sector o la ciudad y lanza solo cuando dices que sí. Los códigos CIIU los propone Claude: míralos en el perfil antes de buscar. Sin llave reconoce 9 sectores. Cada mensaje cuesta cerca de US$0,01. |
 | Límites de búsqueda | **Sin tope** de búsquedas ni de empresas. Puedes elegir una ciudad, varias o **Colombia (todo el país)**: 26 capitales más «Resto de Colombia». **Ojo:** si escribes una ciudad que no reconoce, pone Bogotá sin avisar; revisa el chip **Ciudad** antes de buscar. |
 | RUES | **Funciona.** Lee el registro completo del sector, sin las que están en liquidación. Logística en todo el país tardó unos 3 minutos. No trae contacto, así que pocas empresas llegan solas al puntaje mínimo. |
 | Precisión del sector en SECOP II | **Parcial.** Busca "CONST" en el nombre o la categoría: se cuelan empresas de alquiler de equipos, ascensores o gremios. |
 | Mapa | **Parcial.** Posiciones aproximadas para casi todas las empresas. |
 | Duplicados fusionados | Dio **0** en esta búsqueda. No lo prometas como número. |
-| OpenStreetMap | **Inestable y escaso** para constructoras (2 resultados). El servidor principal falló en la prueba y respondió el de respaldo. |
+| OpenStreetMap | **Inestable.** El 22 de diciembre los dos servidores públicos fallaron en plena prueba. Tras dos intentos la búsqueda sigue sin el mapa y termina normal. |
 | Búsqueda automática de sitios web y redes | **Funciona, pero es lenta.** Subió el perfil de 260 a 283. No la dejes para el momento en vivo. |
-| Claude real | **Sin verificar:** falta la llave. |
 | Cifras y video de la portada | **No son tuyos.** Son números fijos y un video con la marca anterior. |
 | Correos a empresas y WhatsApp | **Apagados a propósito.** Solo se puede enviar un correo de prueba a tu propio buzón de Zoho. |
-| Constructoras que venden | **Funciona.** Al buscar constructoras, la casilla **Solo constructoras que venden inmuebles** viene marcada: deja en tu perfil las que tienen actividad inmobiliaria en el RUES, lo dicen en su nombre o lo publican en su sitio. Las que no tienen prueba se guardan como «encontradas», fuera del perfil. Puede quedar por fuera alguna constructora que venda pero no lo muestre en ninguno de los tres. |
+| Constructoras que venden | **Funciona.** Es un perfil más: se activa cuando pides constructoras que **venden** (apartamentos, locales, lotes) o marcas la casilla **Solo constructoras que venden inmuebles**. Deja en tu perfil las que tienen actividad inmobiliaria en el RUES, lo dicen en su nombre o lo publican en su sitio. Las que no tienen prueba se guardan como «encontradas», fuera del perfil. Puede quedar por fuera alguna constructora que venda pero no lo muestre en ninguno de los tres. |
 | Brave Search | **Funciona, con límites.** Descubre empresas nuevas (solo suma las que el RUES confirma, y son pocas: menos de 14 en la prueba de todo el país) y completa sitio, teléfono y redes, empezando por las de mejor puntaje. Tope: 900 búsquedas al mes. Muchas empresas pequeñas no tienen sitio y quedan sin contacto. |
 | Apify | **Opcional, sin probar con saldo real.** Con la llave puesta aparece una casilla en la búsqueda nueva. Va de último, solo en empresas con sitio y sin contacto, y gasta máximo US$1 por búsqueda (`APIFY_MAX_USD_PER_HUNT`). |
 | Dapta, Meta Ads, Google Places | **Simulados o sin datos.** No los muestres como funcionando. |

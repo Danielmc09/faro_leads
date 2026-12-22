@@ -244,7 +244,7 @@ export function HuntPanel(p: PanelProps) {
               <p key={k} className="flex items-start gap-1.5 text-[12px] text-[var(--faro-danger)]">
                 <AlertTriangle className="mt-0.5 size-3 shrink-0" aria-hidden />
                 <span>
-                  {SOURCE_LABEL[k]}: {p.runnerErrors[k] ?? p.sources[k]?.error ?? "Error de la fuente"}
+                  {k === "osm" ? "El mapa público no responde ahora. La búsqueda sigue con las demás fuentes." : `${SOURCE_LABEL[k]}: ${p.runnerErrors[k] ?? p.sources[k]?.error ?? "Error de la fuente"}`}
                 </span>
               </p>
             ))}
