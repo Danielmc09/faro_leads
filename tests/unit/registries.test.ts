@@ -164,7 +164,7 @@ describe("a hunt reading SECOP II end to end", () => {
 describe("sector words from the model", () => {
   it("uses Claude's name keywords first, cleaned, without generic words", () => {
     const k = sectorNameKeywords({ sector: "Bioimpresión 3D", nameKeywords: ["Bioimpresión", "impresión 3D", "SERVICIOS", "3D", "biotec"] });
-    expect(k).toEqual(["BIOIMPRESION", "IMPRESION 3D", "3D", "BIOTEC", "BIOIM"]);
+    expect(k).toEqual(["BIOIMPRESION", "IMPRESION 3D", "3D", "BIOTEC"]);
     expect(sectorNameKeywords({ sector: "Bioimpresión 3D" })).toEqual(["BIOIM"]);
   });
 });

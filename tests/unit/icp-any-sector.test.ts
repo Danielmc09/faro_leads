@@ -1,3 +1,4 @@
+import { sectorNameKeywords } from "@/features/hunts/keywords";
 import { describe, expect, it } from "vitest";
 import { enrichCriteria, IcpCriteria, sectorOf } from "@/features/icp";
 
@@ -19,6 +20,9 @@ describe("any kind of customer", () => {
     expect(sectorOf("Empresas de construcción")?.sector).toBe("constructora");
     expect(sectorOf("Firmas de abogados")?.sector).toBe("abogados");
     expect(sectorOf("Transporte de carga")).toBeUndefined();
+  });
+  it("the words of the agent are enough to search names", () => {
+    expect(sectorNameKeywords({ sector: "Transporte de carga", nameKeywords: ["TRANSPORT", "FLETES", "LOGISTIC"] })).toEqual(["TRANSPORT", "FLETES", "LOGISTIC"]);
   });
   it("builders are property sellers only when asked", () => {
     const base = { sector: "Constructoras", ciiu: ["4111"] };

@@ -124,8 +124,8 @@ export function HuntLive({ huntId, initialLeadId }: { huntId: string; initialLea
   const sheetPx = snap === "peek" ? 152 : snap === "half" ? vh * 0.56 : vh * 0.9;
   const padding = mobile ? { top: 84, right: 24, bottom: Math.min(sheetPx, vh * 0.55) + 24, left: 24 } : { top: 110, right: (selected ? 460 : 420) + 60, bottom: 80, left: 60 };
   const fitKey = `${[...srcFilter].sort()}|${[...statusFilter].sort()}`;
-  // Multi-city: frame every city of the hunt (single-city hunts keep fitting the points only).
-  const area = useMemo(() => (stream.cities.length > 1 ? areaBounds(stream.cities) : null), [stream.cities]);
+  // Frame every city of the hunt from the start: registries bring companies without coordinates.
+  const area = useMemo(() => areaBounds(stream.cities), [stream.cities]);
 
   // Bottom-sheet drag (mobile).
   const drag = useRef<{ y: number; moved: boolean } | null>(null);

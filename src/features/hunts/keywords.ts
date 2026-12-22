@@ -19,6 +19,8 @@ export function sectorNameKeywords(c: Pick<IcpCriteria, "sector" | "nameKeywords
   const fromModel = (c.nameKeywords ?? [])
     .map((k) => k.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]+/g, " ").replace(/\s+/g, " ").trim())
     .filter((k) => (k.length >= 3 || /\d/.test(k)) && k.length <= 40 && !(k.split(" ").length === 1 && BROAD.has(k.slice(0, 5))));
+  // Enough words of its own: the 5-letter stems only add false friends (TRANS -> "TRANSFORMADORES").
+  if (new Set(fromModel).size >= 3) return [...new Set(fromModel)].slice(0, 8);
   if (fromModel.length) return [...new Set([...fromModel, ...derived(c, preset)])].slice(0, 8);
   return derived(c, preset);
 }
