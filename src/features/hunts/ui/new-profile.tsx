@@ -3,7 +3,8 @@
 import { AlertTriangle, ArrowRight, Check, CornerDownLeft, Pencil, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { areaList, findSector, ICP_EXAMPLES } from "@/features/icp/presets";
+import { areaList, ICP_EXAMPLES, sectorOf } from "@/features/icp/presets";
+import type { AgentResult } from "@/features/icp/agent";
 import { asPropertySellers, isBuilderIcp } from "@/features/icp/property-sellers";
 import { DEFAULT_THRESHOLD, type IcpCriteria } from "@/features/icp/schema";
 import { OfferStep, type OfferSelection } from "@/features/offer/ui/offer-step";
@@ -16,7 +17,9 @@ import "./hunts.css";
 type Phase = "idle" | "parsing" | "ready" | "launching";
 type Modes = { apify?: string; overpass?: string; socrata?: string };
 
-const STEPS = ["Leyendo tu frase", "Identificando el sector", "Ubicando la ciudad", "Mapeando códigos CIIU y etiquetas del mapa"];
+type Turn = { role: "user" | "assistant"; text: string };
+
+const STEPS = ["Leyendo lo que escribiste", "Identificando el sector", "Ubicando la ciudad", "Mapeando códigos CIIU y etiquetas del mapa"];
 const MIN_THINK_MS = 1900;
 
 const SOURCE_BLURB: Record<string, string> = {
@@ -30,7 +33,7 @@ const SOURCE_BLURB: Record<string, string> = {
 };
 
 /** Example labels are stored without accents (they double as mock-parse keys); show them properly. */
-const accentLabel = (t: string) => t.replace(/\bClinicas\b/g, "Clínicas").replace(/\bBogota\b/g, "Bogotá");
+const accentLabel = (t: string) => t.replace(/\bClinicas\b/g, "Clínicas").replace(/\bBogota\b/g, "Bogotá").replace(/\blogistica\b/g, "logística").replace(/\bMedellin\b/g, "Medellín");
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-faro-accent";
 
 function Chip({ children, onRemove, label }: { children: React.ReactNode; onRemove?: () => void; label: string }) {
@@ -169,8 +172,8 @@ export function NewProfile() {
   const [aiMock, setAiMock] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [modes, setModes] = useState<Modes>({});
-  const [submitted, setSubmitted] = useState("");
-  const resultRef = useRef<HTMLDivElement>(null);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const chatRef = useRef<HTMLDivElement>(null);
   const [offer, setOffer] = useState<OfferSelection>({ services: [], angles: [], refinements: [] });
   const [offerError, setOfferError] = useState<string | null>(null);
   const [autoEnrich, setAutoEnrich] = useState(true);
@@ -190,42 +193,50 @@ export function NewProfile() {
       .catch(() => undefined);
   }, []);
 
-  const structure = useCallback(async (text: string) => {
+  /** One turn of the conversation: the agent answers, updates the criteria and, with an explicit yes, starts the search. */
+  const send = async (text: string) => {
     const t = text.trim();
-    if (t.length < 3) {
-      setError("Cuéntanos un poco más: qué vendes y a quién.");
-      return;
-    }
+    if (t.length < 2 || phase === "parsing" || phase === "launching") return;
+    const history: Turn[] = [...turns, { role: "user", text: t }];
     setError(null);
-    setSubmitted(t);
+    setTurns(history);
+    setPrompt("");
     setPhase("parsing");
     try {
-      const [res] = await Promise.all([fetch("/api/icp/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: t }) }), new Promise((r) => setTimeout(r, MIN_THINK_MS))]);
-      const body = (await res.json().catch(() => ({}))) as { criteria?: IcpCriteria; is_mock?: boolean; error?: string };
-      if (!res.ok || !body.criteria) throw new Error(body.error ?? `HTTP ${res.status}`);
-      setCriteria(body.criteria);
-      // A person who builds on their own rarely sells projects: off for property sellers.
-      setIncludeIndependents(!body.criteria.sellsProperty);
+      const [res] = await Promise.all([
+        fetch("/api/icp/agent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-40), criteria: criteria && { ...criteria, includeIndependents } }) }),
+        new Promise((r) => setTimeout(r, turns.length ? 0 : MIN_THINK_MS)),
+      ]);
+      const body = (await res.json().catch(() => ({}))) as Partial<AgentResult> & { error?: string };
+      if (!res.ok || !body.reply) throw new Error(body.error ?? `HTTP ${res.status}`);
       setAiMock(Boolean(body.is_mock));
-      setPhase("ready");
+      // The search needs at least one service to offer: say it here, where the person is looking.
+      const noService = body.launch && offer.services.length === 0;
+      setTurns([...history, { role: "assistant", text: noService ? "Tengo todo listo. Solo falta que elijas abajo qué servicio les vas a ofrecer y pulses «Buscar clientes»." : body.reply }]);
+      if (body.criteria) {
+        setCriteria(body.criteria);
+        // A person who builds on their own rarely sells projects: off for property sellers.
+        setIncludeIndependents(body.criteria.includeIndependents ?? !body.criteria.sellsProperty);
+      }
+      setPhase(body.criteria ? "ready" : "idle");
+      if (body.launch && body.criteria) await launch(history);
     } catch (e) {
-      setPhase("idle");
-      setError(e instanceof Error ? `No pudimos estructurar tu perfil (${e.message}). Inténtalo de nuevo.` : "No pudimos estructurar tu perfil.");
+      // Nothing is lost: the message goes back to the box.
+      setTurns(turns);
+      setPrompt(t);
+      setPhase(criteria ? "ready" : "idle");
+      setError(`El agente no pudo responder (${e instanceof Error ? e.message : "error"}). Inténtalo de nuevo.`);
     }
-  }, []);
+  };
 
   useEffect(() => {
-    if (phase === "ready") resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [phase]);
+    if (turns.length) chatRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [turns, phase]);
 
   const patch = (p: Partial<IcpCriteria>) => setCriteria((c) => (c ? { ...c, ...p } : c));
   const setSector = (sector: string) => {
-    const m = findSector(sector);
-    setCriteria((c) => {
-      if (!c) return c;
-      const next = m ? { ...c, sector: m.sector, ciiu: m.ciiu, osmTags: m.osmTags, placesTypes: m.placesTypes, sellsProperty: undefined, nameKeywords: undefined } : { ...c, sector };
-      return m && isBuilderIcp(next) ? asPropertySellers(next) : next;
-    });
+    const m = sectorOf(sector);
+    setCriteria((c) => (c ? (m ? { ...c, sector: m.sector, ciiu: m.ciiu, osmTags: m.osmTags, placesTypes: m.placesTypes, sellsProperty: undefined, nameKeywords: undefined } : { ...c, sector }) : c));
   };
 
   const estimates = useMemo(() => (criteria ? estimateSources(criteria) : []), [criteria]);
@@ -235,11 +246,11 @@ export function NewProfile() {
   const cityCount = criteria ? (criteria.cities?.length ?? 1) : 1;
 
   const offerCriteria = useMemo(
-    () => (criteria && (phase === "ready" || phase === "launching") ? { sector: criteria.sector, city: areaList(criteria), signals: criteria.signals } : null),
-    [criteria, phase],
+    () => (criteria ? { sector: criteria.sector, city: areaList(criteria), signals: criteria.signals } : null),
+    [criteria],
   );
 
-  const launch = async () => {
+  const launch = async (said: Turn[] = turns) => {
     if (!criteria) return;
     if (offer.services.length === 0) {
       setOfferError("Elige al menos un servicio: es lo que Trazalo le ofrecerá a cada empresa.");
@@ -250,7 +261,7 @@ export function NewProfile() {
     setPhase("launching");
     try {
       const res = await fetch("/api/hunts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-          prompt: submitted,
+          prompt: said.filter((x) => x.role === "user").map((x) => x.text).join(" · ").slice(0, 2000),
           criteria: { ...criteria, includeIndependents },
           offer: { serviceIds: offer.services.map((s) => s.id), services: offer.services, angles: offer.angles, refinements: offer.refinements },
           autoEnrich,
@@ -279,20 +290,36 @@ export function NewProfile() {
             ¿A quién le quieres <span className="text-faro-accent">vender</span>?
           </h1>
           <p className="faro-rise max-w-[560px] text-[16px] leading-relaxed text-white/65 md:text-[18px]" style={{ animationDelay: "70ms" }}>
-            Descríbelo como se lo contarías a un colega. Trazalo lo convierte en un perfil y busca en fuentes públicas.
+            Cuéntaselo al agente como se lo contarías a un colega, sea cual sea el sector. Él arma la búsqueda, te pregunta lo que falte y la lanza cuando le digas que sí.
           </p>
         </section>
 
         <section className="faro-rise flex flex-col gap-4" style={{ animationDelay: "140ms" }}>
+          {(turns.length > 0 || phase === "parsing") && (
+            <div ref={chatRef} data-testid="agent-chat" aria-live="polite" className="flex scroll-mb-64 flex-col gap-3">
+              {turns.map((t, i) => (
+                <p
+                  key={i}
+                  data-role={t.role}
+                  className={cn("faro-step-in max-w-[85%] rounded-[16px] px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line", t.role === "user" ? "self-end bg-faro-accent/20 text-white" : "self-start border border-white/10 bg-faro-surface-1 text-white/90")}
+                >
+                  <span className="sr-only">{t.role === "user" ? "Tú: " : "Agente: "}</span>
+                  {t.text}
+                </p>
+              ))}
+              {phase === "parsing" && <ThinkingSteps />}
+            </div>
+          )}
+
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void structure(prompt);
+              void send(prompt);
             }}
             className="rounded-[20px] border border-faro-accent/40 bg-faro-surface-1 p-2 shadow-[0_0_0_6px_rgba(255,59,59,0.06)] transition-[border-color,box-shadow] focus-within:border-faro-accent focus-within:shadow-[0_0_0_6px_rgba(255,59,59,0.12)]"
           >
             <label htmlFor="prompt" className="sr-only">
-              Describe a tu cliente ideal
+              Escríbele al agente
             </label>
             <textarea
               id="prompt"
@@ -300,42 +327,43 @@ export function NewProfile() {
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
-                  void structure(prompt);
+                  void send(prompt);
                 }
               }}
-              rows={3}
+              rows={turns.length ? 2 : 3}
               maxLength={2000}
-              placeholder="Clínicas odontológicas en Bogotá con sitio web y correo de empresa…"
+              placeholder={criteria ? "Pide un cambio o dile que empiece: «agrega Cali», «sin independientes», «dale»…" : turns.length ? "Responde al agente…" : "Vendo software de rutas. Busco empresas de transporte de carga en Medellín…"}
               // The form shows focus (focus-within border); the global :focus-visible outline would draw a second box.
               style={{ outline: "none" }}
               className="block w-full resize-none bg-transparent px-4 pt-4 pb-2 text-[18px] leading-normal text-white placeholder:text-faro-text-3 focus:outline-none md:px-5 md:pt-[18px] md:text-[20px]"
             />
             <div className="flex flex-wrap items-center justify-between gap-3 px-2 pt-1 pb-2 md:pr-3 md:pl-5">
               <p className="text-[13px] text-faro-text-3">
-                Solo empresas · fuentes públicas · personas naturales excluidas
+                Cualquier sector · fuentes públicas
                 <span className="ml-2 hidden items-center gap-1 align-middle lg:inline-flex">
-                  · <kbd className="rounded-md border border-white/20 px-1.5 py-0.5 font-sans text-[11px]">Ctrl</kbd>+<CornerDownLeft className="size-3" aria-hidden />
+                  · <CornerDownLeft className="size-3" aria-hidden /> para enviar
                 </span>
               </p>
               <button
                 type="submit"
                 data-testid="structure"
-                disabled={prompt.trim().length < 3 || phase === "parsing" || launching}
+                disabled={prompt.trim().length < 2 || phase === "parsing" || launching}
                 className="ml-auto inline-flex h-12 items-center gap-2 rounded-[10px] bg-faro-accent px-[22px] text-[15px] font-bold text-faro-accent-ink transition-[filter,transform] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-faro-accent active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-faro-surface-3 disabled:text-faro-text-3"
               >
-                {phase === "idle" ? "Estructurar perfil" : "Volver a estructurar"} <ArrowRight className="size-4" aria-hidden />
+                Enviar <ArrowRight className="size-4" aria-hidden />
               </button>
             </div>
           </form>
 
-          {error && phase === "idle" && (
+          {error && !criteria && (
             <p role="alert" className="flex items-start gap-2 rounded-[10px] border border-[var(--faro-danger)]/40 bg-[var(--faro-danger)]/10 px-4 py-3 text-[13.5px]">
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-[var(--faro-danger)]" aria-hidden /> {error}
             </p>
           )}
 
+          {turns.length === 0 && (
           <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Ejemplos">
             {ICP_EXAMPLES.map((ex) => (
               <button
@@ -344,8 +372,7 @@ export function NewProfile() {
                 data-testid={`example-${ex.id}`}
                 disabled={phase === "parsing" || launching}
                 onClick={() => {
-                  setPrompt(ex.prompt);
-                  void structure(ex.prompt);
+                  void send(ex.prompt);
                 }}
                 className="inline-flex h-10 items-center rounded-full border border-white/[0.14] px-4 text-[14px] text-white/80 transition-colors hover:border-faro-accent hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-faro-accent disabled:opacity-50"
               >
@@ -353,20 +380,18 @@ export function NewProfile() {
               </button>
             ))}
           </div>
+          )}
         </section>
 
         <OfferStep criteria={offerCriteria} error={offerError} onChange={onOffer} />
 
-        {phase !== "idle" && (
-          <section ref={resultRef} aria-label="Perfil estructurado" className="faro-rise flex scroll-mt-20 flex-col gap-5 rounded-[20px] border border-white/10 bg-faro-surface-1 p-5 md:p-6">
+        {criteria && (
+          <section aria-label="Perfil estructurado" className="faro-rise flex scroll-mt-20 flex-col gap-5 rounded-[20px] border border-white/10 bg-faro-surface-1 p-5 md:p-6">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h2 className="font-display text-[20px] font-semibold">Tu perfil</h2>
-              <span className="text-[13px] text-faro-text-3">{aiMock ? "Interpretado en modo demostración · editable" : "Estructurado por Claude · editable"}</span>
+              <span className="text-[13px] text-faro-text-3">{aiMock ? "Interpretado en modo demostración · editable" : "Armado por el agente de Claude · editable"}</span>
             </div>
 
-            {phase === "parsing" && <ThinkingSteps />}
-
-            {(phase === "ready" || phase === "launching") && criteria && (
               <>
                 {aiMock && <p className="-mt-2 text-[12.5px] text-faro-text-3">Sin llave de Claude: sirve para los ejemplos y frases con sector y ciudad claros. Toca un chip para corregirlo.</p>}
                 <div className="flex flex-wrap items-center gap-2 text-[14px]">
@@ -382,7 +407,7 @@ export function NewProfile() {
                   </span>
                 </div>
 
-                <Group title="Señales" hint="lo que buscamos en su sitio web">
+                <Group title="Señales" hint="la prueba de que encaja: Claude la busca en su sitio web">
                   {criteria.signals.map((s) => (
                     <Chip key={s} label={s} onRemove={() => patch({ signals: criteria.signals.filter((x) => x !== s) })}>
                       {s}
@@ -398,6 +423,7 @@ export function NewProfile() {
                   ))}
                   <ChipAdder label="exclusión" onAdd={(v) => !criteria.exclusions.includes(v) && patch({ exclusions: [...criteria.exclusions, v] })} />
                 </Group>
+                {!!criteria.nameKeywords?.length && <p className="text-[12.5px] leading-relaxed text-faro-text-3">En los registros también miramos nombres con: {criteria.nameKeywords.join(", ")}</p>}
                 {criteria.osmTags.length > 0 && (
                   <p className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[12.5px] leading-relaxed text-faro-text-3">
                     En el mapa lo buscamos como
@@ -440,12 +466,11 @@ export function NewProfile() {
                   </ul>
                 </div>
               </>
-            )}
           </section>
         )}
       </div>
 
-      {(phase === "ready" || phase === "launching") && criteria && (
+      {criteria && (
         <div className="faro-sheet-in fixed right-0 bottom-0 left-[var(--sidebar-w,0px)] z-30 border-t border-white/[0.14] bg-black/90 backdrop-blur-sm" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
           <div className="mx-auto flex max-w-[880px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
             <div className="min-w-0 flex-1 basis-56">
@@ -468,7 +493,7 @@ export function NewProfile() {
             )}
             {isBuilderIcp(criteria) && (
               <label className="flex cursor-pointer items-center gap-2 text-[13px] text-white/80" data-testid="sells-property" title="Deja en tu perfil solo las que tienen actividad inmobiliaria en el RUES, lo dicen en su nombre o venden en su sitio.">
-                <input type="checkbox" checked={criteria.sellsProperty === true} onChange={(e) => patch({ sellsProperty: e.target.checked })} className="size-4 accent-[#ff3b3b]" />
+                <input type="checkbox" checked={criteria.sellsProperty === true} onChange={(e) => setCriteria(e.target.checked ? asPropertySellers(criteria) : { ...criteria, sellsProperty: undefined })} className="size-4 accent-[#ff3b3b]" />
                 Solo constructoras que venden inmuebles
               </label>
             )}
@@ -478,7 +503,7 @@ export function NewProfile() {
             </label>
             {applicable.length === 0 && (
               <p role="alert" data-testid="no-sources" className="basis-full text-[13px] text-[var(--faro-danger)]">
-                No reconocimos el sector, por eso no hay fuentes donde buscar. Toca el chip Sector y escribe uno conocido: constructora, restaurante, dental, hotel, inmobiliaria, ferretería, abogados, contabilidad o veterinaria.
+                Con estos datos no hay fuentes donde buscar. Cuéntale al agente con más detalle qué hacen esas empresas y en qué ciudad están.
               </p>
             )}
             {error && (
@@ -489,7 +514,7 @@ export function NewProfile() {
             <button
               type="button"
               data-testid="launch"
-              onClick={launch}
+              onClick={() => void launch()}
               disabled={!canLaunch || launching}
               className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-faro-accent px-6 text-[15px] font-bold text-faro-accent-ink transition-[filter,transform] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-faro-accent active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-faro-surface-3 disabled:text-faro-text-3"
             >
