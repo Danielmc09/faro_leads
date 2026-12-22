@@ -65,17 +65,19 @@ const accentless = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 /** OSM results by hunt, kept in memory between batches (the adapter also caches to disk). */
 const osmMemo = new Map<string, { at: number; list: OsmCompany[]; isMock: boolean; excluded: number }>();
 const MEMO_TTL_MS = 10 * 60_000;
+const OSM_TIMEOUT_SEC = 25;
 
 async function osmList(key: string, c: IcpCriteria, overpass: OverpassAdapter) {
   const hit = osmMemo.get(key);
   if (hit && Date.now() - hit.at < MEMO_TTL_MS) return hit;
+  // Short wait: the map is a complement and its public servers hang often.
   const res = await overpass.search(
     queryFromCriteria({
       tags: c.osmTags,
       bbox: c.bbox ? { south: c.bbox[0], west: c.bbox[1], north: c.bbox[2], east: c.bbox[3] } : undefined,
       city: c.city,
       country: c.country,
-    }),
+    }, OSM_TIMEOUT_SEC),
   );
   // Stable order so a cursor means the same thing on every call.
   // SPEC §8: OSM has no legal nature; names are screened by category (see compliance/person-name).

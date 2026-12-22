@@ -200,7 +200,8 @@ export function useHuntRunner(huntId: string, enabled: boolean, sources: Partial
         try {
           while (alive.current) {
             const url = `/api/hunts/${huntId}/run?source=${source}${cursor !== undefined ? `&cursor=${cursor}` : ""}${city !== undefined ? `&city=${city}` : ""}`;
-            const res = await fetch(url, { method: "POST" });
+            // A network blip counts as one failed try, it does not stop the source.
+            const res = await fetch(url, { method: "POST" }).catch(() => Response.json({ error: "Sin conexión" }, { status: 503 }));
             if (res.ok) {
               const r = (await res.json()) as { nextCursor: number; nextCity?: number; done: boolean };
               attempts = 0;

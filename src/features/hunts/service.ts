@@ -60,8 +60,11 @@ export async function createHunt(db: AppDb, input: CreateHuntInput): Promise<{ h
 }
 
 const LOG_MAX = 12;
-/** Same number of tries the browser makes before it gives up on a source. */
-const MAX_FAILS = 3;
+/**
+ * Failures in a row before the search goes on without that part, so it always ends. The browser stops at 3: a registry
+ * (the bulk of the data) is only skipped when it keeps failing after the person retries.
+ */
+const MAX_FAILS: Record<HuntSource, number> = { osm: 2, website: 3, rues: 6, reps: 6, secop: 6, rnt: 6, solidaria: 6 };
 const nowIso = () => new Date().toISOString();
 
 /* ---------- scoring helpers ---------- */
@@ -229,6 +232,8 @@ async function runBatchInner(db: AppDb, huntId: string, source: HuntSource, curs
   );
 
   let batch: FetchedBatch;
+  // A public map server that is down is down for every city: trying them one by one kept searches open for hours.
+  let giveUp = false;
   try {
     const forCity = multi ? criteriaForCity(criteria, cities[cityIdx]) : criteria;
     batch =
@@ -239,20 +244,20 @@ async function runBatchInner(db: AppDb, huntId: string, source: HuntSource, curs
     const message = e instanceof Error ? e.message.slice(0, 200) : "Error desconocido";
     const where = multi ? `${cityName}: ` : "";
     const fails = (sp.fails ?? 0) + 1;
-    const skip = (source === "osm" || source === "website") && fails >= MAX_FAILS;
+    const skip = fails >= MAX_FAILS[source];
+    giveUp = skip && source === "osm";
     await locked(db, huntId, (tx) =>
       writeSource(tx, huntId, source, (p) => ({ ...p, state: "error", error: message, fails, log: addLog(p, `${where}${skip ? "No respondió: se sigue sin esta parte" : "Error"}: ${message}`) })),
     );
     if (!skip) throw new HuntError(`Falló la fuente ${source}: ${message}`, 502);
-    // The public map server and the web search can be down: after a few tries the hunt goes on without them in this city.
     batch = { companies: [], nextCursor: cursor, done: true, total: cursor, isMock: false, excluded: 0 };
   }
 
   // The web discovery brings two records per company (registry + site): count companies.
   const fetchedNow = source === "website" ? batch.companies.length / 2 : batch.companies.length;
   // City exhausted -> the source moves on to the next city at offset 0; done only after the last one.
-  const advance = batch.done && !isLastCity;
-  const sourceDone = batch.done && isLastCity;
+  const advance = batch.done && !isLastCity && !giveUp;
+  const sourceDone = batch.done && !advance;
   const nextCity = advance ? cityIdx + 1 : cityIdx;
   const nextCursor = advance ? 0 : batch.nextCursor;
   const { dedupe, created, fit, finished } = await locked(db, huntId, async (tx) => {
@@ -334,6 +339,7 @@ async function runBatchInner(db: AppDb, huntId: string, source: HuntSource, curs
         fetched: cur.fetched + fetchedNow,
         excluded: cursor === 0 ? batch.excluded : cur.excluded + batch.excluded,
       };
+      if (giveUp) for (let i = cityIdx + 1; i < list.length; i++) list[i] = { ...list[i], state: "done", total: list[i].total ?? list[i].fetched };
       const totals = list.map((x) => x.total);
       return {
         ...common,

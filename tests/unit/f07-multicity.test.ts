@@ -194,12 +194,11 @@ afterAll(async () => {
 describe("runBatch over several cities", () => {
   const criteria = withCities(dental, [city("bogota"), city("medellin"), city("cali")]);
 
-  it("a map server that stays down costs that city's map results, not the rest of the search", async () => {
+  it("a map server that stays down costs the map results of every city, not the rest of the search", async () => {
     const deps: SourceDeps = { overpass: { search: async () => Promise.reject(new Error("overpass 504")) }, socrata: createMockSocrata() };
     const { huntId } = await createHunt(db, { prompt: "Clínicas dentales en Bogotá, Medellín y Cali", criteria });
     await expect(runBatch(db, huntId, "osm", undefined, deps)).rejects.toThrow(/504/);
-    await expect(runBatch(db, huntId, "osm", undefined, deps)).rejects.toThrow(/504/);
-    expect(await runBatch(db, huntId, "osm", undefined, deps)).toMatchObject({ city: 0, nextCity: 1, done: false, newLeads: 0 });
+    expect(await runBatch(db, huntId, "osm", undefined, deps)).toMatchObject({ city: 0, done: true, newLeads: 0 });
     const [h] = await db.select().from(hunts).where(eq(hunts.id, huntId));
     expect((h.progress as { sources: HuntSourcesProgress }).sources.osm.log.map((l) => l.text).join(" ")).toContain("se sigue sin esta parte");
   });

@@ -12,5 +12,6 @@ export { buildOverpassQuery, parseOverpass, parseTagFilters, queryFromCriteria, 
 export function getOverpass(env: Env = getEnv(), onApiCall?: ApiCallLogger): OverpassAdapter {
   if (resolveMode("overpass", env) === "mock") return createMockOverpass();
   const endpoints = [env.OVERPASS_URL, ...OVERPASS_ENDPOINTS.filter((e) => e !== env.OVERPASS_URL)];
-  return createRealOverpass({ endpoints, cacheDir: ".cache/overpass", onApiCall });
+  // No retries per server: the mirror is the retry, and the search tries again on its own.
+  return createRealOverpass({ endpoints, cacheDir: ".cache/overpass", onApiCall, retries: 0 });
 }

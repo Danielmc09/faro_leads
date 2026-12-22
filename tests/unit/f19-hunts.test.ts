@@ -128,6 +128,22 @@ describe("run orchestration", () => {
     expect(s.sources.osm?.error).toContain("overpass 504");
   });
 
+  it("a map server that is down or a registry that keeps failing never leaves the search running forever", async () => {
+    const cities = ["Bogota", "Medellin", "Cali"].map((name) => ({ name }));
+    const { huntId } = await createHunt(db, { prompt: "dental", criteria: { ...criteria, cities } });
+    const down = () => Promise.reject(new Error("504"));
+    const broken = { ...deps(), overpass: { search: down } } as SourceDeps;
+    await expect(runBatch(db, huntId, "osm", undefined, broken)).rejects.toMatchObject({ status: 502 });
+    // Second failure: the map is given up in every city, not tried again one by one.
+    expect(await runBatch(db, huntId, "osm", undefined, broken)).toMatchObject({ done: true });
+    const noRegistry = { ...deps(), socrata: new Proxy({}, { get: () => down }) } as unknown as SourceDeps;
+    for (let i = 0; i < 5; i++) await expect(runBatch(db, huntId, "rues", undefined, noRegistry)).rejects.toMatchObject({ status: 502 });
+    expect(await runBatch(db, huntId, "rues", undefined, noRegistry)).toMatchObject({ done: false, nextCity: 1 });
+    const s = await getStream(db, huntId);
+    expect(s.sources.osm?.state).toBe("done");
+    expect(s.sources.osm?.log.some((l) => l.text.includes("se sigue sin"))).toBe(true);
+  });
+
   it("streams incrementally with since, counters and lead detail", async () => {
     const { huntId } = await createHunt(db, { prompt: ICP_EXAMPLES[0].prompt, criteria });
     const d = deps(300);
