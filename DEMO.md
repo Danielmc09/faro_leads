@@ -105,6 +105,7 @@ De las 260 del perfil, 83 tienen correo genérico y 198 tienen teléfono.
 | Arranque en Docker, migraciones y clave `demo` | **Funciona.** |
 | Búsqueda real en fuentes públicas | **Funciona.** |
 | Puntaje con evidencia y recibo por lead | **Funciona** con reglas fijas. Sin llave de Claude, las señales del sitio web no se evalúan de verdad. |
+| Eliminar una búsqueda | **Funciona**, con confirmación y sin deshacer. En **Búsquedas**, botón **Eliminar**. Conserva las empresas que estén en otra búsqueda, las ya contactadas y la lista de no contactar. Una de 56.105 empresas tardó unos 11 segundos. |
 | CPL por fuente | **Funciona**, y da $0,00. Cuenta solo costos directos: no incluye tu tiempo ni el equipo. |
 | Agente de búsqueda | **Funciona con la llave de Claude.** Sirve para cualquier sector: probado con colegios, transporte de carga, ferreterías, constructoras de vías, aguacate y constructoras que venden. Pregunta si falta el sector o la ciudad y lanza solo cuando dices que sí. Los códigos CIIU los propone Claude: míralos en el perfil antes de buscar. Sin llave reconoce 9 sectores. Cada mensaje cuesta cerca de US$0,01. |
 | Límites de búsqueda | **Sin tope** de búsquedas ni de empresas. Puedes elegir una ciudad, varias o **Colombia (todo el país)**: 26 capitales más «Resto de Colombia». **Ojo:** si escribes una ciudad que no reconoce, pone Bogotá sin avisar; revisa el chip **Ciudad** antes de buscar. |

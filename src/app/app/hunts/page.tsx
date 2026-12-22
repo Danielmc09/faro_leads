@@ -5,6 +5,7 @@ import { getReadyDb } from "@/db/client";
 import type { AppDb } from "@/db/types";
 import { fmtInt, sourceLabel } from "@/features/dashboard/format";
 import { listHunts, type HuntSummary } from "@/features/hunts/list";
+import { DeleteHunt } from "@/features/hunts/ui/delete-hunt";
 import { fmtDate, prettyCity } from "@/features/hunts/ui/format";
 import { requireAppAccess } from "@/lib/app-access";
 import { cn } from "@/lib/utils";
@@ -98,6 +99,7 @@ function HuntCard({ x }: { x: HuntSummary }) {
         <Link href={`/app/hunts/${x.id}`} className={cn(BTN_GHOST, "flex-1 sm:flex-none")}>
           Ver mapa y leads
         </Link>
+        <DeleteHunt id={x.id} title={title(x)} leads={fmtInt(x.leads)} running={x.status === "running" || x.status === "pending"} />
       </div>
     </li>
   );
