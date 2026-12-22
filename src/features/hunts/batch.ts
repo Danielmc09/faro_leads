@@ -1,4 +1,4 @@
-import { findSector, huntCities } from "@/features/icp/presets";
+import { sectorOf, huntCities } from "@/features/icp/presets";
 import { isTourismSector, sectorNameKeywords } from "./keywords";
 import type { IcpCriteria } from "@/features/icp/schema";
 import { HUNT_SOURCES, type HuntSource, type HuntSourcesProgress, type SourceProgress } from "./types";
@@ -15,7 +15,7 @@ export interface SourcePlan {
 /** Which sources can answer this ICP (RUES/REPS only cover Colombia; REPS only health). */
 export function planSources(c: Pick<IcpCriteria, "osmTags" | "ciiu" | "country" | "sector" | "city" | "bbox" | "cities" | "nameKeywords">): Record<HuntSource, SourcePlan> {
   const co = c.country.toUpperCase() === "CO";
-  const health = findSector(c.sector)?.sector === "dental";
+  const health = sectorOf(c.sector)?.sector === "dental";
   return {
     osm: c.osmTags.length > 0 && (!!c.bbox || !!c.city) ? { applicable: true } : { applicable: false, reason: "Sin etiquetas OSM o ubicación" },
     rues: co && c.ciiu.length > 0 ? { applicable: true } : { applicable: false, reason: co ? "Sin código CIIU" : "RUES solo cubre Colombia" },

@@ -1,4 +1,4 @@
-import { findSector } from "@/features/icp/presets";
+import { sectorOf } from "@/features/icp/presets";
 import type { IcpCriteria } from "@/features/icp/schema";
 import { DENTAL_NAME_KEYWORDS } from "@/integrations/socrata/datasets";
 
@@ -14,7 +14,7 @@ const BROAD = new Set([
  * ("Contabilidad y asesoría tributaria" -> CONTA, TRIBU). At most 4 words, uppercase and accentless.
  */
 export function sectorNameKeywords(c: Pick<IcpCriteria, "sector" | "nameKeywords">): string[] {
-  const preset = findSector(c.sector)?.sector;
+  const preset = sectorOf(c.sector)?.sector;
   // Words Claude proposed for this sector (how these companies are named), then the ones derived from the sector text.
   const fromModel = (c.nameKeywords ?? [])
     .map((k) => k.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]+/g, " ").replace(/\s+/g, " ").trim())

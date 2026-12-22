@@ -25,7 +25,7 @@ import {
 import type { SourceCompany } from "@/integrations/types";
 import type { SourceCompany as OsmCompany } from "@/integrations/overpass/types";
 import { screenOsmCompanies } from "@/features/compliance/person-name";
-import { CITIES, findCity, findSector, isRestOfColombia } from "@/features/icp/presets";
+import { CITIES, findCity, sectorOf, isRestOfColombia } from "@/features/icp/presets";
 import { getWebSearch } from "@/integrations/web-search";
 import { getWebsiteFetch } from "@/integrations/website-fetch";
 import { getEnv } from "@/lib/env";
@@ -79,7 +79,7 @@ async function osmList(key: string, c: IcpCriteria, overpass: OverpassAdapter) {
   );
   // Stable order so a cursor means the same thing on every call.
   // SPEC §8: OSM has no legal nature; names are screened by category (see compliance/person-name).
-  const extraWords = findSector(c.sector)?.keywords ?? [];
+  const extraWords = sectorOf(c.sector)?.keywords ?? [];
   const { kept, excluded } = screenOsmCompanies(res.companies, extraWords);
   const list = [...kept].sort((a, b) => a.externalId.localeCompare(b.externalId));
   const entry = { at: Date.now(), list, isMock: res.isMock, excluded };

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { complete, type AnthropicAdapter, type CallRecorder, type Usage } from "@/integrations/anthropic";
-import { countryCities, findCity, findCountry, findSector, normalizeCities, placesInText, withCities } from "./presets";
-import { asPropertySellers, isBuilderIcp } from "./property-sellers";
+import { countryCities, findCity, findCountry, findSector, normalizeCities, placesInText, sectorOf, withCities } from "./presets";
+import { asksForSellers, asPropertySellers, isBuilderIcp } from "./property-sellers";
 import { DEFAULT_THRESHOLD, IcpCriteria } from "./schema";
 
 export * from "./schema";
@@ -45,9 +45,11 @@ export interface ParsedIcp {
   is_mock: boolean;
 }
 
-/** Fills catalogue mappings (CIIU / OSM / Places / bbox) the model left empty. Never overrides model output. */
+/** Fills catalogue mappings (CIIU / OSM / Places / bbox) the model left empty; verified codes win for catalogue sectors. */
 export function enrichCriteria(c: IcpCriteria, source: string): IcpCriteria {
-  const sector = findSector(`${c.sector} ${source}`);
+  // The sector the search IS about; what the text only mentions counts just when the model proposed no code.
+  const known = sectorOf(c.sector);
+  const sector = known ?? (c.ciiu.length ? undefined : findSector(`${c.sector} ${source}`));
   const city = findCity(c.city) ?? findCity(source);
   const base: IcpCriteria = {
     ...c,
@@ -58,7 +60,12 @@ export function enrichCriteria(c: IcpCriteria, source: string): IcpCriteria {
     bbox: c.bbox ?? city?.bbox,
   };
   const placed = withPlaces(base, source);
-  return isBuilderIcp(placed) ? asPropertySellers(placed) : placed;
+  // Selling property is one profile among many: only when the description asks for it.
+  const sellers = isBuilderIcp(placed) && (c.sellsProperty ?? asksForSellers(source));
+  if (sellers) return asPropertySellers(placed);
+  const general = { ...placed };
+  delete general.sellsProperty;
+  return general;
 }
 
 /**

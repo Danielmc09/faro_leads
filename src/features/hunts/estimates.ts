@@ -1,4 +1,4 @@
-import { findCity, findSector, huntCities } from "@/features/icp/presets";
+import { findCity, sectorOf, huntCities } from "@/features/icp/presets";
 import type { IcpCriteria } from "@/features/icp/schema";
 import { planSources } from "./batch";
 import { HUNT_SOURCES, type HuntSource } from "./types";
@@ -35,7 +35,7 @@ const REFERENCE: Record<string, Partial<Record<HuntSource, number>>> = {
 /** Per source: the sum over the hunt cities, or null as soon as one city has no measured reference (never guessed). */
 export function estimateSources(c: IcpCriteria): SourceEstimate[] {
   const plan = planSources(c);
-  const sector = findSector(c.sector)?.sector ?? c.sector;
+  const sector = sectorOf(c.sector)?.sector ?? c.sector;
   const refs = huntCities(c).map((x) => REFERENCE[`${sector}|${findCity(x.name)?.keywords[0] ?? x.name.toLowerCase()}`]);
   return HUNT_SOURCES.map((source) => {
     const values = refs.map((r) => r?.[source]);

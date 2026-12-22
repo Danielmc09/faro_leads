@@ -19,7 +19,7 @@ export const SECTOR_MAPPINGS: SectorMapping[] = [
   },
   {
     sector: "restaurant",
-    keywords: ["restaurant", "comida", "gastro"],
+    keywords: ["restaurant", "comida", "gastronom"],
     ciiu: ["5611"],
     osmTags: ["amenity=restaurant"],
     placesTypes: ["restaurant"],
@@ -157,9 +157,25 @@ const wordAt = (t: string, k: string) => {
   return m ? m.index + m[1].length : -1;
 };
 
+/** Catalogue sector named first in a free text ("ferreterías que venden a constructoras" is about ferreterías). */
 export function findSector(text: string): SectorMapping | undefined {
   const t = norm(text);
-  return SECTOR_MAPPINGS.find((m) => m.keywords.some((k) => t.includes(k)));
+  const at = (m: SectorMapping) => Math.min(...m.keywords.map((k) => t.indexOf(k)).filter((i) => i >= 0));
+  return SECTOR_MAPPINGS.map((m) => ({ m, i: at(m) })).filter((x) => Number.isFinite(x.i)).sort((a, b) => a.i - b.i)[0]?.m;
+}
+
+/** Words that say "a business of", not which business. */
+const GENERIC_HEAD = new Set("empresa empresas negocio negocios firma firmas compania companias clinica clinicas consultorio consultorios centro centros agencia agencias bufete bufetes oficina oficinas cadena cadenas servicio servicios pyme pymes pequenas medianas grandes de del y la las el los".split(" "));
+
+/**
+ * Catalogue sector that a sector name IS, not one it only mentions: "Clínicas dentales" is dental; "Laboratorios
+ * dentales", "Software para restaurantes" or "Construcción de vías" are other businesses, described by the model.
+ */
+export function sectorOf(sector: string): SectorMapping | undefined {
+  const words = norm(sector).split(/[^a-z0-9]+/).filter(Boolean);
+  const i = words.findIndex((w) => !GENERIC_HEAD.has(w));
+  if (i < 0 || ["de", "del", "para"].includes(words[i + 1])) return undefined;
+  return SECTOR_MAPPINGS.find((m) => m.keywords.some((k) => words[i].startsWith(k)));
 }
 
 export function findCity(text: string): CityInfo | undefined {
@@ -323,6 +339,14 @@ export const ICP_EXAMPLES: IcpExample[] = [
   example("bogota-dental", "Clinicas dentales en Bogota", "Clinicas dentales en Bogota que tengan sitio web", "dental", "bogota", ["agenda en linea"]),
   example("bogota-restaurantes", "Restaurantes en Bogota", "Restaurantes en Bogota con sitio web propio", "restaurant", "bogota", ["reservas en linea"]),
   example("miami-restaurants", "Restaurants in Miami", "Restaurants in Miami with their own website", "restaurant", "miami", ["online reservations"]),
+  // Two very different customers, to show that any sector works.
+  example("bogota-constructoras", "Constructoras que venden vivienda", "Constructoras que venden apartamentos y locales comerciales en Bogota", "constructora", "bogota", []),
+  {
+    id: "medellin-logistica",
+    label: "Transporte de carga en Medellín",
+    prompt: "Empresas de logistica y transporte de carga en Medellin con sitio web",
+    criteria: { ...buildCriteria({ sector: "Transporte de carga y logística", keywords: [], ciiu: ["4923", "5229"], osmTags: ["office=logistics"], placesTypes: [] }, findCity("medellin")!, ""), nameKeywords: ["LOGISTIC", "TRANSPORTE", "CARGA"] },
+  },
 ];
 
 /**

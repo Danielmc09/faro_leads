@@ -10,7 +10,14 @@ export const REAL_ESTATE_CIIU = ["6810", "6820"] as const;
 /** How these companies are named, to search registries without a usable activity code. */
 export const SELLER_KEYWORDS = ["CONSTRUCTORA", "CONSTRUCC", "PROMOTORA", "URBANIZADORA", "INMOBILIARI", "VIVIENDA"];
 
-export const isBuilderIcp = (c: Pick<IcpCriteria, "ciiu" | "country">) => c.country === "CO" && BUILDER_CIIU.some((x) => c.ciiu.includes(x));
+const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ");
+
+/** Builders are what the search is about (first code), not a sector that only touches them. */
+export const isBuilderIcp = (c: Pick<IcpCriteria, "ciiu" | "country">) => c.country === "CO" && (BUILDER_CIIU as readonly string[]).includes(c.ciiu[0]);
+
+/** The description itself asks for builders that sell ("constructoras que venden apartamentos"). */
+export const asksForSellers = (text: string) =>
+  /\b(?:vend\w+|venta\w*|preventa\w*|comercializ\w+)\b.{0,60}\b(?:apartament|vivienda|casas?\b|lotes?\b|locales\b|inmueble|proyectos?\b|unidades)/.test(plain(text));
 
 /** Turns a builders ICP into a property sellers one. */
 export function asPropertySellers(c: IcpCriteria): IcpCriteria {
@@ -24,8 +31,6 @@ export function asPropertySellers(c: IcpCriteria): IcpCriteria {
     signals: c.signals.filter((s) => !/vent|vend|plano|proyecto|inmueble|lote|apartament/i.test(s)),
   };
 }
-
-const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ");
 
 const UNIT = "(?:apartamentos?|aptos?|apartaestudios?|casas?|lotes?|locales|local comercial|oficinas|bodegas|parcelas|viviendas?|inmuebles?)";
 const SALES = new RegExp(

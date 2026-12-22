@@ -6,7 +6,7 @@ import { createMockAnthropic, type AnthropicAdapter, type CallRecord } from "@/i
 
 describe("ICP presets", () => {
   it("examples validate against the schema with known criteria", () => {
-    expect(ICP_EXAMPLES.map((e) => e.id)).toEqual(["bogota-dental", "bogota-restaurantes", "miami-restaurants"]);
+    expect(ICP_EXAMPLES.map((e) => e.id)).toEqual(["bogota-dental", "bogota-restaurantes", "miami-restaurants", "bogota-constructoras", "medellin-logistica"]);
     for (const e of ICP_EXAMPLES) expect(IcpCriteria.safeParse(e.criteria).success).toBe(true);
     const dental = ICP_EXAMPLES[0].criteria;
     expect(dental.ciiu).toEqual(["8622"]);
