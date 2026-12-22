@@ -1,3 +1,4 @@
+import { mockIcpAgent } from "@/features/icp/mock-agent";
 import { mockIcpCriteria } from "@/features/icp/presets";
 import { mockOfferAngles, mockServicesSuggest } from "@/features/offer/angles";
 import { mockAdLearnings } from "@/features/copilot/mock-learnings";
@@ -31,6 +32,7 @@ function fnv(s: string): number {
 export function mockResponse(prompt: string): string {
   const task = taskOf(prompt);
   if (task === "icp_parse") return JSON.stringify(mockIcpCriteria(after(prompt, "USER_INPUT:")));
+  if (task === "icp_agent") return mockIcpAgent(after(prompt, "PAYLOAD:").split("\n")[0] ?? "");
   if (task === "score_signals") {
     let parsed: { signals?: string[]; text?: string } = {};
     try {

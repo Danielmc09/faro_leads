@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AiError, AiCallError, AiValidationError, type AnthropicAdapter, type CallRecorder, type Usage } from "@/integrations/anthropic";
+import { AgentBody, runIcpAgent } from "./agent";
 import { parseIcp } from "./index";
 
 export const ParseBody = z.object({ prompt: z.string().trim().min(3, "prompt demasiado corto").max(2000, "prompt demasiado largo") });
@@ -15,12 +16,15 @@ export interface AiUsageReport {
   isMock: boolean;
 }
 
-/** Framework-free handler so it can be tested without Next. */
-export async function handleIcpParse(
-  json: unknown,
-  deps: { ai: AnthropicAdapter; recorder?: CallRecorder; recordCost?: (r: AiUsageReport) => Promise<void> },
-): Promise<HandlerResult> {
-  const body = ParseBody.safeParse(json);
+export interface IcpDeps {
+  ai: AnthropicAdapter;
+  recorder?: CallRecorder;
+  recordCost?: (r: AiUsageReport) => Promise<void>;
+}
+
+/** Framework-free handlers so they can be tested without Next. */
+async function handle<T, R extends { usage: Usage; model: string; is_mock: boolean }>(schema: z.ZodType<T>, json: unknown, deps: IcpDeps, run: (body: T) => Promise<R>): Promise<HandlerResult> {
+  const body = schema.safeParse(json);
   if (!body.success) {
     return { status: 400, body: { error: "Solicitud invalida", issues: body.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) } };
   }
@@ -34,7 +38,7 @@ export async function handleIcpParse(
     }
   };
   try {
-    const parsed = await parseIcp(body.data.prompt, deps.ai, { recorder: deps.recorder });
+    const parsed = await run(body.data);
     await book({ usage: parsed.usage, model: parsed.model, isMock: parsed.is_mock });
     return { status: 200, body: parsed };
   } catch (e) {
@@ -44,3 +48,6 @@ export async function handleIcpParse(
     throw e;
   }
 }
+
+export const handleIcpParse = (json: unknown, deps: IcpDeps) => handle(ParseBody, json, deps, (b) => parseIcp(b.prompt, deps.ai, { recorder: deps.recorder }));
+export const handleIcpAgent = (json: unknown, deps: IcpDeps) => handle(AgentBody, json, deps, (b) => runIcpAgent(b, deps.ai, { recorder: deps.recorder }));
